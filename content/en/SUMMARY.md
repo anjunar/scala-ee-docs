@@ -23,6 +23,8 @@
 - [Servlet](guides/servlet/index.md)
 - [JAX-RS](guides/jax-rs/index.md)
 - [ORM](guides/orm/index.md)
+- [UI](guides/ui/index.md)
+- [Rich text with scalajs-ember](guides/ui/ember.md)
 
 ## Reference
 

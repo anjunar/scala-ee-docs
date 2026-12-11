@@ -18,7 +18,7 @@ up. The guides are being written; until one is here, the member's own repository
 | Security | in preparation |
 | Mail | in preparation |
 | WebSocket | [README](https://github.com/anjunar/scala-ee-websocket#readme) |
-| UI | [Getting started](https://github.com/anjunar/scala-ee-ui/blob/master/docs/guide/getting-started.md) |
+| UI | [UI](ui/index.md) and [rich text with scalajs-ember 2.0](ui/ember.md) |
 
 ## What a guide holds
 

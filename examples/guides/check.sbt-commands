@@ -10,3 +10,5 @@ servlet/testFull
 jaxRs/testFull
 orm/ormValidate
 orm/testFull
+ui/testFull
+ember/testFull

@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember)
   .settings(publish / skip := true)
 
 // #reflection
@@ -130,3 +130,34 @@ lazy val orm = project
     )
   )
 // #orm
+
+// #ui
+lazy val ui = project
+  .in(file("ui"))
+  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // the models a typed form binds carry @reflect
+    libraryDependencies ++= Seq(
+      ee("scala-ee-ui-browser"),                // components, the HTML DSL, the DOM, hydration
+      ee("scala-ee-ui-ssr"),                    // the same tree as HTML, on Node.js
+      ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
+      ee("scala-ee-ui-browser-testkit") % Test, // nodes without a DOM, for tests on Node.js
+      munit
+    )
+  )
+// #ui
+
+// #ember
+lazy val ember = project
+  .in(file("ember"))
+  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated,
+    libraryDependencies ++= Seq(
+      "com.anjunar" %% "scalajs-ember-control" % "2.0.0-SNAPSHOT", // the editor as a form control, with every module
+      munit
+    ),
+    // the Markdown codec's regular expressions need ES2018
+    scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(org.scalajs.linker.interface.ESVersion.ES2018)))
+  )
+// #ember
