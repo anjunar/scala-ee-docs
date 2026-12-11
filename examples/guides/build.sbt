@@ -1,0 +1,53 @@
+// The examples of the guides: one module per member of the family, each compiled and tested.
+// A guide shows the code between the marker lines of these files.
+
+val scala3  = "3.9.0"
+val scalaEe = "1.1.0-SNAPSHOT"
+
+ThisBuild / scalaVersion := scala3
+ThisBuild / organization := "example"
+// While 1.1 is a snapshot: one release of Reflection on every class path.
+ThisBuild / dependencyOverrides ++= Seq(ee("scala-ee-reflection-api"), ee("scala-ee-reflection-runtime"))
+
+def ee(name: String) = "com.anjunar" %% name % scalaEe
+
+val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
+
+lazy val root = project
+  .in(file("."))
+  .aggregate(reflection, property, cdi)
+  .settings(publish / skip := true)
+
+// #reflection
+lazy val reflection = project
+  .in(file("reflection"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(libraryDependencies += munit)
+// #reflection
+
+// #property
+lazy val property = project
+  .in(file("property"))
+  .enablePlugins(ScalaEeReflectionPlugin) // the resolution engine, paths and the policy read the model through it
+  .settings(
+    libraryDependencies ++= Seq(
+      ee("scala-ee-property"),            // the core: properties, collections, derived values
+      ee("scala-ee-property-resolution"), // logical properties of a described class
+      ee("scala-ee-property-path"),       // typed paths through a model
+      ee("scala-ee-property-policy"),     // who may read and write which property
+      munit
+    )
+  )
+// #property
+
+// #cdi
+lazy val cdi = project
+  .in(file("cdi"))
+  .enablePlugins(ScalaEeCdiPlugin) // brings Reflection's plug-in, the container and its validation
+  .settings(
+    cdiApplication                := true, // this module assembles the deployment: validate it before run and test
+    reflectionScope               := ReflectionScope.Annotated,
+    ReflectTest / reflectionScope := ReflectionScope.Annotated,
+    libraryDependencies ++= Seq(ee("scala-ee-cdi-testkit") % Test, munit)
+  )
+// #cdi
