@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi)
+  .aggregate(reflection, property, cdi, validation)
   .settings(publish / skip := true)
 
 // #reflection
@@ -51,3 +51,16 @@ lazy val cdi = project
     libraryDependencies ++= Seq(ee("scala-ee-cdi-testkit") % Test, munit)
   )
 // #cdi
+
+// #validation
+lazy val validation = project
+  .in(file("validation"))
+  .enablePlugins(ScalaEeValidationPlugin) // the catalogs and the build check; brings Reflection's plug-in
+  .settings(
+    validationMessagesPackage := "guides.validation",
+    libraryDependencies ++= Seq(
+      ee("scala-ee-validation-property"), // constraints on Property's holders, live validation
+      munit
+    )
+  )
+// #validation

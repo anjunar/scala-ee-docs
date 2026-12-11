@@ -1,0 +1,7 @@
+# What examplesCheck runs in this build, one sbt command per line.
+reflection/testFull
+property/testFull
+cdi/cdiValidate
+cdi/testFull
+validation/validationCheck
+validation/testFull

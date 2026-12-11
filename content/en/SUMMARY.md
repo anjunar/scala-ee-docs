@@ -18,6 +18,7 @@
 - [Property](guides/property/index.md)
 - [The Property Policy](guides/property/policy.md)
 - [CDI](guides/cdi/index.md)
+- [Validation](guides/validation/index.md)
 
 ## Reference
 

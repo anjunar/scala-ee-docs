@@ -5,12 +5,12 @@ up. The guides are being written; until one is here, the member's own repository
 
 ## The members' guides
 
-| Member | Until its guide is here |
+| Member | Guide |
 |---|---|
-| Reflection | [User guide](https://github.com/anjunar/scala-ee-reflection/blob/master/docs/guide/user-guide.md) |
-| Property | [User guide](https://github.com/anjunar/scala-ee-property/blob/master/docs/guide.md) |
-| CDI | [README](https://github.com/anjunar/scala-ee-cdi#readme) |
-| Validation | [README](https://github.com/anjunar/scala-ee-validation#readme) |
+| Reflection | [Reflection](reflection/index.md) |
+| Property | [Property](property/index.md) and [the Property Policy](property/policy.md) |
+| CDI | [CDI](cdi/index.md) |
+| Validation | [Validation](validation/index.md) |
 | JSON Mapper | [User guide](https://github.com/anjunar/scala-ee-json-mapper/blob/master/docs/guide.md) |
 | Servlet | [Guide](https://github.com/anjunar/scala-ee-servlet/blob/master/docs/guide.md) |
 | JAX-RS | [Guide](https://github.com/anjunar/scala-ee-jax-rs/blob/master/docs/guide.md) |

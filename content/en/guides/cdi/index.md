@@ -17,9 +17,8 @@ It stands in for CDI 4.1 as Weld implements it. A Jakarta EE developer finds `@I
 
 ## The build
 
-```sbt src=guides/project/plugins.sbt#plugins
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0-SNAPSHOT")
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi"        % "1.1.0-SNAPSHOT")
+```sbt src=guides/project/plugins.sbt#cdi-plugin
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "1.1.0-SNAPSHOT")
 ```
 
 ```sbt src=guides/build.sbt#cdi
