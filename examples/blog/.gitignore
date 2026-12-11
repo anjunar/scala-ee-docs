@@ -1,0 +1,11 @@
+target/
+.bsp/
+.idea/
+.metals/
+.bloop/
+.vscode/
+node_modules/
+*.log
+/media-store/
+.env
+.env.*

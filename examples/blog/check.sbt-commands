@@ -1,0 +1,4 @@
+# What examplesCheck runs in this build, one sbt command per line.
+backend/cdiValidate
+compile
+client/fastLinkJS
