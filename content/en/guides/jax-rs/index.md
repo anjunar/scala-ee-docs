@@ -1,0 +1,541 @@
+# JAX-RS
+
+Scala EE JAX-RS is Jakarta REST in Scala 3: resource classes with `@Path` and `@GET`, providers, filters and exception
+mappers, and a client for the same platforms and the browser. One trait can describe a service for both sides.
+
+## What it is for
+
+It answers and calls REST services. The server runs as a servlet on [Scala EE Servlet](../servlet/index.md), on the
+JVM, in a native image and on Node.js; the client runs there too and in a browser, where it uses `fetch`. Objects
+travel as JSON through the [JSON mapper](../json-mapper/index.md), with views, entities loaded by their identity and
+problem documents for every error.
+
+It stands in for Jakarta REST and its implementations, RESTEasy and Jersey. The annotations, the provider traits,
+`Response` and the client API keep their names. What RESTEasy finds by scanning the class path and calls by
+reflection comes from Scala EE Reflection's descriptors, made at build time, so the resource model is built and
+checked once, when the application is deployed, and a deployment with a problem does not start.
+
+| | HotSpot | Native image | Node.js | Browser |
+|---|---|---|---|---|
+| The server | yes | yes, without metadata | yes | no |
+| The client | yes, the JDK's HTTP client | yes | yes, `fetch` | yes, `fetch` |
+
+On Node.js nothing may block: a method that waits returns a `Future`, and a provider that waits uses its `Async…`
+form. Code written that way runs unchanged on the JVM.
+
+## The build
+
+```sbt src=guides/project/plugins.sbt#reflection-plugin
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0-SNAPSHOT")
+```
+
+```sbt src=guides/build.sbt#jax-rs
+lazy val jaxRs = project
+  .in(file("jax-rs"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // @Path, @Provider and what their signatures reach
+    libraryDependencies ++= Seq(
+      ee("scala-ee-jax-rs"),                  // the server's runtime, with the API
+      ee("scala-ee-jax-rs-json-mapper"),      // objects as JSON through the mapper, on the server and the client
+      ee("scala-ee-jax-rs-validation"),       // @Valid on parameters, violations as problem documents
+      ee("scala-ee-jax-rs-servlet"),          // to serve it on Scala EE Servlet
+      ee("scala-ee-json-mapper-validation"),  // the mapper validates what it reads
+      ee("scala-ee-jax-rs-testkit") % Test,   // the application in memory, and a client that calls it
+      munit
+    )
+  )
+```
+
+`ReflectionScope.Annotated` describes every class that carries an annotation of the API, `@Path`, `@Provider` and
+the others, and what their signatures reach.
+
+| Artifact | What it adds |
+|---|---|
+| `scala-ee-jax-rs-api` | the annotations, `Response`, the provider traits, the filters and contexts of server and client |
+| `scala-ee-jax-rs` | the server's runtime: the resource model and its checks, matching, the pipeline, the in-memory floor |
+| `scala-ee-jax-rs-client` | `ClientBuilder`, targets, invocations, proxies and calls over traits |
+| `scala-ee-jax-rs-json` | the JSON tree of scala-ee-json as an entity, problem documents |
+| `scala-ee-jax-rs-json-mapper` | objects as JSON through the mapper: views, entities by identity, prepared changes |
+| `scala-ee-jax-rs-validation` | `@Valid` on parameters, violations answered as problem documents |
+| `scala-ee-jax-rs-time` | `java.time` values as parameters, on the server and in a client |
+| `scala-ee-jax-rs-servlet` | the application behind a servlet: `SeBootstrap` and `RestServlet` |
+| `scala-ee-jax-rs-cdi`, `-client-cdi` | resources and providers as CDI beans; client traits as beans |
+| `scala-ee-jax-rs-testkit` | the application in memory, and a client that calls it in the same process |
+
+A program that only calls services needs `scala-ee-jax-rs-client`, with `-json` or `-json-mapper` for JSON.
+
+## One contract for server and client
+
+The examples of this guide keep notes. A note is a model class of [Property](../property/index.md) values, and its
+views are objects of their own, because an annotation must be able to name them:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Contract.scala#imports
+import com.anjunar.scalaee.rs.*
+import com.anjunar.scalaee.rs.core.MediaType
+import com.anjunar.scalaee.rs.json.mapper.{UseView, ViewOf}
+```
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Contract.scala#model
+final class Note:
+  @JsonId val id                      = Property("") // assigned by the server
+  @NotBlank @Size(max = 80) val title = Property("")
+  val text                            = Property("")
+  val tags                            = ListProperty[String]()
+  val version                         = Property(0)
+
+/** Views live in objects of their own: an annotation names them. */
+object Full extends ViewOf[Note]:
+  val view = View[Note](_.id, _.title, _.text, _.tags, _.version)
+
+object Summary extends ViewOf[Note]:
+  val view = View[Note](_.id, _.title)
+
+object NewNote extends ViewOf[Note]:
+  val view = View[Note](_.title, _.text, _.tags)
+```
+
+The service is a trait. The server's resource class implements it, and a client calls the same trait:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Contract.scala#contract
+/** The REST contract: the server's resource class implements it, a client calls it. */
+@Path("/notes") @Produces(MediaType.APPLICATION_JSON)
+trait NotesApi:
+  @GET @UseView(Summary)
+  def list(@QueryParam("tag") tag: Option[String], @Valid @BeanParam paging: Paging): Seq[Note]
+
+  @GET @Path("/{id}") @UseView(Full)
+  def read(@PathParam("id") note: Note): Note // the server loads it; a client sends its identity
+
+  @GET @Path("/titled/{title}") @UseView(Full)
+  def titled(@PathParam("title") title: String): Note
+
+  @POST @Consumes(MediaType.APPLICATION_JSON) @UseView(Full)
+  def create(@UseView(NewNote) note: Note): Note // a body without a path parameter of its type: read new
+
+  @PUT @Path("/{id}") @Consumes(MediaType.APPLICATION_JSON) @UseView(Full)
+  def save(@PathParam("id") note: Note, body: Note): Future[Note] // the stored note, the document applied
+
+  @DELETE @Path("/{id}") @AdminOnly
+  def delete(@PathParam("id") note: Note): Unit // 204
+```
+
+What is written differently from Java:
+
+* **Annotations take their values as repeated arguments**, `@Produces("text/plain", "application/json")`. Since 1.1
+  `MediaType`'s names are constants, so an annotation may name them.
+* **A parameter's name defaults to its own**, `@PathParam id: String`; give it where it differs, as above.
+* **Absent is `Option`**, a repeated parameter is a `Seq`, `List`, `Vector` or `Set`. Any other parameter is required,
+  and a request without it is answered with 400, naming it. `@DefaultValue("20")` is converted like a value that was
+  sent.
+* **Results** are a value, `Response`, `Unit` (204), `Option` (`None` is 204), a `Future` of any of these,
+  `StreamingOutput`, or an `AsyncResponse` given through `@Suspended`.
+* **An entity as a path parameter.** `read(@PathParam("id") note: Note)` takes a note: the server loads it by the id
+  in the path, and a client sends the note's identity. A note that does not exist is 404.
+
+## The resource
+
+The resource class implements the contract and carries no annotation of its own. Its `@Path`, its media types and
+its methods' annotations come from the trait:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#resource
+/** The server's side: implements the contract and carries no annotation of its own. */
+class Notes extends NotesApi:
+  def list(tag: Option[String], paging: Paging): Seq[Note] =
+    NoteStore.all.filter(n => tag.forall(n.tags.snapshot.contains)).slice((paging.page - 1) * paging.size, paging.page * paging.size)
+
+  def read(note: Note): Note = note
+
+  def titled(title: String): Note = NoteStore.all.find(_.title.get == title).getOrElse(throw new NoteMissing(title))
+
+  def create(note: Note): Note = NoteStore.add(note)
+
+  def save(note: Note, body: Note): Future[Note] = // one object here: the loader keeps one per identity
+    body.version.set(body.version.get + 1)
+    Future.successful(body)
+
+  def delete(note: Note): Unit = NoteStore.remove(note.id.get)
+```
+
+An `EntityLoader` loads what a path or query parameter names by its identity:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#loader
+/** Loads an entity a path or query parameter names by its identity; none is 404. */
+final class NoteLoader extends EntityLoader:
+  private val noteClass                        = summon[TypeToken[Note]].tpe.classSymbol
+  def handles(tpe: Type): Boolean              = tpe.classSymbol == noteClass
+  def load(tpe: Type, id: String): Option[Any] = NoteStore.get(id)
+  def id(entity: Any): String                  = entity.asInstanceOf[Note].id.get
+```
+
+A class may also carry the annotations itself, without a trait, as in Jakarta REST. A class whose own path differs
+from its trait's fails the deployment.
+
+## The application
+
+The mapper reads and writes the JSON. Here it validates what it reads against the model's constraints, and it knows
+the note's version, so a save written against an older version is refused:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#mapper
+private val builder = JsonMapper.builder.access(AccessControl.permitAll).version[Note](_.version) // a stale save is 409
+val mapper: JsonMapper = builder.validation(ValidatorFactory.builder.forMapper(builder).build()).build()
+```
+
+The application names its path, its resources and providers, and the features that bring JSON and validation:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#application
+def builder(mapper: JsonMapper): RestApplicationBuilder =
+  RestApplication.builder
+    .path("api")
+    .resources(Reflection.of[Notes])
+    .providers(Reflection.of[NoteMissingMapper], Reflection.of[HeaderAuthentication], Reflection.of[AdminPolicy])
+    .register(JsonMapperFeature(mapper).loader(new NoteLoader))          // objects as JSON, entities by identity
+    .register(ValidationFeature(ValidatorFactory.default.validator))     // @Valid on bean parameters
+```
+
+`.discover()` instead of `.resources(…)` and `.providers(…)` takes every `@Path` and `@Provider` class that Reflection
+describes. `build()` checks everything that can be checked before the first request and throws one
+`DeploymentException` with every problem: a template that does not parse, a parameter no conversion can make, two
+entity parameters, two methods that match the same requests alike. `.deploy()` returns the problems instead of
+throwing, and `application.report` lists each route with its parameters, filters and interceptors in their order.
+
+## Parameters
+
+Path, query, matrix, header, cookie and form parameters convert to the numbers, `Boolean`, `Char`, `BigInt`,
+`BigDecimal` and `UUID`; to a described class with a `String` constructor or a companion `valueOf`, `fromString` or
+`parse`; to a Scala `enum` by its cases' names; or through a `ParamConverterProvider` of yours, which comes first. A
+value that does not convert is 404 for path, query and matrix parameters and 400 for the others.
+
+A bean parameter is bound through its class's primary constructor. With `@Valid` before it, it is validated before
+the method runs, and its violations are answered with 400:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Contract.scala#paging
+/** A bean parameter: bound through its constructor, validated with @Valid. */
+final class Paging(
+    @QueryParam("page") @DefaultValue("1") @Min(1) val page: Int,
+    @QueryParam("size") @DefaultValue("20") @Max(50) val size: Int
+)
+```
+
+`java.time` values arrive with `scala-ee-jax-rs-time`: register `JavaTimeParameters` on the server and in a client,
+and they travel as ISO-8601.
+
+## JSON and views
+
+`JsonMapperFeature(mapper)` reads and writes objects through the [JSON mapper](../json-mapper/index.md), on the server
+and in a client. `@UseView` names the view: on a method it is the view of the result and of the body, on a parameter
+that parameter's own. So `create` reads a new note through `NewNote`, which leaves out the id and the version the
+server sets, and answers with `Full`; `list` answers with `Summary`, only the id and the title.
+
+A save takes the whole object. `save(@PathParam("id") note: Note, body: Note)` receives the stored note that the
+path names, with the document applied to it, under strict rules:
+
+* a member the view does not take is 400;
+* another object's identity is 400;
+* a version other than the stored one is 409, here from the mapper's declared version.
+
+The loader keeps one object per identity, so `note` and `body` are the same object. A body without a path parameter
+of its type, as in `create`, is read new.
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#save
+val copy = done(api(_.read(created)))     // the client works on its own copy
+copy.title.set("First, edited")
+val saved = done(api(_.save(copy, copy))) // PUT /api/notes/1 with the whole note
+assertEquals((saved.title.get, saved.version.get), ("First, edited", 2))
+
+val stale = intercept[WebApplicationException](done(api(_.save(copy, copy)))) // copy still says version 1
+assertEquals(stale.response.status, 409)
+```
+
+The answer is a new object with the version the server raised; a client that saves again saves the answer. Two rules
+for the client:
+
+* Save an object with the view it was read with, or a narrower one. A wider view sends what the client never
+  received, its defaults, and the server would take them as changes. The client refuses such a call before anything
+  is sent, with a `ProcessingException` that names both views.
+* A client's mapper declares no version. A declared version is never read from a document, so the client would keep
+  its own and every save would be stale.
+
+## Errors
+
+An exception a method throws goes to the nearest `ExceptionMapper` by the exception's class. A problem document of
+RFC 9457 (`application/problem+json`) is the usual answer:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#exception-mapper
+final class NoteMissing(val title: String) extends RuntimeException(s"no note titled $title")
+
+@Provider
+final class NoteMissingMapper extends ExceptionMapper[NoteMissing]:
+  def toResponse(e: NoteMissing): Response =
+    new ProblemDetails(404, "/problems/note-missing", "No such note", Some(s"no note is titled '${e.title}'")).response
+```
+
+The JSON modules answer their own errors that way: a document that does not parse, a mapper problem, a version
+conflict and a violation of validation. The document's member `errors` holds each problem at its place, and a client
+reads them back by member:
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#problems
+val refused  = intercept[WebApplicationException](done(notes()(_.create(note("")))))
+val problems = MappedProblems.of(refused)
+assertEquals(refused.response.status, 400)
+assertEquals(problems.all.map(p => p.pathText -> p.code), Vector("/title" -> "constraint"))
+```
+
+A `WebApplicationException` without a mapper is answered with its own response. In a client, a status the call did
+not expect becomes Jakarta's exception for it, `NotFoundException` and the others, with the response buffered so its
+problem document can be read.
+
+## Filters and name binding
+
+Filters, interceptors, readers, writers and exception mappers are Jakarta's traits, registered or found as
+`@Provider` and ordered by `@Priority`. Request filters run by ascending priority, response filters by descending.
+
+Authentication is not this layer's: `SecurityContext` shows what a filter in front established. The filter below
+reads a header, which suits a test; a real application takes the caller from [Scala EE Security](../security/index.md).
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#authentication
+/** Who is calling, from a header; a real application takes it from Scala EE Security. */
+@Provider @com.anjunar.scalaee.annotation.Priority(Priorities.AUTHENTICATION)
+final class HeaderAuthentication extends ContainerRequestFilter:
+  def filter(request: ContainerRequestContext): Unit =
+    request.getHeaderString("X-User").foreach { value =>
+      val roles = value.dropWhile(_ != ';').drop(1).split(',').toSet
+      request.securityContext = new SecurityContext:
+        def userPrincipal: Option[UserPrincipal] = Some(new UserPrincipal { def name: String = value.takeWhile(_ != ';') })
+        def isUserInRole(role: String): Boolean  = roles(role)
+        def isSecure: Boolean                    = false
+        def authenticationScheme: Option[String] = Some("header")
+    }
+```
+
+A policy annotation of the application's own, and a `DynamicFeature` that puts a filter in front of exactly the
+methods that carry it:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Contract.scala#admin
+/** A policy annotation of the application's own: see the filter that enforces it. */
+@reflect final class AdminOnly extends scala.annotation.StaticAnnotation
+```
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Server.scala#policy
+/** Puts a filter in front of every method that carries @AdminOnly, and of no other. */
+@Provider
+final class AdminPolicy extends DynamicFeature:
+  def configure(resourceInfo: ResourceInfo, context: FeatureContext): Unit =
+    if resourceInfo.resource.annotations.exists(_.instance.exists(_.isInstanceOf[AdminOnly])) then
+      val _ = context.register(AdminFilter)
+
+object AdminFilter extends ContainerRequestFilter:
+  def filter(request: ContainerRequestContext): Unit =
+    if !request.securityContext.isUserInRole("admin") then
+      request.abortWith(new ProblemDetails(403, "/problems/forbidden", "Forbidden", Some("this needs an administrator")).response)
+```
+
+`@NameBinding` works as in Jakarta REST. A request filter runs before the body arrives, so it may refuse a request
+without waiting for the upload; a filter that reads the body says so with `@ReadsEntity` on its class.
+`RequestCompletion` adds a stage before the response goes out and one after the request has ended, which is where a
+unit of work commits and closes.
+
+## Waiting
+
+A request that waits holds no thread on any platform. There are three ways to wait:
+
+* a method returns a `Future`, as `save` above;
+* a method takes `@Suspended response: AsyncResponse` and resumes it later, with a time-out if it likes;
+* a provider uses its counterpart that waits: `AsyncContainerRequestFilter`, `AsyncContainerResponseFilter`,
+  `AsyncMessageBodyReader`, `AsyncWriterInterceptor`, `AsyncParamConverter`, `AsyncParameterBinder`.
+
+On the JVM a method may also block. `.blocking(false)` on the application's builder tells the deployment that the
+platform cannot block, so that a synchronous interceptor before one that waits is reported as a problem there.
+
+With CDI, a callback on a `Future` runs where the future completes. To keep the request's contexts in it, capture
+them where the callback is registered; [CDI's guide](../cdi/index.md#keep-the-request-in-a-future) shows how.
+
+## Calling it
+
+A client built with the JSON mapper's feature calls the contract through `calls`. A call is a lambda that calls one
+method on its parameter, and gives a `Future` of the result:
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#test-imports
+import com.anjunar.scalaee.rs.client.{ClientRequestContext, ClientRequestFilter, DeferredCalls}
+import com.anjunar.scalaee.rs.json.mapper.{JsonMapperFeature, MappedProblems}
+import com.anjunar.scalaee.rs.testkit.{RestTestKit, RestTestServer}
+```
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#testkit
+val server: RestTestServer = RestTestKit.deploy(Application.builder(Application.mapper)) // no socket
+
+/** The contract, called as a browser calls it. A client's mapper declares no version. */
+def notes(filters: AnyRef*): DeferredCalls[NotesApi] =
+  val client = filters.foldLeft(server.clientBuilder)(_.register(_)).register(JsonMapperFeature(JsonMapper.permitAll)).build()
+  client.target(server.baseUri.toString).calls[NotesApi]
+```
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#calls
+val api     = notes()
+val created = done(api(_.create(note("First", "scala"))))     // POST /api/notes
+val read    = done(api(_.read(created)))                      // GET /api/notes/1: the note's identity is sent
+val page    = done(api(_.list(Some("scala"), Paging(1, 10)))) // GET /api/notes?tag=scala&page=1&size=10
+```
+
+The contract is written without `Future`, as the server implements it; `calls` gives the `Future` in a client, where
+nothing waits, in a browser too. A method that returns a `Future` gives that `Future`. A call that does not compile to
+one method of the trait is a compile error, and every problem of the trait is reported together when `calls` is made.
+A `Cancellation` passed beside the call, `notes(_.read(note), cancellation)`, cancels it.
+
+Client filters add what every call needs, a token for instance:
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#client-filter
+/** Sends who is calling on every call of this client. */
+final class CallAs(user: String) extends ClientRequestFilter:
+  def filter(context: ClientRequestContext): Unit = context.setHeader("X-User", user)
+
+val reader = notes(CallAs("bob;reader"))
+val admin  = notes(CallAs("ann;admin"))
+val first  = done(admin(_.create(note("First"))))
+assertEquals(intercept[WebApplicationException](done(reader(_.delete(first)))).response.status, 403)
+done(admin(_.delete(first))) // 204
+```
+
+The other forms of Jakarta's client are there too:
+
+* `client.target(base).path("notes/{id}").resolveTemplate("id", "1").request("application/json").get[Note]` waits
+  where it stands, which the JVM allows; `.rx()` before the method gives a `Future`, the only asynchronous form.
+* `client.target(base).proxy[Api]` makes a proxy over a trait that carries `@RestClient` and declares its results as
+  `Future`s, as RESTEasy's proxies do.
+* `ClientBuilder` sets `connectTimeout`, `proxy(host, port)` and `maxResponseBytes`; `client.close()` ends a client.
+
+## Testing
+
+The test kit serves the application on an in-memory floor. Its client calls it in the same process, on every
+platform, as the examples above do. Plain requests work too:
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#raw
+assertEquals(server.get("/api/notes/1").status, 200)
+assertEquals(server.get("/api/notes/7").status, 404)                    // no note to load
+assertEquals(server.get("/api/notes?size=100").status, 400)             // @Max(50) on the bean parameter
+val missing = server.get("/api/notes/titled/Nothing")
+assertEquals((missing.status, missing.header("Content-Type")), (404, Some("application/problem+json")))
+```
+
+`RestTestKit.deploy(builder, canBlock = false)` behaves as Node.js does. With `autoRun = false` the test runs the
+server's turns itself (`runQueued`, and `advance` for timers), so an order of interleaved requests can be forced. With
+CDI, `RestTestKit.serve(rest.application, rest.turns)` runs the container's application with a request context
+around each request, as the [quickstart's test](../../start/quickstart.md#6-test-it) does.
+
+## Serving
+
+Without CDI, `SeBootstrap.start` puts the application behind a servlet on Servlet's server:
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Main.scala#serve-imports
+import com.anjunar.scalaee.rs.servlet.SeBootstrap
+```
+
+```scala src=guides/jax-rs/src/main/scala/guides/rest/Main.scala#serve
+def start(port: Int): SeBootstrap.Instance =
+  val application = Application.builder(Application.mapper).build() // every problem of the deployment at once
+  Await.result(SeBootstrap.start(application, SeBootstrap.Configuration(port = port)), 10.seconds)
+```
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#serve-use
+val running = Main.start(0) // any free port
+try
+  val client = java.net.http.HttpClient.newHttpClient()
+  val get    = java.net.http.HttpRequest.newBuilder(running.baseUri.resolve("notes")).build()
+  val answer = client.send(get, java.net.http.HttpResponse.BodyHandlers.ofString())
+  assertEquals((answer.statusCode, answer.body), (200, "[]"))
+finally done(running.stop())
+```
+
+`SeBootstrap.Configuration` also takes the host, the context path and functions that adjust the server and the
+deployment. `RestServlet` is the servlet itself, for a deployment you build by hand.
+
+With CDI, `scala-ee-jax-rs-cdi` adds the REST servlet to the deployment Servlet's CDI module starts. A resource class
+takes its beans through its primary constructor:
+
+```scala src=quickstart/server/src/main/scala/quickstart/TasksResource.scala#resource
+/** The resource: the contract's paths and media types, implemented. CDI gives it the store. */
+class TasksResource(store: TaskStore) extends TasksApi:
+
+  override def list(): Future[Seq[Task]] = Future.successful(store.all)
+
+  override def add(task: Task): Future[Task] = Future.successful(store.add(task))
+```
+
+```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#application
+/** The REST application: every resource under `/api`. */
+@ApplicationPath("api")
+class Api extends Application
+```
+
+```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#json
+/** Objects travel as JSON. The mapper validates what it reads against the model's constraints. */
+@Provider
+class Json extends Feature:
+
+  private val mapper =
+    val builder = JsonMapper.builder.access(AccessControl.permitAll)
+    builder.validation(ValidatorFactory.builder.forMapper(builder).build()).build()
+
+  override def configure(context: FeatureContext): Boolean = JsonMapperFeature(mapper).configure(context)
+```
+
+A `@Path` class without a scope is a `@Dependent` bean, made for each request; one that declares a scope keeps it. A
+`@Provider` is a `@Singleton` bean and reaches the request through the context beans `UriInfo`, `HttpHeaders`,
+`Request`, `SecurityContext` and `ResourceInfo`. Every deployment problem is a CDI deployment problem, so
+`cdiValidate` fails the build of a module with a wrong resource method.
+
+## Recipes
+
+### Link to a resource method
+
+`Links.to` takes a call apart at compile time; the application expands the method's template with the arguments of
+its path parameters and adds its query parameters, a bean parameter's among them. An entity becomes its identity:
+
+```scala src=guides/jax-rs/src/test/scala/guides/rest/RestSuite.scala#links
+val application = Application.builder(Application.mapper).build()
+val read        = application.link(Links.to[Notes](_.read(first)))       // the note becomes its id
+val page        = application.link(Links.to[Notes](_.list(Some("scala"), Paging(2, 10))))
+assertEquals(read.toString, "GET /api/notes/1")
+assertEquals(page.href, "/api/notes?tag=scala&page=2&size=10")
+```
+
+`link.method.annotations` carries the method's policy annotations, so a page can offer a link only to a caller who
+may follow it. `.variable(name, value)` sets a path variable that no argument names.
+
+### Call a resource method outside HTTP
+
+`application.invoker(method).invoke(args*)` calls a resource method as a request would make its instance, with the
+same interceptors and validation of parameters, but without matching, filters and exception mappers: an exception
+reaches the caller, a `Future` stays one. A tool behind one endpoint, or a job, uses it. Outside every request, activate
+a request context first with CDI's `RequestContextController`.
+
+### Check that a client still fits the server
+
+`ClientContracts.compare` of the test kit compares a client trait with the server's resource model and names what
+has drifted, one line per mismatch.
+
+### Accept a `/` in a path parameter
+
+A client sends a `/` inside a path parameter as `%2F`. Servlet's server refuses that with 400 unless it sets
+`ServerOptions.AllowEncodedSlash`, which `SeBootstrap.Configuration(server = …)` can set.
+
+## What differs from Jakarta EE
+
+* **Nothing is scanned at run time.** Resources and providers are described at build time, and the whole model is
+  checked when the application is deployed: every problem at once, before the first request.
+* **`@Context` is for a resource method's parameters only.** Fields and setters are not injected; with CDI a class
+  takes beans and the context types through its constructor. `@Context` on a provider's field is a deployment problem.
+* **Every extension point that may wait has a counterpart that returns a `Future`**, because on Node.js nothing
+  blocks. There is no `AsyncInvoker` or `InvocationCallback` in the client: `rx()` and `calls` give `Future`s.
+* **One trait serves server and client.** A resource class takes its path and annotations from a trait it implements,
+  and a client calls that trait.
+* **Scala's types for Jakarta's**: `Option` where Jakarta has `null`, `Seq` and `Map` for read-only lists,
+  `FiniteDuration` for a time-out, Reflection's `Type` where Jakarta passes `Class` and `Type`.
+* **Not here**: `ContextResolver`, `RuntimeDelegate` and the API's service lookups; XML, JAXB, JSON-B and Jackson; EJB;
+  `@RolesAllowed` and the container's authentication, which is a filter's job. Sub-resource locators,
+  `ResourceContext`, server-sent events and `EntityPart` are not there yet.
+* **Added**: the public resource model, parameter binders, the deployment's report, problem documents, the mapper's
+  views and prepared changes, the in-memory test kit, typed links and calls outside HTTP.
+
+Where the same request gets another answer than RESTEasy gives, the repository's
+`docs/differences-from-resteasy.md` lists each case and why.

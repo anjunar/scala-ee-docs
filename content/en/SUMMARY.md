@@ -21,6 +21,7 @@
 - [Validation](guides/validation/index.md)
 - [JSON Mapper](guides/json-mapper/index.md)
 - [Servlet](guides/servlet/index.md)
+- [JAX-RS](guides/jax-rs/index.md)
 
 ## Reference
 

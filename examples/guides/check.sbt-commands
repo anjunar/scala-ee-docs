@@ -7,3 +7,4 @@ validation/validationCheck
 validation/testFull
 jsonMapper/testFull
 servlet/testFull
+jaxRs/testFull

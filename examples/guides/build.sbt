@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs)
   .settings(publish / skip := true)
 
 // #reflection
@@ -95,3 +95,21 @@ lazy val servlet = project
     )
   )
 // #servlet
+
+// #jax-rs
+lazy val jaxRs = project
+  .in(file("jax-rs"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // @Path, @Provider and what their signatures reach
+    libraryDependencies ++= Seq(
+      ee("scala-ee-jax-rs"),                  // the server's runtime, with the API
+      ee("scala-ee-jax-rs-json-mapper"),      // objects as JSON through the mapper, on the server and the client
+      ee("scala-ee-jax-rs-validation"),       // @Valid on parameters, violations as problem documents
+      ee("scala-ee-jax-rs-servlet"),          // to serve it on Scala EE Servlet
+      ee("scala-ee-json-mapper-validation"),  // the mapper validates what it reads
+      ee("scala-ee-jax-rs-testkit") % Test,   // the application in memory, and a client that calls it
+      munit
+    )
+  )
+// #jax-rs
