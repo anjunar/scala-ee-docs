@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm)
   .settings(publish / skip := true)
 
 // #reflection
@@ -113,3 +113,20 @@ lazy val jaxRs = project
     )
   )
 // #jax-rs
+
+// #orm
+lazy val orm = project
+  .in(file("orm"))
+  .enablePlugins(ScalaEeReflectionPlugin, ScalaEeOrmPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // Root and Entity carry @reflect, so every entity is described
+    ormRoots        := Seq("Customer", "Product", "Order").map("guides.orm." + _), // for ormValidate; by default every Root
+    libraryDependencies ++= Seq(
+      ee("scala-ee-orm-core"),         // Database, Session, the mapping and the query language
+      ee("scala-ee-orm-sqlite-jdbc"),  // SQLite on the JVM; PostgreSQL is scala-ee-orm-jdbc
+      ee("scala-ee-orm-ddl"),          // the DDL manager: migrations with a history
+      ee("scala-ee-orm-validation"),   // Scala EE Validation before every save
+      munit
+    )
+  )
+// #orm

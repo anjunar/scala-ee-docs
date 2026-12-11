@@ -8,3 +8,5 @@ validation/testFull
 jsonMapper/testFull
 servlet/testFull
 jaxRs/testFull
+orm/ormValidate
+orm/testFull

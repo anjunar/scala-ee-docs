@@ -8,4 +8,7 @@ addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "1.1.0-SNAPSHOT")
 // #validation-plugin
 addSbtPlugin("com.anjunar" % "sbt-scala-ee-validation" % "1.1.0-SNAPSHOT")
 // #validation-plugin
+// #orm-plugin
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-orm" % "1.1.0-SNAPSHOT")
+// #orm-plugin
 // #plugins

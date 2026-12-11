@@ -22,6 +22,7 @@
 - [JSON Mapper](guides/json-mapper/index.md)
 - [Servlet](guides/servlet/index.md)
 - [JAX-RS](guides/jax-rs/index.md)
+- [ORM](guides/orm/index.md)
 
 ## Reference
 

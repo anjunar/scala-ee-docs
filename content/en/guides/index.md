@@ -14,7 +14,7 @@ up. The guides are being written; until one is here, the member's own repository
 | JSON Mapper | [JSON Mapper](json-mapper/index.md) |
 | Servlet | [Servlet](servlet/index.md) |
 | JAX-RS | [JAX-RS](jax-rs/index.md) |
-| ORM | in preparation |
+| ORM | [ORM](orm/index.md) |
 | Security | in preparation |
 | Mail | in preparation |
 | WebSocket | [README](https://github.com/anjunar/scala-ee-websocket#readme) |
