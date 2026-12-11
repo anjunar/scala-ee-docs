@@ -63,9 +63,9 @@ When a member changes, these pages change with it; the tables of the reference a
 * **CDI's test kit and C191.** A test whose discovery finds `TestKitExtension` reports C191.
 * **Property's containment needs `self =>`** in the model class; the guide shows it, the compiler's message does not
   point there.
-* **JAX-RS `Links.to` on a contract trait** is refused at compile time, so a typed link names the resource class
-  (`Links.to[Notes]`, not `Links.to[NotesApi]`) although the contract is the natural place. The blog writes its links
-  as strings.
+* **JAX-RS `Links.to` on a contract trait** fails with "not a resource class of this application", so a typed link
+  names the resource class (`Links.to[Notes]`, not `Links.to[NotesApi]`) although the contract is the natural place.
+  The blog writes its links as strings.
 * **The ORM's identity map after a rollback.** An insert that was rolled back is still answered by the same session's
   identity map.
 * **Scala EE UI has no SVG.** Its hosts create elements with `createElement` only, so the module map is HTML and CSS.
