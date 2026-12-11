@@ -13,7 +13,8 @@ checks the mapping. The plug-ins are added in `project/plugins.sbt` and enabled 
 
 The plug-ins of Reflection, CDI and Validation add their member's library modules to `libraryDependencies`, in the
 plug-in's own version; the `…ManagedDependencies` and `…Version` keys change that. The ORM's plug-in resolves only its
-checker, so an application adds the ORM's modules itself. The [quickstart](../start/quickstart.md) shows a whole build.
+checker, so an application adds the ORM's modules itself. The [quickstart](../start/quickstart.md) shows a whole
+build.
 
 ## Reflection
 

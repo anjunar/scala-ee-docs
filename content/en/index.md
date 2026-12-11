@@ -36,5 +36,5 @@ Each member is a library with a release of its own, and an application takes the
 - [The family](start/family.md): the members one by one.
 - [Tutorial](tutorial/index.md): a blog, built step by step, from the model to the pages.
 - [Guides](guides/index.md): one member at a time, with recipes for common tasks.
-- [Reference](reference/index.md): annotations, settings and the API documentation.
+- [Reference](reference/index.md): annotations, build settings, diagnostic codes and modules.
 - [Background](background/index.md): why it is built this way, the platforms measured, and Scala EE beside Jakarta EE.

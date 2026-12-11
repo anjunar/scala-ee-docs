@@ -84,8 +84,9 @@ The model, package `com.anjunar.scalaee.validation`, module `scala-ee-validation
 | `@OverridesAttribute` | `constraint: Class[?]`, `name` | On a composed constraint's parameter: it sets an attribute of a composing constraint. |
 | `@GroupSequence` | `value: Array[Class[?]]` | On a group trait: the groups, validated in order until one fails. |
 
-The built-in constraints, package `com.anjunar.scalaee.validation.constraints`, module `scala-ee-validation`: `null` and `None` pass
-every constraint except `@NotNull`, `@NotEmpty` and `@NotBlank`, so on an `Option` a constraint means "if present".
+The built-in constraints, package `com.anjunar.scalaee.validation.constraints`, module `scala-ee-validation`. `null`
+and `None` pass every constraint except `@NotNull`, `@NotEmpty` and `@NotBlank`, so on an `Option` a constraint means
+"if present".
 
 | Constraint | Parameters | Holds when the value |
 |---|---|---|
