@@ -27,7 +27,7 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
   private val locale   = page.locale
 
   override def compose(): Unit = {
-    DocumentHead.current(using this).foreach { head =>
+    DocumentHead.current(using this).filter(_ => mount.ownsHead).foreach { head =>
       val title = if (page.path == "/") s"$siteName: ${page.title}" else s"${page.title} · $siteName"
       head.bind(HeadEntry.title(title), HeadEntry.meta("description", page.summary))(using this)
     }

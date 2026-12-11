@@ -8,10 +8,13 @@ import com.anjunar.scalaee.ui.component.AbstractComponent
   *                   that has it beside other pages
   * @param components the live components a page may place with a `component` block, by name; the documentation's own
   *                   (`DocComponents.standard`) unless given
+  * @param ownsHead   whether a page writes its title and description into the document's head while it is shown;
+  *                   false for an application that describes every page of its own in one place
   */
 final case class DocsMount(
     prefix: String = "",
-    components: Map[String, DocsMount => AbstractComponent] = DocComponents.standard
+    components: Map[String, DocsMount => AbstractComponent] = DocComponents.standard,
+    ownsHead: Boolean = true
 ) {
   require(prefix.isEmpty || (prefix.startsWith("/") && !prefix.endsWith("/")), s"A prefix is empty or like /docs: $prefix")
 
