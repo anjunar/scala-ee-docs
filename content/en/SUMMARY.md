@@ -49,3 +49,6 @@
 ## Background
 
 - [Overview](background/index.md)
+- [The decisions](background/decisions.md)
+- [The platforms](background/platforms.md)
+- [Scala EE beside Jakarta EE](background/jakarta-ee.md)
