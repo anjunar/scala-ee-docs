@@ -1,0 +1,11 @@
+{
+  "name": "scala-ee-docs",
+  "private": true,
+  "type": "module",
+  "description": "Scala EE Docs: the development server, the static export and the browser check of the site (Node.js, no dependencies; Playwright is taken from SCALA_EE_PLAYWRIGHT_HOME or ../scala-ee-ui)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "export": "node tools/export.mjs",
+    "check": "node tools/check.mjs"
+  }
+}

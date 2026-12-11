@@ -1,0 +1,36 @@
+package com.anjunar.scalaee.docs.ui
+
+import com.anjunar.scalaee.ui.component.AbstractComponent
+
+/** Where an application shows the documentation, and what it adds to it.
+  *
+  * @param prefix     the path the pages are mounted under: empty for a site that is the documentation, `/docs` for one
+  *                   that has it beside other pages
+  * @param components the live components a page may place with a `component` block, by name; the documentation's own
+  *                   (`DocComponents.standard`) unless given
+  */
+final case class DocsMount(
+    prefix: String = "",
+    components: Map[String, DocsMount => AbstractComponent] = DocComponents.standard
+) {
+  require(prefix.isEmpty || (prefix.startsWith("/") && !prefix.endsWith("/")), s"A prefix is empty or like /docs: $prefix")
+
+  /** The application's path of a page: the page's own below the prefix. */
+  def href(path: String): String =
+    if (path == "/") { if (prefix.isEmpty) "/" else prefix }
+    else prefix + path
+
+  /** The page an application's path shows, if it is below the prefix. */
+  def pageOf(appPath: String): Option[String] =
+    if (prefix.isEmpty) Some(appPath)
+    else if (appPath == prefix) Some("/")
+    else if (appPath.startsWith(prefix + "/")) Some(appPath.substring(prefix.length))
+    else None
+}
+
+/** The components a page places by name: a block ```` ```component ```` whose text is the name. */
+object DocComponents {
+  val standard: Map[String, DocsMount => AbstractComponent] = Map(
+    "module-map" -> (mount => new ModuleMap(mount))
+  )
+}

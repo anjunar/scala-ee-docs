@@ -1,0 +1,265 @@
+package com.anjunar.scalaee.docs.ui
+
+import com.anjunar.scalaee.docs.content.{DocPage, DocsCatalog}
+import com.anjunar.scalaee.docs.ui.Tag.tag
+import com.anjunar.scalaee.ui.component.AbstractComponent
+import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
+import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=, rel, rel_=, target, target_=}
+import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, id, id_=, setAttribute}
+import com.anjunar.scalaee.ui.html.ClassDsl.{classes, classes_=}
+import com.anjunar.scalaee.ui.html.Div.div
+import com.anjunar.scalaee.ui.html.ElementComponent
+import com.anjunar.scalaee.ui.html.Heading.heading
+import com.anjunar.scalaee.ui.html.Paragraph.paragraph
+import com.anjunar.scalaee.ui.html.TextComponent.text
+import com.anjunar.scalaee.ui.router.RouterLink.routerLink
+import ember.editor.markdown.{ListKind, Markdown, MarkdownBlock, MarkdownInline, MarkdownProfile, SyntaxId, TableAlignment}
+
+/** A heading of a page, for its table of contents. */
+final case class OutlineEntry(level: Int, anchor: String, title: String)
+
+/** A page's Markdown, parsed once by Ember's parser: its blocks and its outline. */
+final class DocDocument private (val blocks: Vector[MarkdownBlock], val anchors: Map[SyntaxId, String], val outline: Vector[OutlineEntry])
+
+object DocDocument {
+
+  def parse(source: String): DocDocument =
+    Markdown.parseSyntax(source, MarkdownProfile.commonMarkSafeWithTables) match {
+      case Left(error) => throw new IllegalArgumentException(s"The page's Markdown is not read: ${error.message}")
+      case Right(result) =>
+        val anchors = Map.newBuilder[SyntaxId, String]
+        val outline = Vector.newBuilder[OutlineEntry]
+        val used    = scala.collection.mutable.Map.empty[String, Int]
+        def walk(block: MarkdownBlock): Unit = block match {
+          case heading: MarkdownBlock.Heading =>
+            val title = MarkdownInline.plainText(heading.inlines)
+            val base  = Option(slug(title)).filter(_.nonEmpty).getOrElse("section")
+            val count = used.getOrElse(base, 0) + 1
+            used(base) = count
+            val anchor = if (count == 1) base else s"$base-$count"
+            anchors += heading.id -> anchor
+            outline += OutlineEntry(heading.level, anchor, title)
+          case other => other.children.foreach(walk)
+        }
+        result.document.children.foreach(walk)
+        new DocDocument(result.document.children, anchors.result(), outline.result())
+    }
+
+  /** A heading's anchor, as the build's check makes it: lower case, letters and digits, everything else one hyphen. */
+  def slug(text: String): String =
+    text.toLowerCase.replaceAll("[^a-z0-9]+", "-").stripPrefix("-").stripSuffix("-")
+}
+
+/** A page's text as components: headings with anchors, code blocks, tables, notes, links to other pages through the
+  * router, and the live components a page places by name.
+  */
+final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount) extends ElementComponent {
+  val tagName = "div"
+
+  override def compose(): Unit =
+    render(this) {
+      classes = "doc-body"
+      blocks(document.blocks)
+    }
+
+  private def blocks(items: Vector[MarkdownBlock])(using AbstractComponent): Unit = items.foreach(block)
+
+  private def block(item: MarkdownBlock)(using AbstractComponent): Unit = item match {
+    case value: MarkdownBlock.Paragraph => paragraph { inlines(value.inlines) }
+
+    case value: MarkdownBlock.Heading =>
+      val name = document.anchors.getOrElse(value.id, "")
+      heading(math.min(math.max(value.level, 2), 6)) {
+        id = name
+        inlines(value.inlines)
+        anchor() {
+          classes = "doc-anchor"
+          href = s"#$name"
+          ariaLabel = DocsMessages.linkToSection
+          text("#") {}
+        }
+      }
+
+    case value: MarkdownBlock.CodeBlock => code(value)
+
+    case value: MarkdownBlock.BlockQuote => quote(value)
+
+    case value: MarkdownBlock.MarkdownList =>
+      val name = value.kind match {
+        case _: ListKind.Ordered => "ol"
+        case _                   => "ul"
+      }
+      tag(name) {
+        value.kind match {
+          case ListKind.Ordered(start, _) if start != 1 => setAttribute("start", start.toString)
+          case _                                        => ()
+        }
+        value.children.foreach { entry =>
+          tag("li") {
+            entry.children.foreach {
+              case only: MarkdownBlock.Paragraph if value.tight => inlines(only.inlines)
+              case other                                        => block(other)
+            }
+          }
+        }
+      }
+
+    case value: MarkdownBlock.Table => table(value)
+
+    case _: MarkdownBlock.ThematicBreak => tag("hr") {}
+
+    case value: MarkdownBlock.HtmlBlock => tag("pre") { text(value.literal.stripSuffix("\n").stripPrefix("\n")) {} }
+
+    case other => blocks(other.children)
+  }
+
+  // ---- code -----------------------------------------------------------------------------------------------------
+
+  private def code(value: MarkdownBlock.CodeBlock)(using AbstractComponent): Unit = {
+    val info     = value.fence.map(_.info.trim).getOrElse("")
+    val words    = info.split("\\s+").filter(_.nonEmpty).toVector
+    val language = words.headOption.filterNot(_.contains("=")).getOrElse("")
+    def named(key: String): Option[String] =
+      words.collectFirst { case word if word.startsWith(s"$key=") => word.substring(key.length + 1).replace("\"", "") }
+    val literal = value.literal.stripSuffix("\n")
+
+    if (language == "component") {
+      val name = literal.trim
+      mount.components.get(name) match {
+        case Some(make) => child(make(mount)) {}
+        case None       => paragraph { classes = "doc-missing"; text(s"No component named '$name'.") {} }
+      }
+    } else {
+      val label = named("title")
+        .orElse(named("src").map(_.takeWhile(_ != '#').split("/").last))
+        .getOrElse(if (language.isEmpty) "text" else language)
+      child(new CodeBlock(language, label, literal)) {}
+    }
+  }
+
+  // ---- notes ----------------------------------------------------------------------------------------------------
+
+  private val Kinds = Map(
+    "NOTE"      -> DocsMessages.note,
+    "TIP"       -> DocsMessages.tip,
+    "IMPORTANT" -> DocsMessages.important,
+    "WARNING"   -> DocsMessages.warning
+  )
+
+  /** `> [!NOTE]` and its relatives, as GitHub writes them, are notes; any other quote stays a quote. */
+  private def quote(value: MarkdownBlock.BlockQuote)(using AbstractComponent): Unit = {
+    val marked = value.children.headOption.collect { case first: MarkdownBlock.Paragraph =>
+      val head = first.inlines.takeWhile {
+        case _: MarkdownInline.SoftBreak | _: MarkdownInline.HardBreak => false
+        case _                                                         => true
+      }
+      val mark = MarkdownInline.plainText(head).trim
+      val kind = if (mark.startsWith("[!") && mark.endsWith("]")) Kinds.keys.find(_ == mark.substring(2, mark.length - 1)) else None
+      kind.map(found => (found, first.inlines.drop(head.length + 1)))
+    }.flatten
+
+    marked match {
+      case Some((kind, rest)) =>
+        tag("aside") {
+          classes = Seq("doc-note", s"doc-note--${kind.toLowerCase}")
+          paragraph { classes = "doc-note__title"; text(Kinds(kind)) {} }
+          if (rest.nonEmpty) paragraph { inlines(rest) }
+          blocks(value.children.drop(1))
+        }
+      case None => tag("blockquote") { blocks(value.children) }
+    }
+  }
+
+  // ---- tables ---------------------------------------------------------------------------------------------------
+
+  private def table(value: MarkdownBlock.Table)(using AbstractComponent): Unit = {
+    val rows           = value.children.collect { case row: MarkdownBlock.TableRow => row }
+    val (head, body)   = rows.partition(_.header)
+    def cells(row: MarkdownBlock.TableRow, name: String)(using AbstractComponent): Unit =
+      tag("tr") {
+        row.children.foreach {
+          case cell: MarkdownBlock.TableCell =>
+            tag(name) {
+              cell.alignment match {
+                case TableAlignment.Right  => classes = "doc-align-right"
+                case TableAlignment.Center => classes = "doc-align-center"
+                case _                     => ()
+              }
+              inlines(cell.inlines)
+            }
+          case _ => ()
+        }
+      }
+    div {
+      classes = "doc-table"
+      tag("table") {
+        if (head.nonEmpty) tag("thead") { head.foreach(cells(_, "th")) }
+        tag("tbody") { body.foreach(cells(_, "td")) }
+      }
+    }
+  }
+
+  // ---- inline text ----------------------------------------------------------------------------------------------
+
+  /** Neighbouring texts become one text node, as the browser's parser reads them back. */
+  private def inlines(items: Vector[MarkdownInline])(using AbstractComponent): Unit = {
+    val pending = new StringBuilder
+    def flush(): Unit = if (pending.nonEmpty) {
+      text(pending.toString) {}
+      pending.clear()
+    }
+    items.foreach {
+      case MarkdownInline.Text(_, _, value)         => pending.append(value)
+      case MarkdownInline.HtmlInline(_, _, literal) => pending.append(literal)
+      case _: MarkdownInline.SoftBreak              => pending.append(' ')
+      case _: MarkdownInline.HardBreak =>
+        flush()
+        tag("br") {}
+      case MarkdownInline.Code(_, _, literal) =>
+        flush()
+        tag("code") { text(literal) {} }
+      case value: MarkdownInline.Emphasis =>
+        flush()
+        tag("em") { inlines(value.children) }
+      case value: MarkdownInline.Strong =>
+        flush()
+        tag("strong") { inlines(value.children) }
+      case value: MarkdownInline.Link =>
+        flush()
+        link(value)
+      case value: MarkdownInline.Image =>
+        flush()
+        tag("img") {
+          setAttribute("src", value.destination)
+          setAttribute("alt", MarkdownInline.plainText(value.children))
+          setAttribute("loading", "lazy")
+        }
+    }
+    flush()
+  }
+
+  /** A link to another page's file goes through the router; a fragment stays on the page; anything else leaves the site. */
+  private def link(value: MarkdownInline.Link)(using AbstractComponent): Unit = {
+    val destination = value.destination
+    val external    = destination.matches("^[a-z][a-z0-9+.-]*:.*") || destination.startsWith("//")
+    if (external) {
+      anchor() {
+        href = destination
+        if (destination.startsWith("http")) {
+          target = "_blank"
+          rel = "noopener noreferrer"
+        }
+        inlines(value.children)
+      }
+    } else if (destination.startsWith("#")) {
+      anchor() { href = destination; inlines(value.children) }
+    } else {
+      val (file, fragment) = destination.indexOf('#') match {
+        case -1 => (destination, "")
+        case at => (destination.substring(0, at), destination.substring(at))
+      }
+      val path = if (file.startsWith("/")) file else DocsCatalog.pathOf(page.file, file)
+      routerLink(mount.href(path) + fragment, activeClass = "is-current") { inlines(value.children) }
+    }
+  }
+}
