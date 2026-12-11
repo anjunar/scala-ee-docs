@@ -43,13 +43,13 @@ and *browser* mean Scala.js, linked to JavaScript or to WebAssembly.
 | Servlet | yes | yes | yes | – |
 | JAX-RS | yes | yes | yes | the client |
 | ORM | yes | yes | yes | over SQLite |
-| Security | yes | – | yes | – |
+| Security | yes | yes | yes | – |
 | Mail | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
 | UI | JavaFX | JavaFX | server rendering | yes |
 
-A dash is a platform the member does not address or is not checked on. Reflection, CDI and Mail are also built for
-Scala Native.
+A dash is a platform the member does not address or is not checked on; Security in a native image is checked by the
+[tutorial's blog](../tutorial/platforms.md). Reflection, CDI and Mail are also built for Scala Native.
 
 ## How the members fit together
 

@@ -41,6 +41,10 @@
 ## Reference
 
 - [Overview](reference/index.md)
+- [Annotations](reference/annotations.md)
+- [Build plug-ins](reference/build.md)
+- [Diagnostics](reference/diagnostics.md)
+- [Modules](reference/modules.md)
 
 ## Background
 
