@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember, security, websocket)
   .settings(publish / skip := true)
 
 // #reflection
@@ -161,3 +161,32 @@ lazy val ember = project
     scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(org.scalajs.linker.interface.ESVersion.ES2018)))
   )
 // #ember
+
+// #security
+lazy val security = project
+  .in(file("security"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated,
+    libraryDependencies ++= Seq(
+      ee("scala-ee-security"),                 // the runtime on Servlet, with the API
+      ee("scala-ee-jax-rs-servlet"),           // JAX-RS on Servlet: its SecurityContext shows the caller
+      ee("scala-ee-servlet-testkit") % Test,   // the deployment in memory
+      munit
+    )
+  )
+// #security
+
+// #websocket
+lazy val websocket = project
+  .in(file("websocket"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // the endpoints, and the configurators they name (@reflect)
+    libraryDependencies ++= Seq(
+      ee("scala-ee-websocket"),                   // endpoints on Scala EE Servlet, with the API
+      ee("scala-ee-security"),                    // the caller of the handshake
+      munit
+    )
+  )
+// #websocket

@@ -12,3 +12,5 @@ orm/ormValidate
 orm/testFull
 ui/testFull
 ember/testFull
+security/testFull
+websocket/testFull

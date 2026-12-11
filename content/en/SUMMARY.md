@@ -25,6 +25,8 @@
 - [ORM](guides/orm/index.md)
 - [UI](guides/ui/index.md)
 - [Rich text with scalajs-ember](guides/ui/ember.md)
+- [Security](guides/security/index.md)
+- [WebSocket](guides/websocket/index.md)
 
 ## Reference
 

@@ -185,7 +185,8 @@ final class Me extends HttpServlet:
     response.writer.write(s"$name, reader: ${request.isUserInRole("reader")}")
 ```
 
-[Security](../security/index.md) brings the mechanisms that do this for an application: forms, tokens, passkeys.
+[Security](../security/index.md) puts this in one place: a mechanism the application writes, asked before every request, and
+the identity stores it asks.
 
 ## JSON
 
