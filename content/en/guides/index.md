@@ -12,7 +12,7 @@ up. The guides are being written; until one is here, the member's own repository
 | CDI | [CDI](cdi/index.md) |
 | Validation | [Validation](validation/index.md) |
 | JSON Mapper | [JSON Mapper](json-mapper/index.md) |
-| Servlet | [Guide](https://github.com/anjunar/scala-ee-servlet/blob/master/docs/guide.md) |
+| Servlet | [Servlet](servlet/index.md) |
 | JAX-RS | [Guide](https://github.com/anjunar/scala-ee-jax-rs/blob/master/docs/guide.md) |
 | ORM | in preparation |
 | Security | in preparation |

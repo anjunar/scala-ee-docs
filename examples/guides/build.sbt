@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet)
   .settings(publish / skip := true)
 
 // #reflection
@@ -79,3 +79,19 @@ lazy val jsonMapper = project
     )
   )
 // #json-mapper
+
+// #servlet
+lazy val servlet = project
+  .in(file("servlet"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // what carries @WebServlet and the like, for discovery
+    libraryDependencies ++= Seq(
+      ee("scala-ee-servlet"),                // the container, and scala-ee-http: server, handlers, engines
+      ee("scala-ee-servlet-json"),           // JSON bodies and problem documents
+      ee("scala-ee-servlet-cdi"),            // under Scala EE CDI: servlets as beans, the server started at Startup
+      ee("scala-ee-servlet-testkit") % Test, // deployments on the in-memory engine
+      munit
+    )
+  )
+// #servlet

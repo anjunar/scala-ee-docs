@@ -6,3 +6,4 @@ cdi/testFull
 validation/validationCheck
 validation/testFull
 jsonMapper/testFull
+servlet/testFull
