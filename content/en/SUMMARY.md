@@ -19,6 +19,7 @@
 - [The Property Policy](guides/property/policy.md)
 - [CDI](guides/cdi/index.md)
 - [Validation](guides/validation/index.md)
+- [JSON Mapper](guides/json-mapper/index.md)
 
 ## Reference
 

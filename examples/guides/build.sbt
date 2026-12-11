@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation)
+  .aggregate(reflection, property, cdi, validation, jsonMapper)
   .settings(publish / skip := true)
 
 // #reflection
@@ -64,3 +64,18 @@ lazy val validation = project
     )
   )
 // #validation
+
+// #json-mapper
+lazy val jsonMapper = project
+  .in(file("json-mapper"))
+  .enablePlugins(ScalaEeReflectionPlugin) // describes the model classes the mapper binds
+  .settings(
+    libraryDependencies ++= Seq(
+      ee("scala-ee-json-mapper"),            // the mapper, and scala-ee-json: the JSON tree, reader and writer
+      ee("scala-ee-json-mapper-time"),       // codecs for java.time
+      ee("scala-ee-json-mapper-validation"), // validates what a document writes into or creates
+      ee("scala-ee-json-mapper-policy"),     // the Property Policy as the access control
+      munit
+    )
+  )
+// #json-mapper

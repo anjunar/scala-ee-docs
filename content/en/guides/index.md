@@ -11,7 +11,7 @@ up. The guides are being written; until one is here, the member's own repository
 | Property | [Property](property/index.md) and [the Property Policy](property/policy.md) |
 | CDI | [CDI](cdi/index.md) |
 | Validation | [Validation](validation/index.md) |
-| JSON Mapper | [User guide](https://github.com/anjunar/scala-ee-json-mapper/blob/master/docs/guide.md) |
+| JSON Mapper | [JSON Mapper](json-mapper/index.md) |
 | Servlet | [Guide](https://github.com/anjunar/scala-ee-servlet/blob/master/docs/guide.md) |
 | JAX-RS | [Guide](https://github.com/anjunar/scala-ee-jax-rs/blob/master/docs/guide.md) |
 | ORM | in preparation |
