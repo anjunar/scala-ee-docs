@@ -14,3 +14,4 @@ ui/testFull
 ember/testFull
 security/testFull
 websocket/testFull
+mail/testFull

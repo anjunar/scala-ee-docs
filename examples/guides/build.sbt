@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember, security, websocket)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember, security, websocket, mail)
   .settings(publish / skip := true)
 
 // #reflection
@@ -190,3 +190,15 @@ lazy val websocket = project
     )
   )
 // #websocket
+
+// #mail
+lazy val mail = project
+  .in(file("mail"))
+  .settings(
+    libraryDependencies ++= Seq(
+      ee("scala-ee-mail-smtp"),              // SMTP submission, with MIME writing and reading
+      ee("scala-ee-mail-testkit") % Test,    // an SMTP server in memory, with faults on purpose
+      munit
+    )
+  )
+// #mail

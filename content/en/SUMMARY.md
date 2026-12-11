@@ -27,6 +27,7 @@
 - [Rich text with scalajs-ember](guides/ui/ember.md)
 - [Security](guides/security/index.md)
 - [WebSocket](guides/websocket/index.md)
+- [Mail](guides/mail/index.md)
 
 ## Reference
 

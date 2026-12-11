@@ -1,7 +1,7 @@
 # Guides
 
 One guide for each member of the family: what it is for, how its parts are used, and recipes for the tasks that come
-up. The guides are being written; until one is here, the member's own repository has its guide.
+up.
 
 ## The members' guides
 
@@ -16,7 +16,7 @@ up. The guides are being written; until one is here, the member's own repository
 | JAX-RS | [JAX-RS](jax-rs/index.md) |
 | ORM | [ORM](orm/index.md) |
 | Security | [Security](security/index.md) |
-| Mail | in preparation |
+| Mail | [Mail](mail/index.md) |
 | WebSocket | [WebSocket](websocket/index.md) |
 | UI | [UI](ui/index.md) and [rich text with scalajs-ember 2.0](ui/ember.md) |
 
