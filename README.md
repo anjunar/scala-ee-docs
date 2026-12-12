@@ -7,6 +7,19 @@ engines.
 You can read all of it here on GitHub: **[Contents](content/en/SUMMARY.md)** lists every page, and the links below a page
 lead to the next one.
 
+[CDI](https://github.com/anjunar/scala-ee-cdi)
+[JAX-RS](https://github.com/anjunar/scala-ee-jax-rs)
+[JSON-Mapper](https://github.com/anjunar/scala-ee-json-mapper)
+[Mail](https://github.com/anjunar/scala-ee-mail)
+[ORM](https://github.com/anjunar/scala-ee-orm)
+[Property](https://github.com/anjunar/scala-ee-property)
+[Reflection](https://github.com/anjunar/scala-ee-reflection)
+[Security](https://github.com/anjunar/scala-ee-security)
+[Servlet](https://github.com/anjunar/scala-ee-servlet)
+[UI](https://github.com/anjunar/scala-ee-ui)
+[Validation](https://github.com/anjunar/scala-ee-validation)
+[WebSocket](https://github.com/anjunar/scala-ee-websocket)
+
 ## Start here
 
 * **[Quickstart](content/en/start/quickstart.md)**: from an empty directory to a REST endpoint with a page that calls it, in about fifteen minutes
