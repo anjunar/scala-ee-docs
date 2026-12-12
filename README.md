@@ -4,6 +4,15 @@ The documentation of the Scala EE family: one site for all members, written in M
 itself built with Scala EE UI. Every Scala and sbt example on a page is code of a build under `examples/`, compiled and
 tested, so a page cannot show code that no longer works.
 
+The site's address is [docs.anjunar.com](https://docs.anjunar.com/en), where the Anjunar stack's docs tenant mounts
+the pages through the library `scala-ee-docs-site`. A page's address there is its locale and its file's path:
+`content/en/guides/orm/index.md` is `https://docs.anjunar.com/en/guides/orm`. The README of every member links to
+these addresses, so a page that moves needs its links there changed too.
+
+The pages follow [Diátaxis](https://diataxis.fr/): a quickstart and a tutorial to learn from (`start/`, `tutorial/`),
+a guide per member for the work at hand (`guides/`), tables to look things up in (`reference/`), and the reasons
+(`background/`).
+
 ```text
 content/<locale>/   the pages; SUMMARY.md names them in their order
 examples/           the builds whose code the pages show (complete sbt builds a reader can copy)
