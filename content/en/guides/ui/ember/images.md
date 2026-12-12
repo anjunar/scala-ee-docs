@@ -6,7 +6,7 @@ An image is a node with an address and a text for those who do not see it. The f
 ember/images
 ```
 
-The example puts in a drawing of this site, `/assets/…`, and any other address the policy allows.
+The example starts with a drawing of this site. The button asks for another address and takes what the policy allows.
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
