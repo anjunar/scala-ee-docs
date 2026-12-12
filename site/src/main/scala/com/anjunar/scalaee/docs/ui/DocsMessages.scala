@@ -20,6 +20,7 @@ object DocsMessages {
   val important: RuntimeMessage    = i18n"Important"
   val warning: RuntimeMessage      = i18n"Warning"
   val moduleMap: RuntimeMessage    = i18n"The members of Scala EE and what each builds on"
+  val live: RuntimeMessage         = i18n"Live example"
 
   private def de(message: RuntimeMessage, translation: String): CatalogEntry =
     I18n.entry(message.key).translations(I18nLocale.De -> translation)
@@ -38,7 +39,8 @@ object DocsMessages {
     de(tip, "Tipp"),
     de(important, "Wichtig"),
     de(warning, "Achtung"),
-    de(moduleMap, "Die Mitglieder von Scala EE und worauf jedes aufbaut")
+    de(moduleMap, "Die Mitglieder von Scala EE und worauf jedes aufbaut"),
+    de(live, "Live-Beispiel")
   )
 
   val catalog: MessageCatalog = MessageCatalog(entries*)

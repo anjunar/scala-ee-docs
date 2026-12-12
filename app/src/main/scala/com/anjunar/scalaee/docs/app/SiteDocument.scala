@@ -3,8 +3,10 @@ package com.anjunar.scalaee.docs.app
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.AttributeDsl.{lang, lang_=}
 import com.anjunar.scalaee.ui.html.Body.body
+import com.anjunar.scalaee.ui.html.ClassDsl.{classes, classes_=}
 import com.anjunar.scalaee.ui.html.Head.head
 import com.anjunar.scalaee.ui.html.{DocumentHead, HeadEntry, Html}
+import com.anjunar.scalaee.ui.viewport.Viewport.viewport
 
 /** The whole document: the server renders it, the browser hydrates it. Its head is a registry the pages write their
   * title and description into.
@@ -26,6 +28,7 @@ final class SiteDocument(url: String, base: String) extends Html {
       HeadEntry.title("Scala EE"),
       HeadEntry.meta(SiteDocument.BaseName, base),
       HeadEntry.link("icon", s"$base/favicon.svg", "type" -> "image/svg+xml"),
+      HeadEntry("style:ui", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/ui/index.css")),
       HeadEntry("style:site", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/site.css")),
       HeadEntry("style:docs", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/assets/docs.css")),
       HeadEntry.script("boot", s"$base/boot.js", "type" -> "module")
@@ -34,7 +37,10 @@ final class SiteDocument(url: String, base: String) extends Html {
       lang = "en"
       head {}
       body {
-        child(shell) {}
+        viewport {                                       // windows, menus and messages of the live examples
+          classes = "site-viewport"
+          child(shell) {}
+        }
       }
     }
   }

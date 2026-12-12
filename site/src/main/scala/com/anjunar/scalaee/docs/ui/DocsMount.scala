@@ -31,9 +31,14 @@ final case class DocsMount(
     else None
 }
 
-/** The components a page places by name: a block ```` ```component ```` whose text is the name. */
+/** The components a page places by name: a block ```` ```component ```` whose text is the name. The live examples are
+  * the components of the guides' example builds, so a page shows the code of what runs beside it.
+  */
 object DocComponents {
-  val standard: Map[String, DocsMount => AbstractComponent] = Map(
-    "module-map" -> (mount => new ModuleMap(mount))
-  )
+
+  private val examples: Map[String, () => AbstractComponent] = guides.ui.demo.Demos.all
+
+  val standard: Map[String, DocsMount => AbstractComponent] =
+    examples.map((name, make) => name -> ((_: DocsMount) => new LiveExample(name, make))) +
+      ("module-map" -> (mount => new ModuleMap(mount)))
 }

@@ -40,8 +40,12 @@ lazy val ui = project
     libraryDependencies ++= Seq(
       ee("scala-ee-ui-browser"),                // components, the HTML DSL, the DOM, hydration
       ee("scala-ee-ui-ssr"),                    // the same tree as HTML, on Node.js
+      ee("scala-ee-ui-browser-router"),         // addresses and pages
+      ee("scala-ee-ui-browser-viewport"),       // windows, notifications, overlays
+      ee("scala-ee-ui-browser-controls"),       // tabs, calendar, carousel, table, grid, list
       ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
       ee("scala-ee-ui-browser-testkit") % Test, // nodes without a DOM, for tests on Node.js
+      ee("scala-ee-ui-testkit") % Test,         // a clock the test moves
       munit
     )
   )

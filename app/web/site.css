@@ -1,6 +1,9 @@
+@font-face { font-family: "Material Icons"; font-display: block; src: url("./fonts/material-icons.woff2") format("woff2"); }
+
 /* The site around the pages: the design roles (light and dark, by the reader's system), the header, the navigation
  * beside the page, the footer. The pages' own styles are assets/docs.css. */
-:root {
+/* The designs of the styles package take over while an example has chosen one. */
+:root:not([data-design], [data-color-scheme]) {
   color-scheme: light dark;
   --color-canvas: #ffffff;
   --color-surface: #f6f7f9;
@@ -32,7 +35,7 @@
   --aj-code-accent: #b0402a;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-design], [data-color-scheme]) {
     --color-canvas: #14171c;
     --color-surface: #1b1f26;
     --color-elevated: #262b34;
@@ -65,6 +68,8 @@ body { margin: 0; background: var(--color-canvas); color: var(--color-text-prima
 ::selection { background: var(--color-selection); }
 :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 
+/* The viewport at the root scrolls with the page instead of inside itself. */
+.site-viewport { height: auto; overflow: visible; }
 .site { --site-header: 4rem; --site-gutter: clamp(1rem, 3vw, 2.5rem); display: flex; flex-direction: column; min-height: 100dvh; }
 .site-skip { position: fixed; z-index: 50; top: .5rem; left: .5rem; padding: .6rem 1rem; transform: translateY(-200%); background: var(--color-surface); color: var(--color-text-primary); }
 .site-skip:focus { transform: none; }

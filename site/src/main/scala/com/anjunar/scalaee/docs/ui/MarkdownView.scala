@@ -133,7 +133,14 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       val label = named("title")
         .orElse(named("src").map(_.takeWhile(_ != '#').split("/").last))
         .getOrElse(if (language.isEmpty) "text" else language)
-      child(new CodeBlock(language, label, literal)) {}
+      // "fold": the code stands behind its label, such as the imports of the examples on a page.
+      if (words.contains("fold"))
+        tag("details") {
+          classes = "doc-fold"
+          tag("summary") { text(label.replace('_', ' ')) {} }
+          child(new CodeBlock(language, label.replace('_', ' '), literal)) {}
+        }
+      else child(new CodeBlock(language, label, literal)) {}
     }
   }
 

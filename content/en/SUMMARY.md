@@ -32,11 +32,52 @@
 - [Servlet](guides/servlet/index.md)
 - [JAX-RS](guides/jax-rs/index.md)
 - [ORM](guides/orm/index.md)
-- [UI](guides/ui/index.md)
-- [Rich text with scalajs-ember](guides/ui/ember.md)
 - [Security](guides/security/index.md)
 - [WebSocket](guides/websocket/index.md)
 - [Mail](guides/mail/index.md)
+
+## UI
+
+- [Overview](guides/ui/index.md)
+- [State](guides/ui/state.md)
+- [Components](guides/ui/components.md)
+- [Elements](guides/ui/elements.md)
+- [Events and buttons](guides/ui/events.md)
+- [Layout](guides/ui/layout.md)
+- [Images](guides/ui/images.md)
+- [Statements](guides/ui/statements.md)
+- [Router](guides/ui/router.md)
+- [Languages](guides/ui/i18n.md)
+- [Rendering on the server](guides/ui/rendering.md)
+- [Windows and notifications](guides/ui/windows.md)
+- [Styles](guides/ui/styling.md)
+- [Testing](guides/ui/testing.md)
+
+## UI: forms and controls
+
+- [Forms](guides/ui/forms.md)
+- [Combo box](guides/ui/combo-box.md)
+- [Image cropper](guides/ui/image-cropper.md)
+- [Calendar](guides/ui/calendar.md)
+- [Tabs](guides/ui/tabs.md)
+- [Carousel](guides/ui/carousel.md)
+- [Data from the server](guides/ui/remote-data.md)
+- [Table](guides/ui/table.md)
+- [Editing in a table](guides/ui/table-editing.md)
+- [Data grid](guides/ui/data-grid.md)
+- [Virtual list](guides/ui/virtual-list.md)
+
+## UI: the application around it
+
+- [Calling the server](guides/ui/server-calls.md)
+- [CDI in the tree](guides/ui/cdi.md)
+- [Passkeys](guides/ui/webauthn.md)
+- [JavaFX](guides/ui/javafx.md)
+- [Moving from scalajs-ui 1.1](guides/ui/moving.md)
+
+## Rich text
+
+- [Overview](guides/ui/ember.md)
 
 ## Reference
 

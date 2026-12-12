@@ -47,16 +47,27 @@ lazy val esModule = Seq(
   scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.ESModule).withESFeatures(_.withESVersion(ESVersion.ES2021)))
 )
 
-/** The pages as a library: any Scala EE UI application mounts its routes (the site of `app/`, a tenant of the stack). */
+/** The pages as a library: any Scala EE UI application mounts its routes (the site of `app/`, a tenant of the stack).
+  * The live examples on the pages are the components of `examples/guides/{ui,ember}/…/demo`, compiled here as well; the
+  * application that links them enables Reflection's plug-in and links the controls' styles.
+  */
 lazy val site = project
   .in(file("site"))
-  .enablePlugins(ScalaJSPlugin)
+  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
   .settings(esModule)
   .settings(
-    name := "scala-ee-docs-site",
+    name            := "scala-ee-docs-site",
+    reflectionScope := ReflectionScope.Annotated,
+    Compile / unmanagedSourceDirectories ++= Seq("ui", "ember").map { guide =>
+      examplesDirectory.value / "guides" / guide / "src" / "main" / "scala" / "guides" / guide / "demo"
+    },
     libraryDependencies ++= Seq(
       ee("scala-ee-ui-browser"),
       ee("scala-ee-ui-browser-router"),
+      ee("scala-ee-ui-browser-controls"),
+      ee("scala-ee-ui-browser-forms"),
+      ee("scala-ee-ui-browser-viewport"),
+      "com.anjunar"   %% "scalajs-ember-control"           % ember,
       "com.anjunar"   %% "scalajs-ember-markdown"          % ember,
       "com.anjunar"   %% "scalajs-ember-code-highlighting" % ember,
       "org.scalameta" %% "munit"                           % "1.2.0" % Test
@@ -77,10 +88,11 @@ lazy val site = project
 lazy val app = project
   .in(file("app"))
   .dependsOn(site)
-  .enablePlugins(ScalaJSPlugin)
+  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
   .settings(esModule)
   .settings(
     name                            := "scala-ee-docs-app",
+    reflectionScope                 := ReflectionScope.Annotated,
     publish / skip                  := true,
     scalaJSUseMainModuleInitializer := false,
     libraryDependencies ++= Seq(ee("scala-ee-ui-ssr"))
@@ -126,12 +138,28 @@ examplesCheck := Def.uncached {
   log.info(s"examplesCheck: ${builds.size} build(s) passed")
 }
 
+/** The controls' styles and the icon font they name, npm packages: from this directory's `node_modules`, or from the
+  * checkouts beside it that have them installed.
+  */
+def npmPackage(base: File, name: String): File = {
+  val places = Seq(base, base / ".." / "scala-ee-ui", base / ".." / "_stack" / "anjunar-distribution")
+  places.map(_ / "node_modules" / name).find(_.isDirectory).getOrElse {
+    sys.error(s"The npm package $name is missing: npm install, in $base")
+  }
+}
+
 def copySite(base: File, linked: File, resources: Seq[File], log: Logger): File = {
   val out = base / "target" / "site"
   IO.delete(out)
   IO.copyDirectory(linked, out / "assets")
   resources.filter(_.isDirectory).foreach(dir => IO.copyDirectory(dir, out / "assets"))
   IO.copyDirectory(base / "app" / "web", out)
+  val styles = npmPackage(base, "@anjunar/scalajs-ui").getCanonicalFile
+  (styles ** "*.css").get().foreach(file => IO.copyFile(file, out / "ui" / IO.relativize(styles, file).get))
+  IO.copyFile(
+    npmPackage(base, "@fontsource/material-icons") / "files" / "material-icons-latin-400-normal.woff2",
+    out / "fonts" / "material-icons.woff2"
+  )
   log.info(s"site: $out")
   out
 }
