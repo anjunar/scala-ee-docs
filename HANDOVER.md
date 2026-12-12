@@ -24,6 +24,14 @@ live examples. How pages and examples work is in the [README](README.md); read i
 After a change of the pages that the docs tenant should show: `sbt site/publishLocal` here, then `sbt frontendAssets`
 in `tenant-docs`.
 
+## The navigation
+
+Built anew on 2026-12-12 so that the guides can grow (many more pages for CDI, JAX-RS and the ORM are planned):
+`SUMMARY.md` is a tree of areas, guides, groups and pages (README, "Where a page stands"). `DocsCatalog` answers where a
+page stands and what the navigation shows for it (`DocPlace`, `DocScope`), `DocsSections`, `DocsSidebar`, `DocsNavigation`,
+`DocsSearch` and `DocPageView` show it. A member with one page today becomes a guide with a list of its own as soon as
+`SUMMARY.md` lists pages below that page; nothing else has to change.
+
 ## Where the facts come from
 
 Every statement was checked against the member's code or its own documents, and the measurements are the ones those
@@ -87,6 +95,11 @@ When a member changes, these pages change with it; the tables of the reference a
 * **Scala EE UI has no SVG.** Its hosts create elements with `createElement` only, so the module map is HTML and CSS.
 * **`ElementComponent` for an element by name.** The Markdown view needs `pre`, `code`, `table`, `em` and the like;
   the site has a one-line `Tag(name)` for them, as Scala EE UI's own site has `AppElement`.
+* **Scala EE UI, a router's path before it is mounted.** A header or a navigation composed before the outlet reads
+  `router.state` as `/`, so its content differs from the server's HTML and the hydration fails. `DocsPath` works around
+  it; better, the router resolves its start URL when it is made.
+* **Scala EE UI, `setAttribute` inside a component class** is the component's own member and not the DSL's, so it writes to
+  the component's root instead of the innermost element, without a word. Write `AttributeDsl.setAttribute` there.
 * **scalajs-ember 2.0's README** links the old pages `docs.anjunar.com/en/scalajs-ember/*`, which this site replaces
   with `guides/ui/ember`.
 * **The blog does not use the Property Policy**; its permissions are role checks in the resources. The guide of the

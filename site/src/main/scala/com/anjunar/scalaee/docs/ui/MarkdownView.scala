@@ -5,7 +5,8 @@ import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=, rel, rel_=, target, target_=}
-import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, id, id_=, setAttribute}
+import com.anjunar.scalaee.ui.html.AttributeDsl
+import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, id, id_=}
 import com.anjunar.scalaee.ui.html.ClassDsl.{classes, classes_=}
 import com.anjunar.scalaee.ui.html.Div.div
 import com.anjunar.scalaee.ui.html.ElementComponent
@@ -91,7 +92,7 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       }
       tag(name) {
         value.kind match {
-          case ListKind.Ordered(start, _) if start != 1 => setAttribute("start", start.toString)
+          case ListKind.Ordered(start, _) if start != 1 => AttributeDsl.setAttribute("start", start.toString)
           case _                                        => ()
         }
         value.children.foreach { entry =>
@@ -237,9 +238,9 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       case value: MarkdownInline.Image =>
         flush()
         tag("img") {
-          setAttribute("src", value.destination)
-          setAttribute("alt", MarkdownInline.plainText(value.children))
-          setAttribute("loading", "lazy")
+          AttributeDsl.setAttribute("src", value.destination)
+          AttributeDsl.setAttribute("alt", MarkdownInline.plainText(value.children))
+          AttributeDsl.setAttribute("loading", "lazy")
         }
     }
     flush()

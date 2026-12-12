@@ -7,6 +7,9 @@ import scala.collection.mutable
 /** The documentation's sources as the build reads them: `content/<locale>/SUMMARY.md` names the pages in their order,
   * every page is a Markdown file, and a code block that names a file of `examples/` shows that file's text.
   *
+  *   - `SUMMARY.md` is the navigation's tree. A `## Title` opens an area (a tab of the site), a list item with a link
+  *     is a page, a list item without one is a group's label, and what is indented below an item belongs to it: the
+  *     pages of a guide below the guide's own page, the pages of a group below its label.
   *   - A page's title is its first `# heading`, its summary the paragraph below it.
   *   - A fence whose info string carries `src=<path>#<label>` is a snippet: its body is the lines between the two marker
   *     lines `// #<label>` of `examples/<path>` (the whole file without marker lines where no label is given).
@@ -18,7 +21,16 @@ import scala.collection.mutable
 object DocsContent {
 
   final case class Entry(label: String, file: String)
-  final case class Section(title: String, entries: Vector[Entry])
+
+  /** An entry of the navigation: a page, or a label (no file) that groups the entries below it. */
+  final case class Node(label: String, file: Option[String], children: Vector[Node]) {
+    def entries: Vector[Entry] = file.map(Entry(label, _)).toVector ++ children.flatMap(_.entries)
+  }
+
+  /** An area of the documentation: its entries as a tree, `entries` its pages in reading order. */
+  final case class Section(title: String, nodes: Vector[Node]) {
+    def entries: Vector[Entry] = nodes.flatMap(_.entries)
+  }
   final case class Problem(file: String, line: Int, message: String) {
     override def toString: String = s"$file:$line: $message"
   }
@@ -51,22 +63,56 @@ object DocsContent {
   // ---- SUMMARY.md -----------------------------------------------------------------------------------------------
 
   private val SectionLine = """^##\s+(.+?)\s*$""".r
-  private val EntryLine   = """^\s*[-*]\s+\[(.+?)\]\((.+?)\)\s*$""".r
+  private val ItemLine    = """^(\s*)[-*]\s+(.+?)\s*$""".r
+  private val PageItem    = """^\[(.+?)\]\((.+?)\)$""".r
 
+  /** An entry while its children are still being read. */
+  private final class Open(val indent: Int, val label: String, val file: Option[String], val line: Int) {
+    val children: mutable.ArrayBuffer[Open] = mutable.ArrayBuffer.empty
+    def node: Node = Node(label, file, children.toVector.map(_.node))
+  }
+
+  /** The tree of `SUMMARY.md`: an item belongs to the nearest item above it that is indented less. */
   private def summary(text: String, name: String, problems: mutable.Buffer[Problem]): Vector[Section] = {
-    val sections = mutable.ArrayBuffer.empty[Section]
+    val sections = mutable.ArrayBuffer.empty[(String, mutable.ArrayBuffer[Open])]
+    var open     = List.empty[Open] // the entries an item may still belong to, the innermost first
     text.split("\n", -1).zipWithIndex.foreach { case (line, index) =>
       line match {
-        case SectionLine(title)      => sections += Section(title, Vector.empty)
-        case EntryLine(label, file) =>
-          if (sections.isEmpty) sections += Section("", Vector.empty)
-          val last = sections.last
-          sections(sections.size - 1) = last.copy(entries = last.entries :+ Entry(label, file))
+        case SectionLine(title) =>
+          sections += ((title, mutable.ArrayBuffer.empty[Open]))
+          open = Nil
+        case ItemLine(space, item) =>
+          if (sections.isEmpty) sections += (("", mutable.ArrayBuffer.empty[Open]))
+          val indent = space.replace("\t", "    ").length
+          val entry = item match {
+            case PageItem(label, file) => new Open(indent, label, Some(file), index + 1)
+            case label =>
+              if (label.contains("](") || label.startsWith("["))
+                problems += Problem(name, index + 1, s"neither a page (- [Label](file.md)) nor a group's label (- Label): $label")
+              new Open(indent, label, None, index + 1)
+          }
+          open = open.dropWhile(_.indent >= indent)
+          open.headOption match {
+            case Some(parent) => parent.children += entry
+            case None         => sections.last._2 += entry
+          }
+          open = entry :: open
         case other if other.trim.isEmpty || other.startsWith("# ") => ()
-        case other => problems += Problem(name, index + 1, s"neither a section (## Title) nor an entry (- [Label](file.md)): $other")
+        case other =>
+          problems += Problem(
+            name,
+            index + 1,
+            s"neither an area (## Title) nor a page (- [Label](file.md)) nor a group's label (- Label): $other"
+          )
       }
     }
-    sections.toVector
+    def check(entry: Open): Unit = {
+      if (entry.file.isEmpty && entry.children.isEmpty)
+        problems += Problem(name, entry.line, s"the group '${entry.label}' has no pages: list them below it, indented")
+      entry.children.foreach(check)
+    }
+    sections.foreach(_._2.foreach(check))
+    sections.toVector.map { case (title, nodes) => Section(title, nodes.toVector.map(_.node)) }
   }
 
   // ---- snippets -------------------------------------------------------------------------------------------------
@@ -321,11 +367,19 @@ object DocsContent {
         out.append("  )\n\n")
       }
     }
+    def node(entry: Node, indent: String): String = {
+      val path = entry.file.map(file => s"Some(${literal(pathOf(file))})").getOrElse("None")
+      if (entry.children.isEmpty) s"${indent}DocNode(${literal(entry.label)}, $path)"
+      else {
+        val below = entry.children.map(node(_, indent + "  ")).mkString(",\n")
+        s"${indent}DocNode(${literal(entry.label)}, $path, Vector(\n$below\n$indent))"
+      }
+    }
     out.append("  val locales: Vector[DocLocale] = Vector(\n")
     out.append(result.locales.map { locale =>
       val sections = locale.sections.map { section =>
-        val files = section.entries.map(entry => literal(pathOf(entry.file))).mkString(", ")
-        s"        DocSection(${literal(section.title)}, Vector($files))"
+        val nodes = section.nodes.map(node(_, "          ")).mkString(",\n")
+        s"        DocSection(${literal(section.title)}, Vector(\n$nodes\n        ))"
       }.mkString(",\n")
       val pages = locale.pages.indices.map(index => s"${locale.code}$index").mkString(", ")
       s"    DocLocale(\n      ${literal(locale.code)},\n      Vector(\n$sections\n      ),\n      Vector($pages)\n    )"

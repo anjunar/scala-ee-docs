@@ -4,7 +4,8 @@ import com.anjunar.scalaee.docs.content.{DocsCatalog, Family, FamilyMember}
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
-import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, role, role_=, setAttribute, tabIndex, tabIndex_=}
+import com.anjunar.scalaee.ui.html.AttributeDsl
+import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, role, role_=, tabIndex, tabIndex_=}
 import com.anjunar.scalaee.ui.html.ClassDsl.{classIf, classes, classes_=}
 import com.anjunar.scalaee.ui.html.Div.div
 import com.anjunar.scalaee.ui.html.ElementComponent
@@ -39,7 +40,7 @@ final class ModuleMap(mount: DocsMount) extends ElementComponent {
       }
       tag("figcaption") {
         classes = "doc-map__legend"
-        setAttribute("aria-live", "polite")
+        AttributeDsl.setAttribute("aria-live", "polite")
         text(active.map {
           case None     => "Point at a member, or move the focus to it, to see what it builds on."
           case Some(id) => ModuleMap.sentence(Family.member(id))

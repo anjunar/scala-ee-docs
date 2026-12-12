@@ -1,7 +1,9 @@
 package com.anjunar.scalaee.docs.app
 
 import com.anjunar.scalaee.docs.DocsSite
-import com.anjunar.scalaee.docs.ui.{DocsMount, DocsNavigation}
+import com.anjunar.scalaee.docs.ui.DocsSections.docsSections
+import com.anjunar.scalaee.docs.ui.DocsSidebar.docsSidebar
+import com.anjunar.scalaee.docs.ui.{DocsMount, DocsPath, DocsSearch, DocsSidebar}
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=, rel, rel_=, target, target_=}
@@ -24,8 +26,8 @@ import com.anjunar.scalaee.ui.router.{Route, RouteFailure, Router, RouterConfig}
 
 import scala.concurrent.{ExecutionContext, Future}
 
-/** The site around the pages: a header with the family's name and release, the navigation beside the page, a footer.
-  * On a narrow screen the navigation is a menu the header's button opens.
+/** The site around the pages: a header with the family's name and release, the search and the areas as tabs, the
+  * navigation beside the page, a footer. On a narrow screen the navigation is a drawer the header's button opens.
   */
 final class SiteShell(url: String, base: String) extends ElementComponent {
   val tagName = "div"
@@ -36,16 +38,17 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
   private val routes = DocsSite.routes(mount) :+ Route.error("/404", 404) { _ => Future.successful(new NotFoundPage) }
   private val router = new Router(routes, url, SiteShell.config(base))
   private val menu   = Property(false)
+  private val locale = Property(DocsSite.defaultLanguage)
+  private val path   = DocsPath.of(router, url, SiteShell.config(base), locale.get)
+  private val search = new DocsSearch(mount, locale)
 
   /** The HTTP status of the page shown: 404 for a path no page has. */
   def status: Int = router.responseStatus.get
 
   override def compose(): Unit = {
     Router.provide(router)(using this)
-    own(router.state.onChange((_, _) => menu.set(false)))
     render(this) {
       classes = "site"
-      classIf("is-menu-open", menu)
       anchor() {
         classes = "site-skip"
         href = "#content"
@@ -53,12 +56,22 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
       }
       header {
         classes = "site-header"
+        button("") {
+          buttonType("button")
+          classes = "site-menu-toggle"
+          ariaLabel = "Navigation"
+          ariaControls = DocsSidebar.Id
+          ariaExpanded = menu
+          onClick(_ => menu.set(!menu.get))
+          span { classes = "site-menu-toggle__icon"; ariaHidden = true }
+        }
         routerLink("/", activeClass = "is-home") {
           classes = "site-brand"
           text("Scala EE") {}
           span { classes = "site-brand__suffix"; text("Docs") {} }
         }
         span { classes = "site-version"; text(DocsSite.version) {} }
+        child(search.button) {}
         nav {
           classes = "site-links"
           ariaLabel = "Elsewhere"
@@ -69,23 +82,11 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
             text("GitHub") {}
           }
         }
-        button("") {
-          buttonType("button")
-          classes = "site-menu-toggle"
-          ariaLabel = "Navigation"
-          ariaControls = "site-navigation"
-          ariaExpanded = menu
-          onClick(_ => menu.set(!menu.get))
-          span { classes = "site-menu-toggle__icon"; ariaHidden = true }
-        }
+        docsSections(mount, path, locale)
       }
       div {
         classes = "site-layout"
-        div {
-          classes = "site-sidebar"
-          id = "site-navigation"
-          child(DocsNavigation.of(mount, router, Property(DocsSite.defaultLanguage), () => menu.set(false))) {}
-        }
+        docsSidebar(mount, path, locale, menu) {}
         main {
           classes = "site-main"
           id = "content"
@@ -98,6 +99,7 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
         span { text(s"Scala EE ${DocsSite.version}. MIT licence.") {} }
         span { text("This site is built with Scala EE UI.") {} }
       }
+      child(search.dialog) {}
     }
   }
 }

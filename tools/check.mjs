@@ -1,6 +1,8 @@
 // The browser check: every page of a running site (npm run serve, or a static host) is loaded in Chromium, hydrated
-// without a complaint, and reached again by a click in the navigation; the live examples are there and two of them
-// work; the home page's module map and a code block's copy button are tried. Usage: node tools/check.mjs [origin] [screenshot directory]
+// without a complaint, and reached again by a click on "Next"; the tabs, the navigation beside the page, the search and
+// the headings beside the text are tried; the live examples are there and two of them work; the home page's module map
+// and a code block's copy button too; on a narrow screen the navigation is a drawer.
+// Usage: node tools/check.mjs [origin] [screenshot directory]
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join, resolve } from "node:path"
@@ -50,18 +52,93 @@ for (const path of paths) {
   if (shots) await page.screenshot({ path: join(shots, (path === "/" ? "home" : path.slice(1).replaceAll("/", "-")) + ".png"), fullPage: true })
 }
 
-// 2. Every page by a click: the router shows it without loading the document again.
+// 2. Every page by a click, in reading order: the router shows it without loading the document again.
 where = "navigation"
-await page.goto(origin + base + "/")
-await page.evaluate(() => { window.docsReady.then(() => (window.sameDocument = true)) })
-await page.waitForFunction(() => window.sameDocument === true)
-for (const path of paths) {
-  where = `click ${path}`
-  await page.locator(`.doc-nav__link[href="${base + path}"]`).first().click()
+const open = async (path) => {
+  await page.goto(origin + base + path)
+  await page.evaluate(() => window.docsReady)
+}
+const shown = async (path) => {
   await page.waitForFunction((expected) => location.pathname === expected, base + path)
   await page.waitForSelector("article h1")
+}
+const links = (selector) => page.locator(selector).evaluateAll((found) => found.filter((link) => link.checkVisibility()).map((link) => link.getAttribute("href")))
+await open("/")
+await page.evaluate(() => { window.sameDocument = true })
+for (const path of paths.slice(1)) {
+  where = `next ${path}`
+  await page.locator(`.doc-pager__link--next[href="${base + path}"]`).click()
+  await shown(path)
+  await page.locator(`.doc-nav__link.active[href="${base + path}"]`).waitFor()
   if (!(await page.evaluate(() => window.sameDocument === true))) fail(where, "the document was loaded again")
 }
+
+// 2a. A tab leads to its area and is marked there.
+where = "tabs"
+for (const tab of await links(".doc-tabs__tab")) {
+  await page.locator(`.doc-tabs__tab[href="${tab}"]`).click()
+  await shown(tab.slice(base.length))
+  const marked = await links(".doc-tabs__tab.is-current")
+  if (marked.length !== 1 || marked[0] !== tab) fail(where, `on ${tab} the marked tabs are ${marked}`)
+}
+
+// 2b. The navigation shows a guide, and leads out of it to its area and to everything without leaving the page.
+where = "guide"
+await open("/guides/ui/forms")
+const guide = await links(".doc-nav__link")
+if (guide.some((link) => !link.startsWith(base + "/guides/ui"))) fail(where, "pages of other guides are listed")
+if (guide.length > paths.length / 2) fail(where, `${guide.length} links are listed`)
+const unfolded = await page.locator(".doc-nav__link").count()
+const label = page.locator(".doc-nav__group", { hasText: "The basics" })
+await label.click()
+if ((await page.locator(".doc-nav__link").count()) >= unfolded) fail(where, "a group does not fold")
+await page.locator(`.doc-crumbs a[href="${base}/guides/ui"]`).click()
+await shown("/guides/ui")
+await page.locator(`.doc-body a[href="${base}/guides/ui/state"]`).first().click()
+await shown("/guides/ui/state")
+await page.locator(".doc-nav__link.active", { hasText: "State" }).waitFor()
+await page.locator(".doc-nav__back").click()
+await page.locator(".doc-nav__link.is-here", { hasText: "UI" }).waitFor()
+if (!(await links(".doc-nav__link")).includes(base + "/guides/orm")) fail(where, "one step out there are no other guides")
+await page.locator(".doc-nav__back").click()
+await page.locator(".doc-nav__area-title", { hasText: "Reference" }).waitFor()
+if (!(await page.url()).endsWith("/guides/ui/state")) fail(where, "a step out left the page")
+await page.locator(`.doc-nav__link[href="${base}/guides/ui"]`).click()
+await shown("/guides/ui")
+await page.locator(".doc-nav__heading", { hasText: "UI" }).waitFor()
+
+// 2c. The search: the keys open it, choose and follow an answer; Escape closes it and gives the focus back.
+where = "search"
+await open("/")
+await page.locator(".doc-search-button").focus()
+await page.keyboard.press("Control+k")
+await page.locator(".doc-search__input").waitFor()
+await page.waitForFunction(() => document.activeElement.matches(".doc-search__input"))
+await page.keyboard.type("orm transactions")
+await page.locator(".doc-search__hit").first().waitFor()
+if (shots) await page.screenshot({ path: join(shots, "search.png") })
+const answers = await links(".doc-search__hit")
+const wanted = answers.indexOf(base + "/guides/orm#transactions")
+if (wanted < 0) fail(where, `the answers are ${answers.join(", ")}`)
+for (let step = 0; step < wanted; step++) await page.keyboard.press("ArrowDown")
+await page.keyboard.press("Enter")
+await shown("/guides/orm")
+await page.waitForFunction(() => !document.querySelector(".doc-search__panel"))
+await page.waitForFunction(() => document.querySelector(".doc-toc a.is-reading")?.textContent === "Transactions")
+const covered = await page.evaluate(() => document.getElementById("transactions").getBoundingClientRect().top - document.querySelector("header").getBoundingClientRect().bottom)
+if (covered < 0) fail(where, `the heading jumped to is ${-covered}px below the header`)
+await page.locator(".doc-search-button").click()
+await page.locator(".doc-search__input").fill("xyzzy")
+await page.locator(".doc-search__note").waitFor()
+await page.keyboard.press("Escape")
+await page.waitForFunction(() => document.activeElement.matches(".doc-search-button"))
+
+// 2d. The headings beside the text follow the reader.
+where = "headings"
+await open("/guides/orm")
+const last = await page.locator(".doc-toc a").last().textContent()
+await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
+await page.waitForFunction((title) => document.querySelector(".doc-toc a.is-reading")?.textContent === title, last)
 
 // 3. The module map: pointing at a member names what it builds on.
 where = "module map"
@@ -113,17 +190,33 @@ if (paths.includes("/guides/ui/ember/rich-text")) {
     fail(where, "the editor does not write what is typed")
 }
 
-// 6. A narrow screen: the navigation is a menu.
+// 6. A narrow screen: the navigation is a drawer, and the headings unfold above the text.
 where = "menu"
 await page.setViewportSize({ width: 390, height: 780 })
-await page.goto(origin + base + "/")
-await page.evaluate(() => window.docsReady)
-if (await page.locator(".site-sidebar").isVisible()) fail(where, "the navigation is open before the button is pressed")
-await page.locator(".site-menu-toggle").click()
-if (!(await page.locator(".site-sidebar").isVisible())) fail(where, "the button does not open the navigation")
+await open("/guides/ui/forms")
+const drawer = page.locator(".doc-sidebar__panel")
+const button = page.locator("[aria-controls=doc-navigation]")
+if (await drawer.isVisible()) fail(where, "the navigation is open before the button is pressed")
+await button.click()
+await page.waitForFunction(() => document.activeElement.closest(".doc-sidebar__panel"))
+if (!(await drawer.isVisible())) fail(where, "the button does not open the navigation")
+await page.waitForTimeout(300)
 if (shots) await page.screenshot({ path: join(shots, "menu.png") })
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-await page.locator(".site-menu-toggle").click()
+await page.keyboard.press("Shift+Tab")
+if (!(await page.evaluate(() => Boolean(document.activeElement.closest(".doc-sidebar__panel"))))) fail(where, "Tab leaves the open navigation")
+await page.keyboard.press("Escape")
+await drawer.waitFor({ state: "hidden" })
+if (!(await button.evaluate((element) => element === document.activeElement))) fail(where, "the focus is not back on the button")
+await button.click()
+await drawer.locator(".doc-nav__link", { hasText: "Calendar" }).click()
+await shown("/guides/ui/calendar")
+await drawer.waitFor({ state: "hidden" })
+const headings = page.locator(".doc-toc ul")
+if (await headings.isVisible()) fail(where, "the headings are unfolded before they are asked for")
+await page.locator(".doc-toc__title").click()
+await headings.locator("a").last().click()
+await headings.waitFor({ state: "hidden" })
 for (const path of paths) {
   where = `narrow ${path}`
   await page.goto(origin + base + path)
@@ -139,4 +232,4 @@ if (failures.length) {
   failures.forEach((line) => console.error("FAIL " + line))
   process.exit(1)
 }
-console.log(`check: ${paths.length} pages, ${live} live examples, navigation, module map, copy and menu passed on ${origin}${base}`)
+console.log(`check: ${paths.length} pages, ${live} live examples, tabs, navigation, search, headings, module map, copy and menu passed on ${origin}${base}`)

@@ -30,9 +30,10 @@ sbt 2.1.2, JDK 25 and Node.js 26; the family's 1.1 snapshots and scalajs-ember 2
 sbt docsCheck        # the pages: snippets as the examples have them, links, SUMMARY.md
 sbt docsSync         # writes the examples' code into the pages' snippet blocks
 sbt examplesCheck    # compiles and tests every build under examples/ (the commands of its check.sbt-commands)
+sbt site/test        # the navigation's tree, and the search: its texts, its anchors, its order
 sbt assets           # links the site to target/site (assetsRelease: with the optimizer)
 npm run serve        # http://localhost:8140/ ; a reload shows a new "sbt assets"
-npm run check        # Chromium: every page hydrates, the navigation, the module map, copy, the narrow layout
+npm run check        # Chromium: every page hydrates, tabs, navigation, search, headings, module map, the narrow layout
 npm run export       # target/static: every page as a file, for a host without Node.js (DOCS_BASE=/path)
 sbt site/publishLocal  # the library for an application that mounts the pages (the stack's docs tenant)
 ```
@@ -41,8 +42,9 @@ sbt site/publishLocal  # the library for an application that mounts the pages (t
 
 ## Writing a page
 
-1. Write `content/en/<section>/<name>.md` and list it in `content/en/SUMMARY.md` under its section. A page's address is
-   its file's: `start/quickstart.md` is `/start/quickstart`, an `index.md` is its directory.
+1. Write `content/en/<section>/<name>.md` and list it in `content/en/SUMMARY.md`, where the reader should find it (the
+   next section). A page's address is its file's: `start/quickstart.md` is `/start/quickstart`, an `index.md` is its
+   directory.
 2. A page starts with `# Title` and one paragraph below it, its summary (the lead on the page and the description in
    the document's head). Sections are `##` and `###`; they are the page's table of contents and its anchors.
 3. Link other pages as files, `[the family](../start/family.md#releases)`; the build checks the file and the anchor,
@@ -52,6 +54,24 @@ sbt site/publishLocal  # the library for an application that mounts the pages (t
    (below). `DocComponents` knows the names.
 
 The pages are plain Markdown, so they read on GitHub as they are.
+
+## Where a page stands: `SUMMARY.md`
+
+`SUMMARY.md` is the navigation, a tree:
+
+```text
+## Guides                                   an area: a tab of the site
+- [Overview](guides/index.md)               a page
+- Server and data                           a label without a link: a group, which folds
+  - [ORM](guides/orm/index.md)              a page with pages below it is a guide
+    - Queries                               a group inside the guide
+      - [Joins](guides/orm/joins.md)        a page of the guide
+```
+
+The navigation beside a page shows one thing at a time: inside a guide that guide's pages, elsewhere the area's entries,
+on the start page everything. So a member's guide grows without making the list of the others longer: give its first page
+pages below it, in groups once there are more than a handful, and it becomes a guide with a list of its own. The way to a
+page above its title, the pages before and after it and the search's answers follow the same tree.
 
 ## Showing code
 
@@ -93,8 +113,23 @@ is shown in English; the navigation is the language's own once its `SUMMARY.md` 
 ```scala
 val docs   = DocsMount()                                   // or DocsMount("/docs")
 val router = new Router(DocsSite.routes(docs) ++ ownRoutes, url, config)
-child(DocsNavigation.of(docs, router, locale)) {}          // the sidebar
+val path   = DocsPath.of(router, url, config, locale.get)  // the page shown, known before the router is mounted
+val search = new DocsSearch(docs, locale)
+val menu   = Property(false)                               // the drawer of a narrow screen; the header's button sets it
+
+header {
+  child(search.button) {}
+  docsSections(docs, path, locale)                         // the areas, as tabs
+}
+docsSidebar(docs, path, locale, menu) {                    // the navigation: a column, a drawer up to 900 pixels
+  sidebarMore { … }                                        // what else belongs into the drawer, below the pages
+}
+child(router) {}
+child(search.dialog) {}
 ```
+
+The search runs in the browser over the pages, which are in the program already; Ctrl+K and `/` open it. With a sticky
+header, set `--doc-sticky` on `html` to its height and `scroll-padding-top` to the same.
 
 The live examples show a picture, `scala-ee-docs/harbour.svg` in the library's resources. `DocsMount(assets = "/docs")` names the
 path the application serves it under; `/assets` unless given.

@@ -22,6 +22,25 @@ object DocsMessages {
   val moduleMap: RuntimeMessage    = i18n"The members of Scala EE and what each builds on"
   val live: RuntimeMessage         = i18n"Live example"
 
+  // the navigation
+  val sections: RuntimeMessage         = i18n"Sections of the documentation"
+  val allDocumentation: RuntimeMessage = i18n"All documentation"
+  val overview: RuntimeMessage         = i18n"Overview"
+  val whereYouAre: RuntimeMessage      = i18n"Where this page is"
+
+  val closeNavigation: RuntimeMessage  = i18n"Close the navigation"
+
+  // the search
+  val search: RuntimeMessage              = i18n"Search"
+  val searchDocumentation: RuntimeMessage = i18n"Search the documentation"
+  val searchHint: RuntimeMessage          = i18n"Titles, headings and the text of every page, the code included."
+  val searchNothing: RuntimeMessage       = i18n"No page has that."
+  val searchResults: RuntimeMessage       = i18n"Search results"
+  val searchMove: RuntimeMessage          = i18n"choose"
+  val searchOpen: RuntimeMessage          = i18n"open"
+  val searchClose: RuntimeMessage         = i18n"close"
+  val closeSearch: RuntimeMessage         = i18n"Close the search"
+
   private def de(message: RuntimeMessage, translation: String): CatalogEntry =
     I18n.entry(message.key).translations(I18nLocale.De -> translation)
 
@@ -40,7 +59,21 @@ object DocsMessages {
     de(important, "Wichtig"),
     de(warning, "Achtung"),
     de(moduleMap, "Die Mitglieder von Scala EE und worauf jedes aufbaut"),
-    de(live, "Live-Beispiel")
+    de(live, "Live-Beispiel"),
+    de(sections, "Bereiche der Dokumentation"),
+    de(allDocumentation, "Gesamte Dokumentation"),
+    de(overview, "Überblick"),
+    de(whereYouAre, "Wo diese Seite steht"),
+    de(closeNavigation, "Navigation schließen"),
+    de(search, "Suchen"),
+    de(searchDocumentation, "Dokumentation durchsuchen"),
+    de(searchHint, "Titel, Überschriften und der Text jeder Seite, auch der Code."),
+    de(searchNothing, "Das steht auf keiner Seite."),
+    de(searchResults, "Suchergebnisse"),
+    de(searchMove, "wählen"),
+    de(searchOpen, "öffnen"),
+    de(searchClose, "schließen"),
+    de(closeSearch, "Suche schließen")
   )
 
   val catalog: MessageCatalog = MessageCatalog(entries*)
