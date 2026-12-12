@@ -2,7 +2,9 @@
 
 A carousel shows one item of a list, with its neighbours beside it. Buttons, dots, keys and a timer lead from slide to slide.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.control.carousel.Carousel
@@ -20,9 +22,9 @@ import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
 
-```component
-ui/carousel
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/carousel "component: ui/carousel")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#carousel
 final case class Slide(title: String, copy: String)
@@ -98,3 +100,9 @@ wait. For slides with large pictures, switch it off: then only the open one is r
 
 With the focus on the carousel, the arrow keys move one slide, and Home and End go to the first and the last. A text field
 inside a slide keeps its keys.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Tabs](tabs.md) · [Contents](../../SUMMARY.md) · [Data from the server →](remote-data.md)

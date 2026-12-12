@@ -319,3 +319,9 @@ The same code runs on the JVM, in a native image and on Scala.js.
   collector.
 - **One model for every framework.** JSON Binding, Bean Validation and JPA each read fields or accessors in their own
   way; in Scala EE they all read the same properties through the resolution engine.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Reflection](../reflection/index.md) · [Contents](../../SUMMARY.md) · [The Property Policy →](policy.md)

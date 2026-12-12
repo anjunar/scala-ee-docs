@@ -3,7 +3,9 @@
 The same tree renders twice: on Node.js as HTML, so that the page is there before any script has run, and in the browser,
 which takes the HTML over instead of building it again.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Rendered.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Rendered.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -17,6 +19,8 @@ import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import org.scalajs.dom
 ```
+
+</details>
 
 ## Four ways to mount a tree
 
@@ -60,7 +64,9 @@ final class ShopDocument(url: String, products: Products)(using ExecutionContext
 The bundle exports one function for each side. The host calls `renderPage` for a request and sends what it answers; the
 page's script calls `bootPage`:
 
-```scala src=guides/ui/src/main/scala/guides/ui/Entry.scala#entry-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/Entry.scala#entry-imports
 import com.anjunar.scalaee.ui.browser.UiBrowser
 import com.anjunar.scalaee.ui.ssr.UiServer
 import org.scalajs.dom
@@ -70,6 +76,8 @@ import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
 import scala.scalajs.js.annotation.JSExportTopLevel
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/Entry.scala#entry
 /** What the bundle exports: one function for the server, one for the browser. */
@@ -111,9 +119,7 @@ engine inside the process. [The blog tutorial](../../tutorial/index.md) builds o
 The server cannot know the size of the window, the time zone, or what `localStorage` holds. A component renders what both
 sides know, and fills in the rest once the server's markup has been claimed:
 
-```component
-ui/window-size
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/rendering#what-only-the-browser-knows "component: ui/window-size")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Rendered.scala#window-size
 final class WindowSize extends ElementComponent:
@@ -225,3 +231,9 @@ on its own, and when that fails, only this range is built again on the client. T
 
 Server rendering runs in a test without a browser, on Node.js, with the functions above. See
 [Testing](testing.md#a-page-as-the-server-renders-it).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Languages](i18n.md) · [Contents](../../SUMMARY.md) · [Windows and notifications →](windows.md)

@@ -2,13 +2,13 @@
 
 The selection is part of the session's state, not of the browser. Code reads it, sets it and tests it without a page.
 
-```component
-ember/selection
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/selection "component: ember/selection")
 
 Select something with the mouse, from right to left as well, or drag over the cells. The buttons do the same from code.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription, computed}
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Button.{button, disabled, disabled_=}
@@ -22,6 +22,8 @@ import ember.editor.core.*
 import ember.editor.richtext.{RichText, StandardMarks}
 import ember.editor.table.TableSelection
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#selection
 /** The selection is part of the session's state: code reads it and sets it as the mouse does. */
@@ -184,3 +186,9 @@ final class BrowserSide(
 
 `backToText` is that moment. `FocusController` does the same for dialogs: `capture()` when one opens, `restore(bookmark,
 FocusIntent.IfItWasOurs)` when it closes.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Undo and redo](history.md) · [Contents](../../../SUMMARY.md) · [The clipboard →](clipboard.md)

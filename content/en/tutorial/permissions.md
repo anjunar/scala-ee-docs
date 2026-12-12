@@ -127,3 +127,9 @@ rules per type and property, which the JSON mapper asks on every read and write 
 [Property Policy guide](../guides/property/policy.md) shows them.
 
 Next: [7. The pages](pages.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 5. Accounts](accounts.md) · [Contents](../SUMMARY.md) · [7. The pages →](pages.md)

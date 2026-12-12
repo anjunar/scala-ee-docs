@@ -3,6 +3,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.nio.file.Files
 
 import scala.collection.mutable
+import scala.util.matching.Regex
 
 /** The documentation's sources as the build reads them: `content/<locale>/SUMMARY.md` names the pages in their order,
   * every page is a Markdown file, and a code block that names a file of `examples/` shows that file's text.
@@ -16,6 +17,10 @@ import scala.collection.mutable
   *     `sync` writes the bodies into the pages, so that a page reads the same on GitHub; `check` refuses a page whose
   *     body differs from the file, a Scala or sbt block that names no file, a link to a page or heading that does not
   *     exist, and a page `SUMMARY.md` does not list.
+  *   - The pages are read on GitHub too. So a live example is a link there, to the page of the site that runs it, and
+  *     the imports of a page's examples are folded with `<details>`; the site shows the example and its own fold. Below
+  *     every page `sync` writes links to the page before it, the contents and the page after it, which the site, that
+  *     has its own, leaves out.
   *   - `generate` writes the pages as Scala for the site, with the snippets as the files have them now.
   */
 object DocsContent {
@@ -39,6 +44,9 @@ object DocsContent {
   final case class Result(locales: Vector[Locale], problems: Vector[Problem], stale: Vector[(File, String)])
 
   private val Checked = Set("scala", "sbt")
+
+  /** Where the site is: what a live example links to on GitHub. */
+  private val Site = "https://docs.anjunar.com/en"
 
   // ---- files ----------------------------------------------------------------------------------------------------
 
@@ -150,9 +158,9 @@ object DocsContent {
   private val Heading   = """^(#{1,6})\s+(.+?)\s*#*\s*$""".r
   private val LinkTo    = """\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)""".r
 
-  /** A heading's anchor, as the site makes it: lower case, letters and digits, everything else one hyphen. */
+  /** A heading's anchor, as GitHub and the site make it: lower case, a hyphen for a space, no other punctuation. */
   def slug(text: String): String =
-    plain(text).toLowerCase.replaceAll("[^a-z0-9]+", "-").stripPrefix("-").stripSuffix("-")
+    plain(text).toLowerCase.replaceAll("""[^\p{L}\p{N}_\- ]""", "").replace(' ', '-')
 
   /** Inline Markdown as the text it shows. */
   def plain(text: String): String =
@@ -163,19 +171,48 @@ object DocsContent {
       .replaceAll("""(\*|_)(.+?)\1""", "$2")
       .trim
 
-  private final case class Parsed(text: String, page: Page, links: Vector[(Int, String)], changed: Boolean)
+  // ---- what GitHub shows and the site does not --------------------------------------------------------------------
+
+  private val Component = """^\[[^\]]+\]\((\S+) "component: ([^"]+)"\)$""".r
+  private val Folded    = """(?s)<details><summary>([^<]+)</summary>\n\n(`{3,}[^\n]*)\n(.*?)\n\n</details>""".r
+  private val Turner    = "<!-- pages: written by docsSync -->"
+
+  /** `file` as a link in `from` names it, both below `content/en`. */
+  private def relative(from: String, file: String): String = {
+    val (here, there) = (from.split("/").toVector.dropRight(1), file.split("/").toVector)
+    val shared        = here.zip(there.dropRight(1)).takeWhile { case (a, b) => a == b }.size
+    (Vector.fill(here.size - shared)("..") ++ there.drop(shared)).mkString("/")
+  }
+
+  /** The links below a page, for who reads it on GitHub. */
+  private def turner(file: String, before: Option[Page], after: Option[Page]): Vector[String] = {
+    def link(page: Page, name: String): String = s"[$name](${relative(file, page.file)})"
+    val links = before.map(page => link(page, "← " + page.title)).toVector ++
+      Vector(s"[Contents](${relative(file, "SUMMARY.md")})") ++ after.map(page => link(page, page.title + " →"))
+    Vector(Turner, "", "---", "", links.mkString(" · "), "")
+  }
+
+  /** A page's lines without the links below it. */
+  private def withoutTurner(lines: Vector[String]): Vector[String] =
+    lines.indexOf(Turner) match {
+      case -1 => lines
+      case at => lines.take(at).reverse.dropWhile(_.trim.isEmpty).reverse :+ ""
+    }
+
+  private final case class Parsed(text: String, page: Page, links: Vector[(Int, String)])
 
   /** Reads one page: resolves its snippets, and notes its title, summary, headings and links. */
   private def page(file: String, label: String, source: String, examples: File, problems: mutable.Buffer[Problem]): Parsed = {
-    val lines    = source.split("\n", -1).toVector
+    val lines    = withoutTurner(source.split("\n", -1).toVector)
     val out      = mutable.ArrayBuffer.empty[String]
     val headings = mutable.ArrayBuffer.empty[String]
     val links    = mutable.ArrayBuffer.empty[(Int, String)]
     var title    = Option.empty[String]
     var summary  = Option.empty[String]
     var lead     = Option.empty[mutable.ArrayBuffer[String]]
-    var changed  = false
     var index    = 0
+    var anchor   = "" // of the section being read
+    val address  = Site + Option(pathOf(file.stripPrefix("content/en/"))).filter(_ != "/").getOrElse("")
 
     def closeLead(): Unit = lead.foreach { collected =>
       if (summary.isEmpty && collected.nonEmpty) summary = Some(plain(collected.mkString(" ")))
@@ -204,7 +241,6 @@ object DocsContent {
               snippet(examples, reference) match {
                 case Right(text) =>
                   val wanted = text.split("\n", -1).toVector.map(l => if (l.isEmpty) l else indent + l)
-                  if (wanted != body) changed = true
                   out ++= wanted
                 case Left(message) =>
                   problems += Problem(file, index + 1, message)
@@ -220,6 +256,8 @@ object DocsContent {
               out ++= body
           }
           if (end < lines.length) out += lines(end)
+          if (language == "component" || words.contains("fold"))
+            problems += Problem(file, index + 1, "write a live example as a link and a fold as <details>, so that GitHub shows them (README)")
           index = end + 1
 
         case Heading(marks, text) =>
@@ -227,7 +265,7 @@ object DocsContent {
           if (marks.length == 1) {
             if (title.isEmpty) { title = Some(plain(text)); lead = Some(mutable.ArrayBuffer.empty) }
             else problems += Problem(file, index + 1, "a page has one title (# heading); this is a second one")
-          } else headings += slug(text)
+          } else { headings += slug(text); anchor = "#" + slug(text) }
           out += line
           index += 1
 
@@ -236,6 +274,11 @@ object DocsContent {
             if (other.trim.isEmpty) { if (collected.nonEmpty) closeLead() }
             else collected += other.trim
           }
+          other match {
+            case Component(target, _) if target != address + anchor =>
+              problems += Problem(file, index + 1, s"a live example links to its own place on the site, $address$anchor")
+            case _ => ()
+          }
           LinkTo.findAllMatchIn(other.replaceAll("`[^`]*`", "")).foreach(found => links += ((index + 1, found.group(1))))
           out += other
           index += 1
@@ -243,16 +286,20 @@ object DocsContent {
     }
     closeLead()
 
-    if (title.isEmpty) problems += Problem(file, 1, "a page starts with its title: # Title")
-    if (summary.isEmpty) problems += Problem(file, 1, "a page has a summary: one paragraph below its title")
     val text       = out.mkString("\n")
     val titleIndex = out.indexWhere(l => Heading.findFirstIn(l).exists(_.startsWith("# ")))
-    val body       = (if (titleIndex >= 0) out.drop(titleIndex + 1) else out).mkString("\n").trim
+    val body = Folded.replaceAllIn(
+      (if (titleIndex >= 0) out.drop(titleIndex + 1) else out).mkString("\n").trim,
+      found => Regex.quoteReplacement(s"${found.group(2)} fold title=${found.group(1).replace(' ', '_')}\n${found.group(3)}")
+    )
+    if (body.contains("<details>"))
+      problems += Problem(file, 1, "a fold is <details><summary>Title</summary>, an empty line, one code block, an empty line, </details>")
+    if (title.isEmpty) problems += Problem(file, 1, "a page starts with its title: # Title")
+    if (summary.isEmpty) problems += Problem(file, 1, "a page has a summary: one paragraph below its title")
     Parsed(
       text,
       Page(file, label, title.getOrElse(file), summary.getOrElse(""), body, headings.toVector),
-      links.toVector,
-      changed
+      links.toVector
     )
   }
 
@@ -285,17 +332,24 @@ object DocsContent {
       entries.groupBy(_.file).filter(_._2.size > 1).keys.foreach(f => problems += Problem(name("SUMMARY.md"), 1, s"$f is listed twice"))
       files.filterNot(f => entries.exists(_.file == f)).foreach(f => problems += Problem(name(f), 1, "not listed in SUMMARY.md"))
 
+      val sources = mutable.Map.empty[String, String]
       val parsed = entries.distinctBy(_.file).flatMap { entry =>
         val file = new File(dir, entry.file)
         if (!file.isFile) { problems += Problem(name("SUMMARY.md"), 1, s"${entry.file} does not exist"); None }
         else {
           val source = read(file)
           val result = page(name(entry.file), entry.label, source, examples, problems)
-          if (result.changed) stale += ((file, result.text))
-          Some(entry.file -> result)
+          sources(entry.file) = source
+          Some(entry.file -> result.copy(page = result.page.copy(file = entry.file)))
         }
       }
       val byFile = parsed.toMap
+      val pages  = parsed.map(_._2.page)
+      pages.zipWithIndex.foreach { case (page, at) =>
+        val text = withoutTurner(byFile(page.file).text.split("\n", -1).toVector).mkString("\n").stripSuffix("\n") + "\n\n" +
+          turner(page.file, pages.lift(at - 1), pages.lift(at + 1)).mkString("\n")
+        if (text != sources(page.file)) stale += ((new File(dir, page.file), text))
+      }
       parsed.foreach { case (file, result) =>
         result.links.foreach { case (line, target) =>
           if (!target.matches("^[a-z][a-z0-9+.-]*:.*") && !target.startsWith("/")) {
@@ -315,7 +369,7 @@ object DocsContent {
           }
         }
       }
-      Locale(code, sections, parsed.map { case (file, result) => result.page.copy(file = file) })
+      Locale(code, sections, pages)
     }
     Result(loaded, problems.toVector, stale.toVector)
   }

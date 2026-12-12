@@ -102,3 +102,9 @@ The [JavaFX](javafx.md) modules are scala-jfx on the same kernel.
 3. The scheduler and the error handler are the root's: `FxRuntime.launch(…, environment = FxEnvironment(i18n, errors))`. A
    component reads them as `environment.dispatcher` and `environment.errors`.
 4. Afterwards, if you like, make state Property's in place of JavaFX's. Each setting takes both, so it can go line by line.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← JavaFX](javafx.md) · [Contents](../../SUMMARY.md) · [Rich text with scalajs-ember 2.0 →](ember.md)

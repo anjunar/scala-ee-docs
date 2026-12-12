@@ -18,9 +18,7 @@ that of the framework's predecessor, whose classes are the same.
 
 ## Designs
 
-```component
-ui/design
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/styling#designs "component: ui/design")
 
 The buttons switch this whole page until you leave it. A design is chosen by two attributes of `<html>`:
 
@@ -47,7 +45,9 @@ visitor chose:
 
 A switch in Scala needs nothing but the two attributes:
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Styling.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Styling.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -61,6 +61,8 @@ import com.anjunar.scalaee.ui.html.StyleDsl.*
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import org.scalajs.dom
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Styling.scala#design
 /** Switches the design of the whole document, and puts the one before back when it goes away. */
@@ -106,9 +108,7 @@ final class DesignDemo extends ElementComponent:
 A design is a set of custom properties, and the components take their colours, faces and distances from them. Change one for
 the whole page on `:root`, or for a part of it on an element:
 
-```component
-ui/token
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/styling#tokens "component: ui/token")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Styling.scala#token
 final class TokenDemo extends ElementComponent:
@@ -185,3 +185,9 @@ the one exception and wrong as a habit.
 
 Parts are named `block__part`, variants `block--variant`. The browser's inspector shows them, and the package has one
 stylesheet per component, which is the reference.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Windows and notifications](windows.md) · [Contents](../../SUMMARY.md) · [Testing →](testing.md)

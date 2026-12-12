@@ -70,6 +70,7 @@ object DocsSearchIndex {
   private val Heading   = """^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$""".r
   private val TableRule = """^\|?[\s:|-]+\|[\s:|-]*$""".r
   private val Marker    = """^(?:[-*+]|\d+[.)])\s+""".r
+  private val LiveExample = """^\[.+\]\(\S+ "component: .+"\)$""".r
   private val Alert     = """^\[![A-Z]+\]\s*""".r
 
   /** A page's parts: its lead, then one part for each heading. The anchors are the ones `DocDocument` gives. */
@@ -80,7 +81,7 @@ object DocsSearchIndex {
     var anchor  = ""
     var heading = ""
     var fence   = Option.empty[String] // the marks that opened the code block being read
-    var shown   = true                 // false inside a component's block (a name, no text) and a folded one (imports)
+    var shown   = true                 // false inside a folded block: the imports of a page's examples
 
     def close(): Unit = {
       val body = text.toString.replaceAll("\\s+", " ").trim
@@ -98,15 +99,16 @@ object DocsSearchIndex {
           line match {
             case Fence(marks, info) =>
               fence = Some(marks)
-              shown = !info.trim.startsWith("component") && !info.split("\\s+").contains("fold")
+              shown = !info.split("\\s+").contains("fold")
             case Heading(_, title) =>
               close()
               heading = plain(title)
-              val base  = Option(slug(heading)).filter(_.nonEmpty).getOrElse("section")
-              val count = used.getOrElse(base, 0) + 1
-              used(base) = count
-              anchor = if (count == 1) base else s"$base-$count"
-            case other => text.append(prose(other)).append(' ')
+              val base  = slug(heading)
+              val count = used.getOrElse(base, 0)
+              used(base) = count + 1
+              anchor = if (count == 0) base else s"$base-$count"
+            case LiveExample() => ()
+            case other         => text.append(prose(other)).append(' ')
           }
       }
     }
@@ -114,9 +116,14 @@ object DocsSearchIndex {
     out.result()
   }
 
-  /** A heading's anchor, as the page's view makes it. */
+  /** A heading's anchor, as GitHub makes it, so that a link to a section works there and here: lower case, a hyphen for
+    * a space, no other punctuation.
+    */
   def slug(text: String): String =
-    text.toLowerCase.replaceAll("[^a-z0-9]+", "-").stripPrefix("-").stripSuffix("-")
+    text.toLowerCase.collect {
+      case ' '                                                     => '-'
+      case char if char.isLetterOrDigit || char == '-' || char == '_' => char
+    }
 
   /** A line of a paragraph, a list, a quote or a table as the text it shows. */
   private def prose(line: String): String = {

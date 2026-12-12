@@ -3,7 +3,9 @@
 The virtual list shows entries of different heights below each other: messages, comments, a log. Only those in sight exist, and
 each is measured when it appears.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.control.data.{RemoteListProperty, RemoteLoader, RemotePage, RemoteSort}
@@ -23,9 +25,9 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js.timers.setTimeout
 ```
 
-```component
-ui/messages
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/virtual-list "component: ui/messages")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#list
 final class MessagesDemo extends ElementComponent:
@@ -81,3 +83,9 @@ entries are open.
 
 If all entries have the same height and several values, the [table](table.md) is the better choice; for a few dozen entries,
 [`foreach`](statements.md) is.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Data grid](data-grid.md) · [Contents](../../SUMMARY.md) · [Calling the server →](server-calls.md)

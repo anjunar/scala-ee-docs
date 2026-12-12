@@ -3,7 +3,9 @@
 A handler stands in the block of the element it listens on. It runs in a batch, belongs to the component, and is removed
 with it.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Events.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Events.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaPressed, ariaPressed_=, tabIndex, tabIndex_=}
@@ -17,11 +19,11 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import org.scalajs.dom
 ```
 
+</details>
+
 ## Buttons
 
-```component
-ui/button
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/events#buttons "component: ui/button")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Events.scala#button
 final class ButtonDemo extends ElementComponent:
@@ -72,9 +74,7 @@ has a name.
 
 `onClick` and `onDoubleClick` have names of their own. Everything else is `on("…")` with the DOM's event name:
 
-```component
-ui/pointer
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/events#any-event "component: ui/pointer")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Events.scala#events
 final class PointerDemo extends ElementComponent:
@@ -118,9 +118,7 @@ registered in a browser; a server render passes over them.
 
 A click that calls the server shows that it is under way, refuses a second click, and reports the end:
 
-```component
-ui/save
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/events#an-action-that-takes-time "component: ui/save")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Events.scala#async
 final class SaveDemo extends ElementComponent:
@@ -161,3 +159,9 @@ the REST module the call is also cancelled when the component goes, see [Calling
 After a click something should visibly change: the button's state, a text beside it, a
 [notification](windows.md#notifications), another page. A handler that only writes to the console looks broken to the one
 who clicked.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Elements](elements.md) · [Contents](../../SUMMARY.md) · [Layout →](layout.md)

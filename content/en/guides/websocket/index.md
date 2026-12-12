@@ -202,3 +202,9 @@ asynchronous.
 * **`sendText` returns a `Future`** in place of `getBasicRemote` and `getAsyncRemote`.
 * **Bounded by default.** A message is limited to 64 KiB unless set; Jakarta's default is unlimited.
 * **No `checkOrigin` and no refusal from the configurator**: the endpoint closes the connection with a reason.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Security](../security/index.md) · [Contents](../../SUMMARY.md) · [Mail →](../mail/index.md)

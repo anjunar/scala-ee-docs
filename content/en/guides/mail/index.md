@@ -206,3 +206,9 @@ message goes to the others, and `Accepted.rejected` lists the refused ones.
   addresses checked before the connection.
 * **No S/MIME or DKIM signing**: the relay signs. CRAM-MD5, DIGEST-MD5, NTLM and GSSAPI are not offered.
 * **The same code on the JVM, Scala.js and Scala Native**, with a connector per platform.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← WebSocket](../websocket/index.md) · [Contents](../../SUMMARY.md) · [UI →](../ui/index.md)

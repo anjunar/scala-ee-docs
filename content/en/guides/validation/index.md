@@ -305,3 +305,9 @@ each property, its message and its constraint. The [quickstart](../../start/quic
   mean the same on Scala.js.
 - **Left out:** `payload`, `@ConvertGroup`, `@GroupSequenceProvider`, `@ScriptAssert`, the country-specific
   constraints of Hibernate.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← CDI](../cdi/index.md) · [Contents](../../SUMMARY.md) · [JSON Mapper →](../json-mapper/index.md)

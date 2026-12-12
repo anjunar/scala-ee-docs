@@ -261,3 +261,9 @@ other request: [WebSocket](../websocket/index.md) reads it from the handshake's 
 * **No JASPIC.** The runtime is a servlet filter, first in the deployment, on the JVM and on Node.js alike.
 * **Scala types**: `Option` where Jakarta returns `null`, `Set[String]` for groups, enums for the statuses and results.
 * **No `SecurityContext` of its own**: Servlet's request and JAX-RS's `SecurityContext` answer the same questions.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← ORM](../orm/index.md) · [Contents](../../SUMMARY.md) · [WebSocket →](../websocket/index.md)

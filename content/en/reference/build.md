@@ -79,3 +79,9 @@ build.
 | `ormManagedDependencies` | setting | `true` | Resolves the validator. |
 
 The codes these checks report are listed under [diagnostics](diagnostics.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Annotations](annotations.md) · [Contents](../SUMMARY.md) · [Diagnostics →](diagnostics.md)

@@ -192,3 +192,9 @@ The scripts and all the numbers are in the blog's `bench/README.md`. The [backgr
 the platforms further.
 
 That is the whole blog. The [guides](../guides/index.md) go deeper into each member it used.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 8. Rendering on the server](server-rendering.md) · [Contents](../SUMMARY.md) · [Guides →](../guides/index.md)

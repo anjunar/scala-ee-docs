@@ -3,7 +3,9 @@
 The table shows ten thousand rows with the elements of twenty. It selects, sorts, resizes, and [edits](table-editing.md), over
 a list in memory or [one on the server](remote-data.md).
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Tables.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Tables.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.control.table.{ColumnResizePolicy, TableColumn, TableRow, TableSelectionMode, TableSort, TableView}
@@ -20,11 +22,11 @@ import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
 
+</details>
+
 ## A table
 
-```component
-ui/table
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table#a-table "component: ui/table")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Tables.scala#table
 final class TableDemo extends ElementComponent:
@@ -87,9 +89,7 @@ final class TableDemo extends ElementComponent:
 
 ## Rows
 
-```component
-ui/rows
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table#rows "component: ui/rows")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Tables.scala#rows
 final class RowsDemo extends ElementComponent:
@@ -156,9 +156,7 @@ With `cellSelectionEnabled = true`, the same gestures choose cells.
 
 ## Columns
 
-```component
-ui/columns
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table#columns "component: ui/columns")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Tables.scala#columns
 final class ColumnsDemo extends ElementComponent:
@@ -242,9 +240,7 @@ the more a column gets. `customResizePolicy` takes a function of your own, from 
 
 ## Sorting
 
-```component
-ui/remote-table
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table#sorting "component: ui/remote-table")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#remote-table
 final class RemoteTableDemo extends ElementComponent:
@@ -335,3 +331,9 @@ The table is one stop of the Tab key.
 | columns | the table |
 | cards of one size, side by side | the [data grid](data-grid.md) |
 | one column of entries of different heights | the [virtual list](virtual-list.md) |
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Data from the server](remote-data.md) · [Contents](../../SUMMARY.md) · [Editing in a table →](table-editing.md)

@@ -29,3 +29,9 @@ Every guide has the same parts, so that a reader who knows one finds the way in 
 3. **The concepts**, each with an example that is compiled and tested with this site.
 4. **Recipes**: a task and its solution, such as a relation between two roots, or a member only an administrator sees.
 5. **What differs from Jakarta EE**, for a reader who comes from there.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 9. Three platforms](../tutorial/platforms.md) · [Contents](../SUMMARY.md) · [Reflection →](reflection/index.md)

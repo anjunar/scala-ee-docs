@@ -481,3 +481,9 @@ and the queries are the same as on the server.
   Liquibase, a tenant filter and an i18n library.
 * **Not here**: a second-level cache, JPQL, joined and table-per-class inheritance (one table per hierarchy is),
   databases other than PostgreSQL and SQLite.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← JAX-RS](../jax-rs/index.md) · [Contents](../../SUMMARY.md) · [Security →](../security/index.md)

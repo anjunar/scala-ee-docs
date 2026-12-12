@@ -3,7 +3,9 @@
 Tabs show one of several panels. A panel's content is a block like any other, and by default it exists only while its tab is
 open.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.control.carousel.Carousel
@@ -21,9 +23,9 @@ import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
 
-```component
-ui/tabs
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/tabs "component: ui/tabs")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#tabs
 final class TabsDemo extends ElementComponent:
@@ -63,9 +65,7 @@ one starts with what is true now.
 
 To keep the panels, say so:
 
-```component
-ui/kept-tabs
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/tabs#what-happens-to-a-closed-tab "component: ui/kept-tabs")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Panels.scala#kept
 final class KeptTabsDemo extends ElementComponent:
@@ -102,3 +102,9 @@ works, and each page loads what it needs.
 
 The arrow keys open the tab beside, Home and End the first and the last. The tabs are one stop of the Tab key, and the next one
 leads into the panel.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Calendar](calendar.md) · [Contents](../../SUMMARY.md) · [Carousel →](carousel.md)

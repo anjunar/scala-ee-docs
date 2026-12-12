@@ -2,7 +2,9 @@
 
 Windows, menus and messages stand above the page. They are opened from anywhere below a `viewport`, which draws them.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Button.button
@@ -18,15 +20,15 @@ import com.anjunar.scalaee.ui.viewport.{Overlay, Viewport}
 import com.anjunar.scalaee.ui.viewport.Viewport.{NotificationKind, WindowCloseBehavior, WindowConf, WindowPlacement}
 ```
 
+</details>
+
 The artifact is `scala-ee-ui-browser-viewport`. An application has one `viewport { … }` around everything it shows. It
 renders its block, and above it a layer each for windows, overlays and notifications. A component finds its viewport through
 the tree, so `Viewport.notify` works in any handler below it, and two trees on one page do not meet.
 
 ## Notifications
 
-```component
-ui/notifications
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/windows#notifications "component: ui/notifications")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#notifications
 final class NotificationsDemo extends ElementComponent:
@@ -61,9 +63,7 @@ form belongs next to the [field](forms.md).
 
 ## Windows
 
-```component
-ui/window
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/windows#windows "component: ui/window")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#window
 final class WindowDemo extends ElementComponent:
@@ -121,9 +121,7 @@ provides. And it stays open when its opener goes away, unless the opener closes 
 
 A window that is removed forgets what was in it. With `WindowCloseBehavior.Hide` it is only hidden:
 
-```component
-ui/kept-window
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/windows#a-window-that-keeps-its-state "component: ui/kept-window")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#kept
 final class KeptWindowDemo extends ElementComponent:
@@ -161,9 +159,7 @@ Count up, close the window, and open it again.
 A menu, a list of suggestions, a date picker: something that opens next to an element, above everything around it, and is
 cut off by nothing.
 
-```component
-ui/overlay
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/windows#overlays "component: ui/overlay")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Windows.scala#overlay
 final class OverlayDemo extends ElementComponent:
@@ -201,3 +197,9 @@ is given. It lives as long as the block it stands in, so `when(open)` is all tha
 
 The server renders the viewport and the page in it. Windows, overlays and notifications come from handlers, and handlers
 only run in a browser.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Rendering on the server](rendering.md) · [Contents](../../SUMMARY.md) · [Styles →](styling.md)

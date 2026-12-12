@@ -3,7 +3,9 @@
 `image` is the `img` element with its attributes as setters, so that a picture does not move the page while it loads and
 is not loaded before someone can see it.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Images.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Images.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.html.AttributeDsl.setAttribute
@@ -18,11 +20,11 @@ import com.anjunar.scalaee.ui.html.Image.*
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
 
+</details>
+
 ## A picture that can change
 
-```component
-ui/image
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/images#a-picture-that-can-change "component: ui/image")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Images.scala#image
 final class ImageDemo extends ElementComponent:
@@ -96,3 +98,9 @@ neither.
 [ImageCropper](image-cropper.md) is the form control that takes a picture from a file, lets the user cut it, and gives it to
 the model with a thumbnail. A picture from the server that needs the user's session loads like any other; the browser sends
 the cookies of the same origin.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Layout](layout.md) · [Contents](../../SUMMARY.md) · [Statements →](statements.md)

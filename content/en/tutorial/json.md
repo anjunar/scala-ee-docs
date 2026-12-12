@@ -176,3 +176,9 @@ A save answers with the post as stored: its new version, the members the server 
 it into what is on the screen.
 
 Next: [5. Accounts](accounts.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 3. The REST contracts](rest.md) · [Contents](../SUMMARY.md) · [5. Accounts →](accounts.md)

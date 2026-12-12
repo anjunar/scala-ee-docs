@@ -2,14 +2,14 @@
 
 `TableExtension` brings tables with a header row, alignment and a selection of cells. They are always rectangular.
 
-```component
-ember/tables
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/tables "component: ember/tables")
 
 Tab goes to the next cell, and from the last one into a new row. Drag over several cells and press Delete: the cells are emptied, the
 table stays. Escape turns the selection back into a caret.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -20,6 +20,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#tables
 val bench   = Workbench("| Module | Purpose |\n| --- | --- |\n| Core | Document |\n")
@@ -90,3 +92,9 @@ val markdownRules =
 
 The browser part takes `TableBindings.keyboard`, `TableBindings.tabNavigation` if Tab is to move between cells, and
 `TableSelectionView` for the rectangle ([Input and keys](input.md)).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Images and uploads](images.md) · [Contents](../../../SUMMARY.md) · [Undo and redo →](history.md)

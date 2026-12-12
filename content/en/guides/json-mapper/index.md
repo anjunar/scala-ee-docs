@@ -385,3 +385,9 @@ its entities.
 - **Own JSON tree** (`scala-ee-json`) in place of JSON-P. The reader is strict: duplicate keys and excessive depth
   are refused, and a number keeps its text, so a 64-bit identity survives the browser.
 - **Only public members** are bound; annotations on private members are not read.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Validation](../validation/index.md) · [Contents](../../SUMMARY.md) · [Servlet →](../servlet/index.md)

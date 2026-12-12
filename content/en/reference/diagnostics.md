@@ -172,3 +172,9 @@ All are errors: the deployment does not start.
 | Code | What it means, and what to do |
 |---|---|
 | SE101 | More than one bean of type `HttpAuthenticationMechanism`; the message names their classes. Keep one, and let it delegate. |
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Build plug-ins](build.md) · [Contents](../SUMMARY.md) · [Modules →](modules.md)

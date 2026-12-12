@@ -3,7 +3,9 @@
 The image cropper takes a picture from the visitor's device, lets them choose the part that counts, and gives the model a
 picture of the size you asked for, together with a thumbnail. Nothing is sent: the work happens in the browser.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Pictures.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Pictures.scala#imports
 import com.anjunar.scalaee.property.{Property, computed}
 import com.anjunar.scalaee.reflection.annotation.reflect
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -19,9 +21,9 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.statement.when
 ```
 
-```component
-ui/cropper
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/image-cropper "component: ui/cropper")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Pictures.scala#cropper
 @reflect final class Portrait:
@@ -108,3 +110,9 @@ WebP.
 picture, as with every [control](forms.md).
 
 What arrives at the server is data from outside. Check its type and its size there, whatever the cropper did.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Combo box](combo-box.md) · [Contents](../../SUMMARY.md) · [Calendar →](calendar.md)

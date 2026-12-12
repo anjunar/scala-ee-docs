@@ -74,3 +74,9 @@ and the relay signs mail. The guides give the reasons member by member:
 [Mail](../guides/mail/index.md#what-differs-from-jakarta-ee),
 [WebSocket](../guides/websocket/index.md#what-differs-from-jakarta-ee) and
 [UI](../guides/ui/index.md#what-differs-from-jakarta-ee).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The platforms](platforms.md) · [Contents](../SUMMARY.md)

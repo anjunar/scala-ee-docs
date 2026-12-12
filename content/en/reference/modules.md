@@ -143,3 +143,9 @@ says so.
 
 The rich text editor scalajs-ember 2.0 builds on UI; its modules are listed in
 [its guide](../guides/ui/ember.md#the-build).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Diagnostics](diagnostics.md) · [Contents](../SUMMARY.md) · [Background →](../background/index.md)

@@ -2,13 +2,13 @@
 
 JSON is the form to store a document in. It holds everything, it is versioned, and it is checked when it is read.
 
-```component
-ember/json
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/json "component: ember/json")
 
 Change something in it: a letter of a `type`, an id among the `children`, a comma. The result says what is wrong and where.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.forms.TextAreaInput
@@ -29,6 +29,8 @@ import ember.editor.standard.{StandardHtmlImport, TableSupport}
 import ember.editor.ui.DocumentView
 ```
 
+</details>
+
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#json
 final class JsonReader extends Reader("A stored document", Workbench("Stored **text**.\n").json):
   private val bench = Workbench("")
@@ -44,7 +46,9 @@ final class JsonReader extends Reader("A stored document", Workbench("Stored **t
 
 ## Writing and reading
 
-```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports
 import ember.editor.core.*
 import ember.editor.html.{HtmlAttribute, HtmlImport, HtmlLoss}
 import ember.editor.json.*
@@ -54,6 +58,8 @@ import ember.editor.standard.{StandardHtmlImport, StandardJsonSupport}
 import ember.editor.ui.DocumentView
 import guides.ember.demo.*
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#json
 val bench  = Workbench("# Title\n\nSome **words**.\n")
@@ -162,3 +168,9 @@ mention for example, is refused in spite of `Preserve`, because a paragraph cann
 `StandardJsonSupport.everything(links, media)` knows the standard types, `TableSupport.json` the tables, and `JsonSupport.of(codec)` is for
 [your own](custom-nodes.md#json-and-markdown). The policies are asked here as well: a stored `javascript:` address does not become a link by
 having been stored.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Markdown](markdown.md) · [Contents](../../../SUMMARY.md) · [HTML →](html.md)

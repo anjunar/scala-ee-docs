@@ -1,4 +1,4 @@
-# Summary
+# Contents
 
 - [Scala EE](index.md)
 

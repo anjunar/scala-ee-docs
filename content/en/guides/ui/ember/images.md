@@ -2,13 +2,13 @@
 
 An image is a node with an address and a text for those who do not see it. The file itself is never in the document.
 
-```component
-ember/images
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/images "component: ember/images")
 
 The example starts with a drawing of this site. The button asks for another address and takes what the policy allows.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -19,6 +19,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#images
 val bench   = Workbench("Before after\n")
@@ -82,9 +84,7 @@ The [control](control.md) takes a `mediaUrlPolicy` of its own type, for addresse
 Where the files go is the application's business. It gives the control a `MediaUploader`, and the control does the rest: the
 button, pasting, dropping, the place in the text, and the state.
 
-```component
-ember/upload
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/images#uploading "component: ember/upload")
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#upload
 /** In place of a server: a second later the file has an address. */
@@ -130,3 +130,9 @@ and who sends it. What the browser says about them is only what the browser says
 
 Undo takes the image out of the text. It does not delete the file, and neither does removing the image. Which files are still used
 is a question for the server when it stores the text.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Code](code.md) · [Contents](../../../SUMMARY.md) · [Tables →](tables.md)

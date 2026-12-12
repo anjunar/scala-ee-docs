@@ -3,7 +3,9 @@
 Boxes below each other, boxes beside each other, and a panel that slides in. Everything else about the arrangement of a
 page is CSS.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Layout.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Layout.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -23,14 +25,14 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.html.VBox.vbox
 ```
 
+</details>
+
 ## VBox and HBox
 
 `vbox` puts its children below each other, `hbox` beside each other. Both are flex boxes, so `gap`, `alignItems` and
 `justifyContent` arrange what is inside:
 
-```component
-ui/boxes
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/layout#vbox-and-hbox "component: ui/boxes")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Layout.scala#boxes
 final class BoxesDemo extends ElementComponent:
@@ -71,9 +73,7 @@ and they tell a screen reader what they are. They take the same styles.
 A drawer holds a panel beside the content and slides it in from the start or the end side. It closes on Escape and on a
 click beside it:
 
-```component
-ui/drawer
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/layout#drawer "component: ui/drawer")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Layout.scala#drawer
 final class DrawerDemo extends ElementComponent:
@@ -124,3 +124,9 @@ there. The panel takes the height of the drawer's own box, so give that a height
 The [viewport](windows.md) at the root of an application scrolls the page and holds windows and notifications above it. The
 collections, [table](table.md), [grid](data-grid.md) and [list](virtual-list.md), bring a scroll area of their own and
 need a height, either fixed or from the box around them.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Events and buttons](events.md) · [Contents](../../SUMMARY.md) · [Images →](images.md)

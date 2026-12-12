@@ -3,7 +3,9 @@
 In a form the editor is a field like an input: it finds its property in the model by its name, obeys the same constraints, and
 is sent with the rest.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.reflection.annotation.reflect
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -29,9 +31,9 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js
 ```
 
-```component
-ember/form-field
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/form-field "component: ember/form-field")
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#field-model
 @reflect final class Post:
@@ -113,3 +115,9 @@ reading and writing, `?body.editor=editable`, so two editors on one page switch 
 
 Wait for `mediaStatusProperty.pending` to be zero before you send: an image that is still being uploaded is not in the text
 yet.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The editor control](control.md) · [Contents](../../../SUMMARY.md) · [The document →](document.md)

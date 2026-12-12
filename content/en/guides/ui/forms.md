@@ -3,7 +3,9 @@
 A form binds controls to a model. What the visitor enters is written to the model's holders, and the model's
 [constraints](../validation/index.md) are checked while they type.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.reflection.annotation.reflect
 import com.anjunar.scalaee.ui.component.{AbstractComponent, UiThread}
@@ -33,6 +35,8 @@ import scala.concurrent.{Future, Promise}
 import scala.concurrent.duration.*
 ```
 
+</details>
+
 The artifact is `scala-ee-ui-browser-forms`, and a model needs Reflection's plug-in, as [the build](index.md#the-build)
 shows.
 
@@ -49,9 +53,7 @@ shows.
   val newsletter                  = Property(false)
 ```
 
-```component
-ui/profile
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/forms#a-model-and-its-form "component: ui/profile")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#profile
 final class ProfileDemo extends ElementComponent:
@@ -171,9 +173,7 @@ above, try the age: empty the field and look at what is sent.
 
 A type of your own brings its converter along:
 
-```component
-ui/converter
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/forms#values-that-are-not-text "component: ui/converter")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#converter
 final case class Cents(value: Long)
@@ -225,9 +225,7 @@ for a `read` that throws.
   @NotEmpty val lines = ListProperty(OrderLine())
 ```
 
-```component
-ui/order
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/forms#models-inside-a-model "component: ui/order")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#order
 final class OrderDemo extends ElementComponent:
@@ -283,9 +281,7 @@ final class OrderDemo extends ElementComponent:
 
 Some rules belong to the form and not to the model. A `Check` is one, and it may ask the server:
 
-```component
-ui/nickname
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/forms#checks-of-a-form "component: ui/nickname")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#checks
 final class NicknameDemo extends ElementComponent:
@@ -327,9 +323,7 @@ A check only helps the visitor. The server has to check again, and the constrain
 
 ## What the server objects to
 
-```component
-ui/violations
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/forms#what-the-server-objects-to "component: ui/violations")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Forms.scala#violations
 @reflect final class Registration:
@@ -381,3 +375,9 @@ violation, and the [form session](server-calls.md) hands them to the form.
 Everywhere else, the selector tells you while you type.
 
 `input("search", standalone = true) { … }` takes no part in the form around it.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Testing](testing.md) · [Contents](../../SUMMARY.md) · [Combo box →](combo-box.md)

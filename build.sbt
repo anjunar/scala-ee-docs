@@ -104,7 +104,7 @@ docsCheck / aggregate := false
 docsCheck := Def.uncached {
   val log    = streams.value.log
   val result = DocsContent.load(contentDirectory.value, examplesDirectory.value)
-  result.stale.foreach { case (file, _) => log.error(s"$file: a snippet differs from its file in examples/ (sbt docsSync)") }
+  result.stale.foreach { case (file, _) => log.error(s"$file: a snippet, or the links below the page, are not as docsSync writes them") }
   result.problems.foreach(problem => log.error(problem.toString))
   if (result.problems.nonEmpty || result.stale.nonEmpty) sys.error("The pages have problems.")
   log.info(s"docsCheck: ${result.locales.map(l => s"${l.code} ${l.pages.size} pages").mkString(", ")}, no problems")

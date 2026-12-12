@@ -293,3 +293,9 @@ internet, for what the server does not do: rate limits per client and a minimum 
 - **A request timeout.** An exchange nobody ends is answered with 503 instead of staying open.
 - **No HTTP/2, AJP or session replication**, no declarative security in `web.xml`, no `login` or `authenticate`.
   There is no `web.xml` at all: a deployment is code or discovery.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← JSON Mapper](../json-mapper/index.md) · [Contents](../../SUMMARY.md) · [JAX-RS →](../jax-rs/index.md)

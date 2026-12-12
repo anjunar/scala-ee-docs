@@ -227,3 +227,9 @@ Package `com.anjunar.scalaee.websocket`, module `scala-ee-websocket-api`.
 | `@PathParam` | `value` | A variable of the path template, as a `String` parameter. |
 
 Property, Security, Mail and UI have no annotations of their own.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Reference](index.md) · [Contents](../SUMMARY.md) · [Build plug-ins →](build.md)

@@ -40,7 +40,9 @@ JavaFX needs JDK 23 or later. Its native parts are separate artifacts for each s
 
 ## A component
 
-```scala src=guides/ui-javafx/src/main/scala/guides/desktop/Counter.scala#counter-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-javafx/src/main/scala/guides/desktop/Counter.scala#counter-imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.component.AbstractCustomComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -51,6 +53,8 @@ import com.anjunar.scalaee.ui.javafx.dsl.EventDsl.onAction
 import com.anjunar.scalaee.ui.javafx.dsl.LayoutDsl.spacing
 import com.anjunar.scalaee.ui.javafx.layout.VBox.vbox
 ```
+
+</details>
 
 ```scala src=guides/ui-javafx/src/main/scala/guides/desktop/Counter.scala#counter
 final class Counter extends AbstractCustomComponent:
@@ -124,7 +128,9 @@ The views stay two. A window with a menu is not a page with links, and each foll
 
 ## A window
 
-```scala src=guides/ui-javafx/src/main/scala/guides/desktop/ShelfView.scala#view-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-javafx/src/main/scala/guides/desktop/ShelfView.scala#view-imports
 import com.anjunar.scalaee.property.ListProperty
 import com.anjunar.scalaee.property.javafx.asFxProperty
 import com.anjunar.scalaee.ui.component.AbstractCustomComponent
@@ -154,6 +160,8 @@ import com.anjunar.scalaee.ui.javafx.stage.StageComponent.closeWindow
 import javafx.geometry.Insets
 import javafx.scene.input.KeyCode
 ```
+
+</details>
 
 ```scala src=guides/ui-javafx/src/main/scala/guides/desktop/ShelfView.scala#view
 final class ShelfView(shelf: Shelf) extends AbstractCustomComponent:
@@ -306,3 +314,9 @@ The node of a component is `component.node`, for everything that the DSL does no
 The modules use no reflection of their own, so they need no configuration in a GraalVM native image. JavaFX itself has to be linked
 into it, which takes a GraalVM distribution that brings JavaFX's static libraries. A file manager that is built this way shows its
 first window after two tenths of a second.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Passkeys](webauthn.md) · [Contents](../../SUMMARY.md) · [Moving from scalajs-ui 1.1 →](moving.md)

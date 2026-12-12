@@ -10,3 +10,9 @@ Why Scala EE is built the way it is.
 
 Each member's repository has its architecture document with the decisions and the evidence behind them;
 [the family](../start/family.md) introduces the members.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Modules](../reference/modules.md) · [Contents](../SUMMARY.md) · [The decisions →](decisions.md)

@@ -3,20 +3,22 @@
 `History` remembers the states of a session and brings them back, the text and the selection together. The browser's own undo is not
 used.
 
-```component
-ember/history
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/history "component: ember/history")
 
 Type a sentence, make a word bold, type on, and press Ctrl+Z a few times. The letters typed in one go come back at once, the bold
 word by itself.
 
-```scala src=guides/ember/src/test/scala/guides/ember/KernelSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/KernelSuite.scala#imports
 import ember.editor.core.*
 import ember.editor.history.HistoryCommands
 import ember.editor.list.{ListCommands, ListKind}
 import ember.editor.richtext.*
 import guides.ember.demo.*
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/KernelSuite.scala#history
 val bench = Workbench("Edit this **sentence**.\n")
@@ -93,3 +95,9 @@ A transaction with `Origin.Import` starts the history anew, because the states b
 `HistoryConfig(limits = HistoryLimits(…))` takes `maxEntries`, 200 steps by default, `mergeWindowMillis`, 500, and
 `maxRetainedBytes`, 8 MiB. The last is an estimate of what the steps hold in addition. Two states share all the nodes that are the
 same, so a hundred steps in a long text cost little more than the paragraphs that were changed.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Tables](tables.md) · [Contents](../../../SUMMARY.md) · [The selection →](selection.md)

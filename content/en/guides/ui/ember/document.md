@@ -3,7 +3,9 @@
 A document is a value: an immutable tree of nodes that is valid, or does not exist. The editor in the page, the server and the
 tests all work with the same one.
 
-```scala src=guides/ember/src/test/scala/guides/ember/KernelSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/KernelSuite.scala#imports
 import ember.editor.core.*
 import ember.editor.history.HistoryCommands
 import ember.editor.list.{ListCommands, ListKind}
@@ -11,9 +13,9 @@ import ember.editor.richtext.*
 import guides.ember.demo.*
 ```
 
-```component
-ember/document
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/document "component: ember/document")
 
 The tabs below the editor show one document in four ways. The first is the tree: each line is a node, with its type and its
 id. Make a word bold and look at the tree again. The text has become three nodes, because a *mark* belongs to a whole
@@ -133,3 +135,9 @@ def html(document: Document): String =
   // the server's HTML, which the browser claims
   DocumentView.renderToHtml(document, ParagraphSupport.views)
 ```
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The editor in a form](form-field.md) · [Contents](../../../SUMMARY.md) · [The session →](session.md)

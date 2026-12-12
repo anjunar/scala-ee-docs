@@ -3,7 +3,9 @@
 The calendar shows a month and holds a day. Which days can be chosen is the application's decision, and so is which days
 carry a mark.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Dates.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Dates.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.control.calendar.Calendar
@@ -20,9 +22,9 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import java.time.{DayOfWeek, LocalDate, YearMonth}
 ```
 
-```component
-ui/calendar
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/calendar "component: ui/calendar")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Dates.scala#calendar
 final class CalendarDemo extends ElementComponent:
@@ -65,9 +67,7 @@ day, and take the visitor's own with `Rendering.afterHydration`. Where the page 
 
 ## Days that can be chosen
 
-```component
-ui/booking
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/calendar#days-that-can-be-chosen "component: ui/booking")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Dates.scala#booking
 final class BookingDemo extends ElementComponent:
@@ -152,3 +152,9 @@ full date that a screen reader announces.
 | Enter, Space | chooses the day |
 
 The whole calendar is one stop of the Tab key, as the pattern for date grids asks.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Image cropper](image-cropper.md) · [Contents](../../SUMMARY.md) · [Tabs →](tabs.md)

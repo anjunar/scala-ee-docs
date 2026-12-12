@@ -3,12 +3,11 @@
 Scala EE UI writes a user interface once, in a Scala DSL over Property values, and runs it in the browser, on the server as HTML that the
 browser then takes over, and in JavaFX.
 
-```component
-ui/counter
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui "component: ui/counter")
 
-This is a component, running in the page you read. It arrived as HTML from the server, and it counts since the browser took it over. The
-pages of this part have many of them: press the buttons and then read the code below.
+On [docs.anjunar.com](https://docs.anjunar.com/en/guides/ui) this is a component, running in the page you read. It arrived as HTML from
+the server, and it counts since the browser took it over. The pages of this part have many of them: press the buttons there and then read
+the code below.
 
 ## What it is for
 
@@ -73,7 +72,9 @@ lazy val ui = project
 
 ## A component
 
-```scala src=guides/ui/src/main/scala/guides/ui/Components.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/Components.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.context.Context
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -89,6 +90,8 @@ import com.anjunar.scalaee.ui.html.VBox.vbox
 import com.anjunar.scalaee.ui.i18n.i18n
 import com.anjunar.scalaee.ui.statement.{foreach, when}
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/Components.scala#counter
 final class Counter extends ElementComponent:
@@ -136,11 +139,15 @@ final class Shopping(items: ListProperty[String]) extends ElementComponent:
 
 ## Mounting it
 
-```scala src=guides/ui/src/main/scala/guides/ui/Main.scala#boot-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/Main.scala#boot-imports
 import com.anjunar.scalaee.ui.browser.UiBrowser
 import com.anjunar.scalaee.ui.ssr.UiServer
 import org.scalajs.dom
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/Main.scala#browser
 /** In the browser: build the tree and mount it. */
@@ -169,7 +176,9 @@ An application has more than one page, speaks more than one language and opens w
 A form binds to a model whose class carries `@reflect`. Each field is bound to a property, and the model's
 [Validation](../validation/index.md) constraints are checked as the values change:
 
-```scala src=guides/ui/src/main/scala/guides/ui/SignUp.scala#form-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/SignUp.scala#form-imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.forms.Form.form
@@ -180,6 +189,8 @@ import com.anjunar.scalaee.ui.html.EventDsl.on
 import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/SignUp.scala#form
 @reflect final class Account:
@@ -237,7 +248,7 @@ whole blog.
 ## Move from scalajs-ui 1.1
 
 The components and the DSL are the same, the packages and the state are new, and a Scalafix rule changes most of it.
-[Moving from scalajs-ui 1.1](moving.md) has the steps. The editor moved to [scalajs-ember 2.0](ember.md#coming-from-1-x).
+[Moving from scalajs-ui 1.1](moving.md) has the steps. The editor moved to [scalajs-ember 2.0](ember.md#coming-from-1x).
 
 ## What differs from Jakarta EE
 
@@ -248,3 +259,9 @@ The components and the DSL are the same, the packages and the state are new, and
 * **One model on both sides.** The form's model is the class the JSON mapper sends and the server validates, with the same constraints and
   the same messages.
 * **Tests need no browser** for what the tree does: the test kit's nodes record it on Node.js or the JVM.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Mail](../mail/index.md) · [Contents](../../SUMMARY.md) · [State →](state.md)

@@ -3,7 +3,9 @@
 The router turns the address into a page. A route loads what its page needs and answers the component; the router renders
 it, on the server and in the browser, and keeps history, links and the HTTP status in step.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Routing.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Routing.scala#imports
 import com.anjunar.scalaee.property.{Property, ReadOnlyProperty}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -18,6 +20,8 @@ import com.anjunar.scalaee.ui.router.{Route, RouteContext, RouteFailure, Router,
 import com.anjunar.scalaee.ui.router.Router.routerOutlet
 import com.anjunar.scalaee.ui.router.RouterLink.routerLink
 ```
+
+</details>
 
 The artifact is `scala-ee-ui-browser-router`.
 
@@ -74,9 +78,7 @@ a component of a block, so that a small page needs no class.
 Routes are tried in their order, and the first that fits wins. A child's path is joined to its parent's. Try the routes
 above; the last two addresses have no route:
 
-```component
-ui/routes
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/router#routes "component: ui/routes")
 
 ## What a loader gets
 
@@ -253,3 +255,9 @@ test("a page whose data is missing"):
 ```
 
 `RouteMatcher.resolve(routes, path)` answers the chain alone, without rendering.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Statements](statements.md) · [Contents](../../SUMMARY.md) · [Languages →](i18n.md)

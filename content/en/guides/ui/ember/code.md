@@ -2,14 +2,14 @@
 
 A code block holds one text, as it is: no marks, no repairs, every space and every empty line.
 
-```component
-ember/code
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/code "component: ember/code")
 
 Enter makes a new line in the same block. Enter in an empty last line leaves it. The language button asks for the language and
 for whatever else stands behind it in Markdown.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -20,6 +20,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#code
 val bench = Workbench("val x = 1\n")
@@ -71,3 +73,9 @@ JavaScript and TypeScript, JSON, HTML and XML, CSS, shell and Markdown.
 
 Where there is no live editor, in a page of the server or a mail, `StaticHighlight.html(code, Some("scala"))` writes the same
 kinds as classes, `ember-tok-keyword` and so on.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Links](links.md) · [Contents](../../../SUMMARY.md) · [Images and uploads →](images.md)

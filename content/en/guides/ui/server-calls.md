@@ -29,7 +29,9 @@ no second description of the addresses: rename a method here, and both sides sto
 
 ## A page with data
 
-```scala src=guides/ui-services/src/main/scala/guides/services/TasksPage.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/main/scala/guides/services/TasksPage.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property}
 import com.anjunar.scalaee.rs.client.DeferredCalls
 import com.anjunar.scalaee.ui.cdi.inject
@@ -53,6 +55,8 @@ import com.anjunar.scalaee.ui.statement.{foreach, when}
 import scala.concurrent.ExecutionContext
 import scala.util.{Failure, Success}
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/main/scala/guides/services/TasksPage.scala#page
 final class TasksPage extends ElementComponent:
@@ -173,11 +177,11 @@ message at its [field](forms.md#what-the-server-objects-to), in the visitor's la
 
 Somebody who types a search sends a call for every letter, and the answers come in any order. `Latest` keeps the newest:
 
-```component
-ui/search
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/server-calls#only-the-last-call-counts "component: ui/search")
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Calls.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Calls.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.rs.client.Cancellation
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -197,6 +201,8 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js.timers.{clearTimeout, setTimeout}
 import scala.util.{Failure, Success}
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Calls.scala#latest
 final class SearchDemo extends ElementComponent:
@@ -327,3 +333,9 @@ private def page(): TestRoot =
   TestRender.mount(page, root)
   root
 ```
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [CDI in the tree →](cdi.md)

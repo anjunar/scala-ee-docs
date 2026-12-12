@@ -3,7 +3,9 @@
 A cell of a [table](table.md) can be changed where it stands. The table has an editor for texts, numbers, choices and
 check boxes, and takes one of your own.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Editing.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Editing.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.control.table.{TableCell, TableTextFieldCell}
@@ -18,9 +20,9 @@ import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
 
-```component
-ui/editing
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table-editing "component: ui/editing")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Editing.scala#editing
 final class Reading(name: String, done: Boolean, on: String, stars: Int, part: Double):
@@ -127,9 +129,7 @@ whether one is open.
 
 ## A cell of your own
 
-```component
-ui/own-cell
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/table-editing#a-cell-of-your-own "component: ui/own-cell")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Editing.scala#own-cell
 final class Task(val name: String, votes: Int):
@@ -180,3 +180,9 @@ and `editCommitHandler` can keep the number between 0 and 9.
 
 For a form over a whole record, a [window](windows.md) with a [form](forms.md) is easier to use than a wide row of editors, and
 it checks the model's constraints.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Table](table.md) · [Contents](../../SUMMARY.md) · [Data grid →](data-grid.md)

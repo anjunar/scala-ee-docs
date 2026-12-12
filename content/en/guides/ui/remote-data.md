@@ -3,7 +3,9 @@
 A list on the server is larger than what a page needs. `RemoteListProperty` holds the part that has been loaded, knows how
 long the whole is, and loads more when somebody asks: a button, or a [table](table.md) that is scrolled.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.control.data.{RemoteListProperty, RemoteLoader, RemotePage, RemoteSort}
@@ -23,9 +25,9 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js.timers.setTimeout
 ```
 
-```component
-ui/more
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/remote-data "component: ui/more")
 
 ## The loader
 
@@ -208,3 +210,9 @@ that is still empty, it begins to load while the browser takes over the server's
 
 Tables, grids and lists take a `ListDataSource`: a length, a value at a position that may be missing, and changes to observe.
 A `ListProperty` becomes one by itself. `RemoteListDataSource` adds the loading, for a source that keeps its pages elsewhere.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Carousel](carousel.md) · [Contents](../../SUMMARY.md) · [Table →](table.md)

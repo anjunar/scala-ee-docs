@@ -22,9 +22,7 @@ scanned and no bytecode is generated. Three things follow:
 
 ## The family
 
-```component
-module-map
-```
+[▶ The family as a live map](https://docs.anjunar.com/en#the-family "component: module-map")
 
 Each member is a library with a release of its own, and an application takes the ones it needs.
 [The family](start/family.md) says what each one is, what it stands in for and where it runs.
@@ -38,3 +36,9 @@ Each member is a library with a release of its own, and an application takes the
 - [Guides](guides/index.md): one member at a time, with recipes for common tasks.
 - [Reference](reference/index.md): annotations, build settings, diagnostic codes and modules.
 - [Background](background/index.md): why it is built this way, the platforms measured, and Scala EE beside Jakarta EE.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[Contents](SUMMARY.md) · [Quickstart →](start/quickstart.md)

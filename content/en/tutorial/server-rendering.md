@@ -112,3 +112,9 @@ Pages are rendered on the server on Node.js only, where the server and the pages
 the native image the server answers the shell for every page, and the browser renders it. Chapter 9 measures both.
 
 Next: [9. Three platforms](platforms.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 7. The pages](pages.md) · [Contents](../SUMMARY.md) · [9. Three platforms →](platforms.md)

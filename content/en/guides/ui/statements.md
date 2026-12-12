@@ -3,7 +3,9 @@
 Control flow in a page is made of components too. A statement follows a holder, mounts a block when it is needed, and
 disposes it, with everything it owns, when it is not.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, MapProperty, Property, ReadOnlyProperty}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -20,6 +22,8 @@ import com.anjunar.scalaee.ui.html.Ul.ul
 import com.anjunar.scalaee.ui.statement.{dynamic, foreach, foreachIndexed, when, whenElse}
 ```
 
+</details>
+
 An ordinary `if` or `foreach` of Scala inside a block runs once, when the component is composed. That is right for what
 never changes while the component lives. For what does, use a statement:
 
@@ -35,9 +39,7 @@ never changes while the component lives. For what does, use a statement:
 
 ## when and whenElse
 
-```component
-ui/when
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/statements#when-and-whenelse "component: ui/when")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#when
 final class WhenDemo extends ElementComponent:
@@ -72,9 +74,7 @@ mounted and toggle a class, or hold the state outside.
 A `ListProperty` reports what changed: inserted, removed, replaced, moved, sorted. `foreach` does the same to its rows, so a
 row that only moves keeps its elements, its focus and its state:
 
-```component
-ui/list
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/statements#foreach-over-a-list "component: ui/list")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#list
 final class ListDemo extends ElementComponent:
@@ -111,9 +111,7 @@ Like a few names, then sort: the hearts stay with their names.
 Data from a server usually arrives as a whole new list. Keep it in a `Property[Seq[A]]` and say what identifies an element.
 A key that stays keeps its row, and the row's holder gets the new value:
 
-```component
-ui/keyed
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/statements#foreach-by-key "component: ui/keyed")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#keyed
 final case class Server(host: String, load: Int)
@@ -146,9 +144,7 @@ Two elements with the same key are refused with an `IllegalArgumentException`, b
 
 ## foreach over a map
 
-```component
-ui/votes
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/statements#foreach-over-a-map "component: ui/votes")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#map
 final class VotesDemo extends ElementComponent:
@@ -177,9 +173,7 @@ final class VotesDemo extends ElementComponent:
 `dynamic` builds its block for the value there is, and builds it again when the value changes. It fits steps, kinds and
 pages, where the new content has little in common with the old:
 
-```component
-ui/dynamic
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/statements#dynamic "component: ui/dynamic")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Statements.scala#dynamic
 final class DynamicDemo extends ElementComponent:
@@ -211,3 +205,9 @@ keeps the rest. `dynamic(holder)` without a block takes a holder of components a
 
 `foreach` mounts a row for every element. From some hundred rows on, use a [table](table.md), a
 [grid](data-grid.md) or a [list](virtual-list.md), which mount only the rows in sight.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Images](images.md) · [Contents](../../SUMMARY.md) · [Router →](router.md)

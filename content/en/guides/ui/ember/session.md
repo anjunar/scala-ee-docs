@@ -3,7 +3,9 @@
 A session holds the current document and its selection. It is the one place where something changes, and every change is a
 transaction with a commit at its end.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription, computed}
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Button.{button, disabled, disabled_=}
@@ -18,9 +20,9 @@ import ember.editor.richtext.{RichText, StandardMarks}
 import ember.editor.table.TableSelection
 ```
 
-```component
-ember/session
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/session "component: ember/session")
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#session
 /** What every change publishes: one commit, whoever made it. */
@@ -176,9 +178,7 @@ assertEquals(session.state.documentRevision, before.documentRevision)  // nothin
 
 So the question whether there is something to save compares two numbers:
 
-```component
-ember/unsaved
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/session#commits "component: ember/unsaved")
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#unsaved
 /** Moving the caret is no change: only the document's revision says that there is something to save. */
@@ -262,3 +262,9 @@ assertEquals(now, Right(Point.textAfter(text, 11)))
 
 The session keeps the mappings of the last 64 commits, `sessionConfig(mappingRetention = …)` says how many. An older bookmark
 answers with `ExpiredBookmark` instead of a wrong place.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The document](document.md) · [Contents](../../../SUMMARY.md) · [Extensions →](extensions.md)

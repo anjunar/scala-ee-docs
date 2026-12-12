@@ -165,3 +165,9 @@ test("a product goes into the cart", async ({ page }) => {
 
 Find elements by role and name, as a visitor does. A test that needs a class name to find a button has found a button without
 a name.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Styles](styling.md) · [Contents](../../SUMMARY.md) · [Forms →](forms.md)

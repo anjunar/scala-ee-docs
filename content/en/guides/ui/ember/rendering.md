@@ -3,7 +3,9 @@
 The server sends the finished document, and the browser takes it over instead of building it again. The reader sees the text at once, and
 the editor becomes live in the same elements.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Surface.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Surface.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.browser.{DomNodes, Rendering}
 import com.anjunar.scalaee.ui.component.Runtime
@@ -20,6 +22,8 @@ import ember.editor.toolbar.{EditorDialogService, EditorToolbar, ToolbarGroup}
 import ember.editor.ui.DocumentView
 import org.scalajs.dom
 ```
+
+</details>
 
 ## Only to read
 
@@ -153,3 +157,9 @@ sends a command.
 | `-json`, `-markdown`, `-html` | the formats you read or write in the browser |
 
 The linker takes only what is reached. A page without tables does not load them if no code names `TableSupport`.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← HTML](html.md) · [Contents](../../../SUMMARY.md) · [Input and keys →](input.md)

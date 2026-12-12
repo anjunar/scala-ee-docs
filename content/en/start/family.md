@@ -5,9 +5,7 @@ needs: a command line tool may use CDI alone, a web application most of them.
 
 ## The members
 
-```component
-module-map
-```
+[▶ The family as a live map](https://docs.anjunar.com/en/start/family#the-members "component: module-map")
 
 A member *builds on* another when its core needs it. It *has a module for* another when the two fit together through
 an artifact of its own, which only an application that uses both depends on: Validation checks Property's holders
@@ -77,3 +75,9 @@ Their examples are compiled and tested against it with every build of this site.
 > [!NOTE]
 > Until 1.1 is released, its artifacts come from the local Ivy repository: each member's repository publishes them
 > there from its sources. The examples' builds name the version once, so that the release changes one line.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Quickstart](quickstart.md) · [Contents](../SUMMARY.md) · [A blog, step by step →](../tutorial/index.md)

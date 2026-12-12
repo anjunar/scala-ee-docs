@@ -3,14 +3,14 @@
 A mention of a person, a formula, a chart: what an application needs in its texts becomes a type of node, with the same rights as a
 paragraph. This page builds the mention.
 
-```component
-ember/mention
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/custom-nodes "component: ember/mention")
 
 Press "Mention Ada Lovelace". In the document it is one character: the arrow keys step over it, Backspace deletes it as a whole, and
 the tabs below show what it looks like in every format.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Mention.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Mention.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -25,6 +25,8 @@ import ember.editor.markdown.*
 import ember.editor.toolbar.ToolbarGroup
 import ember.editor.ui.{NodeView, ViewSupport}
 ```
+
+</details>
 
 ## The node
 
@@ -235,3 +237,9 @@ assertEquals(
   "Ask [@Ada Lovelace](person:ada) about it. Or [@Grace Hopper](person:grace)!\n"
 )
 ```
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The clipboard](clipboard.md) · [Contents](../../../SUMMARY.md) · [Markdown →](markdown.md)

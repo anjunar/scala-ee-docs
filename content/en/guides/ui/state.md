@@ -3,7 +3,9 @@
 A component's state is held in Property values. The page follows them: a text, a class, an attribute or a whole block
 changes when the value behind it changes, and nothing else is touched.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/State.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/State.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, ReadOnlyProperty, computed}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -19,14 +21,14 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.statement.foreach
 ```
 
+</details>
+
 ## A value and what follows from it
 
 `Property(0)` holds a value that changes. `map` and `computed` make holders that follow others. A setter of the DSL
 takes either a plain value or such a holder:
 
-```component
-ui/counter
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/state#a-value-and-what-follows-from-it "component: ui/counter")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/State.scala#counter
 final class CounterDemo extends ElementComponent:
@@ -85,9 +87,7 @@ final class Basket:
   def cheapestFirst(): Unit       = articles.sortInPlace()(using Ordering.by(_.cents))
 ```
 
-```component
-ui/basket
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/state#where-state-lives "component: ui/basket")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/State.scala#basket-view
 final class BasketDemo(basket: Basket) extends ElementComponent:
@@ -168,3 +168,9 @@ subscription for `own`.
 
 The [Property guide](../property/index.md) describes the holders themselves: equality, transactions, collections, and
 typed paths through a model.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← UI](index.md) · [Contents](../../SUMMARY.md) · [Components →](components.md)

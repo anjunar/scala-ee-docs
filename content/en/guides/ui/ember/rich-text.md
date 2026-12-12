@@ -2,13 +2,13 @@
 
 `RichText` brings what nearly every text needs: paragraphs, six levels of heading, quotes, breaks and five marks.
 
-```component
-ember/rich-text
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/rich-text "component: ember/rich-text")
 
 Select a word and press a button, or Ctrl+B. Try it inside a quote, over the end of a paragraph, and with nothing selected.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -19,6 +19,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ## Marks
 
@@ -112,3 +114,9 @@ although a `String` counts several. At the end of a block the next one joins. An
 
 Three repairs keep the surface usable. A document has at least one block, a block has at least one text, and empty texts that
 are left over disappear. Without them an emptied document would have no place for the caret.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Extensions](extensions.md) · [Contents](../../../SUMMARY.md) · [Lists →](lists.md)

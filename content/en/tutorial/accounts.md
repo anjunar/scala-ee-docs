@@ -199,3 +199,9 @@ A failure is logged without the address or the text, and the person asks for a n
 [Mail guide](../guides/mail/index.md) has the outcomes and what a worker that retries does with each.
 
 Next: [6. Who may do what](permissions.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 4. JSON](json.md) · [Contents](../SUMMARY.md) · [6. Who may do what →](permissions.md)

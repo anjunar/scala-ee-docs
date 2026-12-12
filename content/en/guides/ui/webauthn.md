@@ -3,11 +3,11 @@
 With a passkey, a visitor signs in with a fingerprint, a face or a PIN, and no password exists that could be stolen. The
 browser's interface for it is WebAuthn, and `scala-ee-ui-browser-webauthn` makes it typed.
 
-```component
-ui/passkeys
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/webauthn "component: ui/passkeys")
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Passkeys.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Passkeys.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -19,6 +19,8 @@ import com.anjunar.scalaee.ui.webauthn.WebAuthn
 
 import scala.concurrent.ExecutionContext
 ```
+
+</details>
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Passkeys.scala#support
 final class PasskeySupport extends ElementComponent:
@@ -70,7 +72,9 @@ trait PasskeyApi:
   def login(credential: Json): Unit
 ```
 
-```scala src=guides/ui-services/src/main/scala/guides/services/Passkeys.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/main/scala/guides/services/Passkeys.scala#imports
 import com.anjunar.scalaee.json.Json
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.rs.*
@@ -88,6 +92,8 @@ import scala.concurrent.{ExecutionContext, Future}
 import scala.scalajs.js
 import scala.util.{Failure, Success}
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/main/scala/guides/services/Passkeys.scala#buttons
 final class Passkeys(service: DeferredCalls[PasskeyApi]) extends ElementComponent:
@@ -184,3 +190,9 @@ tell the device:
 | `signalUnknownCredential` | this passkey is not valid here any more |
 | `signalAllAcceptedCredentials` | these are the valid ones |
 | `signalCurrentUserDetails` | this is the visitor's name now |
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← CDI in the tree](cdi.md) · [Contents](../../SUMMARY.md) · [JavaFX →](javafx.md)

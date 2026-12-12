@@ -162,3 +162,9 @@ private def sorted(query: Query[BlogPost]): Query[BlogPost] =
   parameter, never as text in the statement.
 
 Next: [3. The REST contracts](rest.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 1. The model](model.md) · [Contents](../SUMMARY.md) · [3. The REST contracts →](rest.md)

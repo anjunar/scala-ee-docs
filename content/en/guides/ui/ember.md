@@ -3,14 +3,14 @@
 scalajs-ember is an editor for formatted text: an article, a comment, a description. It is a control of Scala EE UI, and underneath it is an
 engine of its own that also runs without a page.
 
-```component
-ember/overview
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember "component: ember/overview")
 
 This is the whole of it on one page. Write something, mark it, undo it, make a table, paste from another page. The tabs below show the same
 document as Markdown, JSON, HTML and as the tree of nodes it really is.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Playground.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Playground.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, ariaPressed, ariaPressed_=, role, role_=, tabIndex, tabIndex_=}
@@ -23,6 +23,8 @@ import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import ember.editor.toolbar.ToolbarGroup
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Playground.scala#playground
 /** An editor and below it the document it edits, written anew after every commit. */
@@ -184,3 +186,9 @@ The engine is the same. New is the layer below the view.
 * There are no merged cells in tables and no editing by several people at once.
 * Some messages of the engine are in German, the reason why an address was refused for instance. The control has its own words in
   [`EditorMessages`](ember/control.md#words-in-the-interface).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Moving from scalajs-ui 1.1](moving.md) · [Contents](../../SUMMARY.md) · [The editor control →](ember/control.md)

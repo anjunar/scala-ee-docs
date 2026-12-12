@@ -3,14 +3,14 @@
 `MarkdownCodec` turns a text into a document and a document into a text, without HTML in between. What Markdown cannot say is reported and
 never dropped in silence.
 
-```component
-ember/markdown
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/markdown "component: ember/markdown")
 
 On the left is a text as somebody might have written it, on the right what the editor makes of it when it writes it back. Lines with an
 exclamation mark say what did not get through.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.forms.TextAreaInput
@@ -30,6 +30,8 @@ import ember.editor.markdown.{LossPolicy, MarkdownCodec, MarkdownProfile}
 import ember.editor.standard.{StandardHtmlImport, TableSupport}
 import ember.editor.ui.DocumentView
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#markdown
 final class MarkdownReader extends Reader("Markdown source",
@@ -67,7 +69,9 @@ for a long time.
 
 Writing has one style. Whoever used `*` for a list finds `-` afterwards; what the text says is the same.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports
 import ember.editor.core.*
 import ember.editor.html.{HtmlAttribute, HtmlImport, HtmlLoss}
 import ember.editor.json.*
@@ -77,6 +81,8 @@ import ember.editor.standard.{StandardHtmlImport, StandardJsonSupport}
 import ember.editor.ui.DocumentView
 import guides.ember.demo.*
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#canonical
 val bench = Workbench("Title\n=====\n\n* one\n* two\n\n__strong__  \nnext line\n")
@@ -154,3 +160,9 @@ val headings = parsed.document.children.collect {
 }
 assertEquals(headings, Vector("# One", "## Two"))
 ```
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Nodes of your own](custom-nodes.md) · [Contents](../../../SUMMARY.md) · [JSON →](json.md)

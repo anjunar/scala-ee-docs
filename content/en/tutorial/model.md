@@ -237,3 +237,9 @@ request can set them. Chapter 4 shows the members that are sent but never read b
 | `Page[E]`, `Link`, `Linked` | wire classes | a page of a list, and the links of an answer |
 
 Next: [2. The database](database.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← A blog, step by step](index.md) · [Contents](../SUMMARY.md) · [2. The database →](database.md)

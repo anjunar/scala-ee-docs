@@ -3,7 +3,9 @@
 `editor` is an element like any other, and its value is Markdown. On the server it is a text area, or the finished HTML if
 nobody may write; in the browser both become the editor.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.reflection.annotation.reflect
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -29,9 +31,9 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js
 ```
 
-```component
-ember/control
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/control "component: ember/control")
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Controls.scala#control
 final class ControlExample extends ElementComponent:
@@ -159,3 +161,9 @@ The control is made of the engine the other pages of this section are about: a [
 [session](session.md), [extensions](extensions.md), a view and a toolbar. An application that wants a node of its own, another
 toolbar or another format puts these parts together itself. It is about two hundred lines, and the live examples here are all
 built that way.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Rich text with scalajs-ember 2.0](../ember.md) · [Contents](../../../SUMMARY.md) · [The editor in a form →](form-field.md)

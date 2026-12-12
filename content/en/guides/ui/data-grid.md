@@ -3,7 +3,9 @@
 The data grid shows cards of one size, as many side by side as fit. Only the rows of cards in sight exist, and a list on the
 server is loaded while the visitor scrolls.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property, computed}
 import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.control.data.{RemoteListProperty, RemoteLoader, RemotePage, RemoteSort}
@@ -23,9 +25,9 @@ import scala.concurrent.{Future, Promise}
 import scala.scalajs.js.timers.setTimeout
 ```
 
-```component
-ui/grid
-```
+</details>
+
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/data-grid "component: ui/grid")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Remote.scala#grid
 final class GridDemo extends ElementComponent:
@@ -93,3 +95,9 @@ The grid has no selection. The example holds the chosen index itself and lets ea
 
 If all cards fit on the page, CSS does the work: a `div` with `display: grid` and a [`foreach`](statements.md). It needs neither
 a fixed height nor a box that scrolls.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Editing in a table](table-editing.md) · [Contents](../../SUMMARY.md) · [Virtual list →](virtual-list.md)

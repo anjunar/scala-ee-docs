@@ -3,7 +3,9 @@
 A combo box lets the visitor choose from objects. The value is the object itself and not a text that stands for it, and the
 rows look the way you draw them.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Choices.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Choices.scala#imports
 import com.anjunar.scalaee.property.{Property, ReadOnlyProperty, computed}
 import com.anjunar.scalaee.reflection.annotation.reflect
 import com.anjunar.scalaee.ui.component.AbstractComponent
@@ -21,6 +23,8 @@ import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
+
+</details>
 
 For a handful of fixed texts, the browser's own [`selectInput`](forms.md#the-controls) is the better choice. It is native on
 a phone, and a screen reader knows it.
@@ -42,9 +46,7 @@ object Member:
 
 ## In a form
 
-```component
-ui/owner
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/combo-box#in-a-form "component: ui/owner")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Choices.scala#bound
 @reflect final class Project:
@@ -89,9 +91,7 @@ are equal. When the list is replaced, the box takes over the new object.
 
 ## Rows and the closed box
 
-```component
-ui/rendered-choice
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/combo-box#rows-and-the-closed-box "component: ui/rendered-choice")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Choices.scala#rendered
 final class RenderedDemo extends ElementComponent:
@@ -142,9 +142,7 @@ final class RenderedDemo extends ElementComponent:
 
 ## Several at once
 
-```component
-ui/team
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/combo-box#several-at-once "component: ui/team")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Choices.scala#multiple
 final class TeamDemo extends ElementComponent:
@@ -189,3 +187,9 @@ Enter and Space open and close the list, the arrow keys open it, and Escape clos
 
 The box loads nothing by itself. For a search on the server, put an [input](forms.md) beside it or into the footer, and set
 the items to the answer.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Forms](forms.md) · [Contents](../../SUMMARY.md) · [Image cropper →](image-cropper.md)

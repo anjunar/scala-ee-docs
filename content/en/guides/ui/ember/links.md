@@ -2,14 +2,14 @@
 
 A link is a node around its text, and its address has passed a policy. No other address can get into a document.
 
-```component
-ember/links
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/links "component: ember/links")
 
 Select a few words, press the link button and enter an address. Then try `javascript:alert(1)`: the form shows what the policy
 says, and the document does not change.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -20,6 +20,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#links
 val bench = Workbench("Read the manual first.\n")
@@ -170,3 +172,9 @@ private def askLink(): Either[EditorError, Unit] =
 A link is written as it is, with its address and its title. To open other sites in a new tab is a decision of the page:
 `LinkSupport.openingExternally` in place of the usual description adds `target="_blank"` and `rel="noopener noreferrer"` to
 addresses outside.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Lists](lists.md) · [Contents](../../../SUMMARY.md) · [Code →](code.md)

@@ -267,3 +267,9 @@ Reflection's.
 
 Framework authors find the rest (discovery queries, proxies and interception, the plug-in's tasks as a contract) in
 Reflection's [guide for framework authors](https://github.com/anjunar/scala-ee-reflection/blob/master/docs/guide/framework-authors.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Guides](../index.md) · [Contents](../../SUMMARY.md) · [Property →](../property/index.md)

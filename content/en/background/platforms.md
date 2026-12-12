@@ -53,3 +53,9 @@ the same PostgreSQL, with the server on the performance cores and the load gener
 * **The browser** for the client: the same model, contracts, constraints and translations as the server.
 
 The choice is a build setting, not a rewrite: the blog builds all three servers from one module.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The decisions](decisions.md) · [Contents](../SUMMARY.md) · [Scala EE beside Jakarta EE →](jakarta-ee.md)

@@ -338,3 +338,9 @@ validation once.
 
 CDI's guide for Weld users, [differences from Weld](https://github.com/anjunar/scala-ee-cdi/blob/master/docs/differences-from-weld.md),
 lists every difference with the reason behind it, and the measurements against Weld 6.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The Property Policy](../property/policy.md) · [Contents](../../SUMMARY.md) · [Validation →](../validation/index.md)

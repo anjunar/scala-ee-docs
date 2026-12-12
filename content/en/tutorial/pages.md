@@ -215,3 +215,9 @@ language changes every text of the page in place. A post's own text comes in the
 (chapter 1's `contentLocale`), which a page marks with `lang`.
 
 Next: [8. Rendering on the server](server-rendering.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 6. Who may do what](permissions.md) · [Contents](../SUMMARY.md) · [8. Rendering on the server →](server-rendering.md)

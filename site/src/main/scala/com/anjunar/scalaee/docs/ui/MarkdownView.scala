@@ -1,6 +1,6 @@
 package com.anjunar.scalaee.docs.ui
 
-import com.anjunar.scalaee.docs.content.{DocPage, DocsCatalog}
+import com.anjunar.scalaee.docs.content.{DocPage, DocsCatalog, DocsSearchIndex}
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -34,10 +34,10 @@ object DocDocument {
         def walk(block: MarkdownBlock): Unit = block match {
           case heading: MarkdownBlock.Heading =>
             val title = MarkdownInline.plainText(heading.inlines)
-            val base  = Option(slug(title)).filter(_.nonEmpty).getOrElse("section")
-            val count = used.getOrElse(base, 0) + 1
-            used(base) = count
-            val anchor = if (count == 1) base else s"$base-$count"
+            val base  = DocsSearchIndex.slug(title)
+            val count = used.getOrElse(base, 0)
+            used(base) = count + 1
+            val anchor = if (count == 0) base else s"$base-$count"
             anchors += heading.id -> anchor
             outline += OutlineEntry(heading.level, anchor, title)
           case other => other.children.foreach(walk)
@@ -46,9 +46,11 @@ object DocDocument {
         new DocDocument(result.document.children, anchors.result(), outline.result())
     }
 
-  /** A heading's anchor, as the build's check makes it: lower case, letters and digits, everything else one hyphen. */
-  def slug(text: String): String =
-    text.toLowerCase.replaceAll("[^a-z0-9]+", "-").stripPrefix("-").stripSuffix("-")
+  /** The live example a paragraph places: on GitHub it is a link to the site, whose title names the component. */
+  def component(paragraph: MarkdownBlock.Paragraph): Option[String] = paragraph.inlines match {
+    case Vector(link: MarkdownInline.Link) => link.title.filter(_.startsWith("component: ")).map(_.stripPrefix("component: "))
+    case _                                 => None
+  }
 }
 
 /** A page's text as components: headings with anchors, code blocks, tables, notes, links to other pages through the
@@ -66,7 +68,15 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
   private def blocks(items: Vector[MarkdownBlock])(using AbstractComponent): Unit = items.foreach(block)
 
   private def block(item: MarkdownBlock)(using AbstractComponent): Unit = item match {
-    case value: MarkdownBlock.Paragraph => paragraph { inlines(value.inlines) }
+    case value: MarkdownBlock.Paragraph =>
+      DocDocument.component(value) match {
+        case None => paragraph { inlines(value.inlines) }
+        case Some(name) =>
+          mount.components.get(name) match {
+            case Some(make) => child(make(mount)) {}
+            case None       => paragraph { classes = "doc-missing"; text(s"No component named '$name'.") {} }
+          }
+      }
 
     case value: MarkdownBlock.Heading =>
       val name = document.anchors.getOrElse(value.id, "")
@@ -124,25 +134,17 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       words.collectFirst { case word if word.startsWith(s"$key=") => word.substring(key.length + 1).replace("\"", "") }
     val literal = value.literal.stripSuffix("\n")
 
-    if (language == "component") {
-      val name = literal.trim
-      mount.components.get(name) match {
-        case Some(make) => child(make(mount)) {}
-        case None       => paragraph { classes = "doc-missing"; text(s"No component named '$name'.") {} }
+    val label = named("title")
+      .orElse(named("src").map(_.takeWhile(_ != '#').split("/").last))
+      .getOrElse(if (language.isEmpty) "text" else language)
+    // "fold": the code stands behind its label, such as the imports of the examples on a page.
+    if (words.contains("fold"))
+      tag("details") {
+        classes = "doc-fold"
+        tag("summary") { text(label.replace('_', ' ')) {} }
+        child(new CodeBlock(language, label.replace('_', ' '), literal)) {}
       }
-    } else {
-      val label = named("title")
-        .orElse(named("src").map(_.takeWhile(_ != '#').split("/").last))
-        .getOrElse(if (language.isEmpty) "text" else language)
-      // "fold": the code stands behind its label, such as the imports of the examples on a page.
-      if (words.contains("fold"))
-        tag("details") {
-          classes = "doc-fold"
-          tag("summary") { text(label.replace('_', ' ')) {} }
-          child(new CodeBlock(language, label.replace('_', ' '), literal)) {}
-        }
-      else child(new CodeBlock(language, label, literal)) {}
-    }
+    else child(new CodeBlock(language, label, literal)) {}
   }
 
   // ---- notes ----------------------------------------------------------------------------------------------------

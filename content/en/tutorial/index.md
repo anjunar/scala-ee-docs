@@ -40,3 +40,9 @@ checked.
 
 The [quickstart](../start/quickstart.md) shows the same structure in its smallest form; the
 [guides](../guides/index.md) go deeper into each member.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The family](../start/family.md) · [Contents](../SUMMARY.md) · [1. The model →](model.md)

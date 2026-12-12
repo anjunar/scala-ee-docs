@@ -2,14 +2,14 @@
 
 `ListExtension` adds bulleted and numbered lists, in as many levels as you like.
 
-```component
-ember/lists
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/lists "component: ember/lists")
 
 Enter makes the next item, Enter in an empty one ends the list, and Backspace at the beginning moves the item one level out. Tab
 and Shift+Tab change the level here; Escape and then Tab leaves the editor.
 
-```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#imports
 import ember.editor.clipboard.{ClipboardData, ClipboardService}
 import ember.editor.code.{CodeCommands, CodeInfo}
 import ember.editor.core.*
@@ -20,6 +20,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import guides.ember.demo.Workbench
 ```
+
+</details>
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FeatureSuite.scala#lists
 val bench   = Workbench("First\n\nSecond\n\nThird\n")
@@ -85,3 +87,9 @@ list behind it, and a numbered one goes on counting.
 
 Ctrl+Shift+8 and Ctrl+Shift+7 switch bullets and numbers, Ctrl+] and Ctrl+[ change the level. On Tab the level changes only if the
 editor was [told to do so](input.md#tab).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Text and blocks](rich-text.md) · [Contents](../../../SUMMARY.md) · [Links →](links.md)

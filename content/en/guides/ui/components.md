@@ -3,7 +3,9 @@
 A component is a class that builds its part of the page once, owns what it started, and is gone with everything below
 it. This page shows how to write components of your own, with parameters, slots and a lifetime.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Components.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Components.scala#imports
 import com.anjunar.scalaee.property.{ListProperty, Property}
 import com.anjunar.scalaee.ui.component.{AbstractComponent, AbstractCustomComponent, UiThread}
 import com.anjunar.scalaee.ui.context.Context
@@ -21,6 +23,8 @@ import com.anjunar.scalaee.ui.html.Ul.ul
 import com.anjunar.scalaee.ui.statement.{foreach, when}
 import com.anjunar.scalaee.ui.text.TextValue
 ```
+
+</details>
 
 ## Three ways to write a part of a page
 
@@ -50,9 +54,7 @@ and no comparison of old and new: a change goes straight to the node it concerns
 The DSL's own factories, such as `vbox { … }`, are ordinary functions, and a component of yours can offer the same. The
 card below has a title, a body and a row for actions:
 
-```component
-ui/card
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/components#a-component-with-slots "component: ui/card")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Components.scala#card-use
 final class CardDemo extends ElementComponent:
@@ -133,9 +135,7 @@ The [JavaFX](javafx.md) DSL is stricter: a setter that is not in its own compone
 | living | holders and statements change nodes in place |
 | removed | children are disposed, last first, then `onDispose()`, then what the component owns, last in, first out |
 
-```component
-ui/lifetime
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/components#lifetime "component: ui/lifetime")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Components.scala#stopwatch
 final class Stopwatch(log: String => Unit) extends ElementComponent:
@@ -187,9 +187,7 @@ or keep the component mounted and hide it.
 
 A `Context` hands a value to a whole subtree without a parameter on every component in between:
 
-```component
-ui/context
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/components#context "component: ui/context")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Components.scala#context
 enum Density:
@@ -241,3 +239,9 @@ An exception in `compose()` removes what was mounted so far and goes to the call
 `environment.errors`, and the page stays as it is. In a browser that handler writes to the console; a `UiEnvironment`
 built with a `UiErrorHandler` of yours reports it where you want. An exception in an event handler is the browser's, which
 reports it as an uncaught error.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← State](state.md) · [Contents](../../SUMMARY.md) · [Elements →](elements.md)

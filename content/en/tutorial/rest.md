@@ -199,3 +199,9 @@ def changing[T](call: => Future[T]): Future[T] = session().flatMap(_ => call)
 ```
 
 Next: [4. JSON](json.md).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← 2. The database](database.md) · [Contents](../SUMMARY.md) · [4. JSON →](json.md)

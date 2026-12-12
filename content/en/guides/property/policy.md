@@ -231,3 +231,9 @@ application produces the policy as a singleton.
 
 Rules that depend on the route by which an object was reached; hiding whole elements of a collection or rows; and
 evaluation in the browser, where the client uses the mapper's `permitAll` and the server decides.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Property](index.md) · [Contents](../../SUMMARY.md) · [CDI →](../cdi/index.md)

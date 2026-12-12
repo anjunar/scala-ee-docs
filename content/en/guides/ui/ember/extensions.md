@@ -3,7 +3,9 @@
 The core knows a root, texts and the rules of a tree. Everything else comes from extensions: paragraphs, lists, undo, and what
 an application adds.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Workbench.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Workbench.scala#imports
 import ember.editor.browser.{BrowserInputController, CompositionHolder}
 import ember.editor.clipboard.{ClipboardCodec, ClipboardExtension}
 import ember.editor.code.CodeExtension
@@ -20,6 +22,8 @@ import ember.editor.standard.{MarkdownSupports, StandardHtmlImport, StandardJson
 import ember.editor.table.TableExtension
 import ember.editor.ui.{DocumentView, ViewSupport}
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Workbench.scala#extensions
 // the ids of new nodes: doc1, doc2, …
@@ -219,3 +223,9 @@ private object CompositionGate extends Extension:
 ```
 
 The [control](control.md) has it built in. In an editor of your own it belongs on the list.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The session](session.md) · [Contents](../../../SUMMARY.md) · [Text and blocks →](rich-text.md)

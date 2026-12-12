@@ -3,13 +3,13 @@
 HTML comes out of a document for a page, a mail or a copy, and into one from a paste or an old text. Both ways go through the types of node, so
 nothing can pass that has none.
 
-```component
-ember/html
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/html "component: ember/html")
 
 Write anything into the field: a `style`, an `iframe`, a list without its end tags. The lines with an exclamation mark say what was left out.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.forms.TextAreaInput
@@ -29,6 +29,8 @@ import ember.editor.markdown.{LossPolicy, MarkdownCodec, MarkdownProfile}
 import ember.editor.standard.{StandardHtmlImport, TableSupport}
 import ember.editor.ui.DocumentView
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#html
 final class HtmlReader extends Reader("HTML from somewhere else",
@@ -50,7 +52,9 @@ final class HtmlReader extends Reader("HTML from somewhere else",
 
 ## Out of a document
 
-```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#imports
 import ember.editor.core.*
 import ember.editor.html.{HtmlAttribute, HtmlImport, HtmlLoss}
 import ember.editor.json.*
@@ -60,6 +64,8 @@ import ember.editor.standard.{StandardHtmlImport, StandardJsonSupport}
 import ember.editor.ui.DocumentView
 import guides.ember.demo.*
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Workbench.scala#as-html
 def content: String =
@@ -125,3 +131,9 @@ around without a paragraph gets one, a `b` becomes `Strong`, and a list without 
 `StandardHtmlImport.everything(links, media)` reads the standard types, `withRules(TableSupport.htmlImport*)` adds the tables, and an
 `HtmlImportRule` of your own reads what your pages call something else. The parser works on a server too: it is made for fragments, not for
 whole pages, and needs no browser.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← JSON](json.md) · [Contents](../../../SUMMARY.md) · [Server and browser →](rendering.md)

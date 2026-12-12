@@ -3,7 +3,9 @@
 Every HTML element is a function that opens a block. Inside the block stand its attributes, classes and styles, its
 text and its children.
 
-```scala src=guides/ui/src/main/scala/guides/ui/demo/Elements.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui/src/main/scala/guides/ui/demo/Elements.scala#imports
 import com.anjunar.scalaee.property.{Property, ReadOnlyProperty, computed}
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
@@ -18,6 +20,8 @@ import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.StyleDsl.*
 import com.anjunar.scalaee.ui.html.TextComponent.text
 ```
+
+</details>
 
 ## The factories
 
@@ -41,9 +45,7 @@ user's input cannot become HTML.
 
 ## Attributes
 
-```component
-ui/attributes
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/elements#attributes "component: ui/attributes")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Elements.scala#attributes
 final class AttributesDemo extends ElementComponent:
@@ -78,9 +80,7 @@ does: `import AttributeDsl.{title, title_=}`, or `import AttributeDsl.*`.
 The look belongs in a stylesheet, and the component says which classes it has. Inline styles are for values known only at
 run time:
 
-```component
-ui/styles
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/elements#classes-and-styles "component: ui/styles")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Elements.scala#styles
 final class StylesDemo extends ElementComponent:
@@ -125,9 +125,7 @@ classes of their own; [Styles](styling.md) describes the stylesheet that goes wi
 
 `details`, `summary`, `table`, `video`: an element the DSL has no name for is a component of two lines:
 
-```component
-ui/tag
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/elements#an-element-without-a-factory "component: ui/tag")
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Elements.scala#tag
 /** An element the DSL has no factory for. */
@@ -161,3 +159,9 @@ A library that wants a DOM node gets it from `afterCompose()`: `DomNodes.option(
 `None` during a server render. Ask `Rendering.isBrowser` before touching `window` or `document`, and undo what the
 library did with `own(Subscription.onClose { … })`. [Rendering on the server](rendering.md) explains why, and what must
 wait for the hydration.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Components](components.md) · [Contents](../../SUMMARY.md) · [Events and buttons →](events.md)

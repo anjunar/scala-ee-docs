@@ -78,9 +78,7 @@ class NavigationSuite extends munit.FunSuite:
         |> [!NOTE]
         |> Mind the gap.
         |
-        |```component
-        |ui/counter
-        |```
+        |[Live example](https://docs.anjunar.com/en/page#first-part "component: ui/counter")
         |
         |## First part
         |
@@ -89,7 +87,7 @@ class NavigationSuite extends munit.FunSuite:
         |val x = snake_case
         |```""".stripMargin
     val parts = DocsSearchIndex.entriesOf(page(source), 0)
-    assertEquals(parts.map(_.target), Vector("/page", "/page#first-part", "/page#first-part-2"))
+    assertEquals(parts.map(_.target), Vector("/page", "/page#first-part", "/page#first-part-1"))
     assertEquals(parts.map(_.text), Vector("The lead, with a link and bold.", "Name Value a_b one Mind the gap.", "# not a heading val x = snake_case"))
   }
 

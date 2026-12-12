@@ -386,3 +386,9 @@ sbt server/test
 
 From here, [the family](family.md) introduces every member, and the [tutorial](../tutorial/index.md) builds a complete
 application: a database, accounts, an editor, pages rendered on the server.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Scala EE](../index.md) · [Contents](../SUMMARY.md) · [The family →](family.md)

@@ -3,14 +3,14 @@
 The browser says what the user wants, and the editor decides what becomes of it. Every key, every menu of the phone and every dictation
 arrives as an intent, and a command carries it out.
 
-```component
-ember/input
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/input "component: ember/input")
 
 The list below the editor shows what happened to the last events. Type, press Ctrl+B, use the spell checker: some things a command does, and
 some the browser does and the editor reads back.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription, computed}
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Button.{button, disabled, disabled_=}
@@ -24,6 +24,8 @@ import ember.editor.core.*
 import ember.editor.richtext.{RichText, StandardMarks}
 import ember.editor.table.TableSelection
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Watching.scala#input
 /** What the editor did with each thing the browser announced. */
@@ -76,7 +78,9 @@ the document stay the same.
 
 ## Wiring it up
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Surface.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Surface.scala#imports
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.browser.{DomNodes, Rendering}
 import com.anjunar.scalaee.ui.component.Runtime
@@ -93,6 +97,8 @@ import ember.editor.toolbar.{EditorDialogService, EditorToolbar, ToolbarGroup}
 import ember.editor.ui.DocumentView
 import org.scalajs.dom
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Surface.scala#browser
 /** The browser's half of an editor: it reads the selection and the input of a rendered document and
@@ -214,7 +220,9 @@ who do not ask.
 `EditorToolbar` from `scalajs-ember-toolbar` is a bar of buttons with one stop for Tab. The arrow keys go from button to button, Home and End to
 the first and the last. A button is an action: a command with its payload, and a function that says whether it is offered and pressed now.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Tools.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Tools.scala#imports
 import ember.editor.code.{CodeBlockNode, CodeCommands, CodeInfo}
 import ember.editor.core.*
 import ember.editor.history.HistoryCommands
@@ -224,6 +232,8 @@ import ember.editor.richtext.*
 import ember.editor.table.*
 import ember.editor.toolbar.{CommandState, EditorDialogService, ToolbarAction, ToolbarGroup, ToolbarState}
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Tools.scala#button
 /** A button: a command with its payload, and the question whether it is offered and pressed now. */
@@ -271,3 +281,9 @@ def marks: ToolbarGroup = ToolbarGroup("Text", Vector(
 The bar asks these functions after each commit. Where something changes that is not a commit, such as a switch to read only, `toolbar.refresh()`
 tells it. `ToolbarState.mark` answers `true`, `false` or `mixed`, and a screen reader says so. `icon` is the name of a Material icon; without one
 the button shows its label.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Server and browser](rendering.md) · [Contents](../../../SUMMARY.md) · [Reference →](../../../reference/index.md)

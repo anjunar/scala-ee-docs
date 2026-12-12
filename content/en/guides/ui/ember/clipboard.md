@@ -3,14 +3,14 @@
 A copy writes three formats at once, and a paste reads the best of them. Everything that comes from outside goes through the same
 checks as the rest.
 
-```component
-ember/clipboard
-```
+[▶ Live example](https://docs.anjunar.com/en/guides/ui/ember/clipboard "component: ember/clipboard")
 
 Copy with Ctrl+C and paste into a mail or a text editor: the first takes the HTML, the second the plain text. Then copy something from
 another page and paste it here.
 
-```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#imports
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.forms.TextAreaInput
@@ -30,6 +30,8 @@ import ember.editor.markdown.{LossPolicy, MarkdownCodec, MarkdownProfile}
 import ember.editor.standard.{StandardHtmlImport, TableSupport}
 import ember.editor.ui.DocumentView
 ```
+
+</details>
 
 ```scala src=guides/ember/src/main/scala/guides/ember/demo/Formats.scala#clipboard
 /** What a copy puts on the clipboard: the selection in several formats, the richest for this editor. */
@@ -140,3 +142,9 @@ Files do not become text. The controller hands them to its `files` callback, wit
 starts its upload there. The [control](images.md#uploading) does that already.
 
 `report` receives every failure and every loss.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← The selection](selection.md) · [Contents](../../../SUMMARY.md) · [Nodes of your own →](custom-nodes.md)

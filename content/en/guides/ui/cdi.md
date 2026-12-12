@@ -28,7 +28,9 @@ lazy val uiServices = project
 
 ## Injecting
 
-```scala src=guides/ui-services/src/main/scala/guides/services/Beans.scala#imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/main/scala/guides/services/Beans.scala#imports
 import com.anjunar.scalaee.cdi.context.{ApplicationScoped, RequestScoped}
 import com.anjunar.scalaee.cdi.inject.{Produces, Singleton}
 import com.anjunar.scalaee.json.mapper.JsonMapper
@@ -43,6 +45,8 @@ import com.anjunar.scalaee.ui.html.EventDsl.onClick
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.rest.{RenderRequest, RenderRequestFilter}
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/main/scala/guides/services/Beans.scala#injecting
 final class BuyButton(article: String) extends ElementComponent:
@@ -102,11 +106,15 @@ requests than the page itself.
 
 ## In the browser
 
-```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#browser-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#browser-imports
 import com.anjunar.scalaee.cdi.se.SeContainerInitializer
 import com.anjunar.scalaee.ui.browser.UiBrowser
 import com.anjunar.scalaee.ui.cdi.{Cdi, RenderScopes, RootScope}
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#browser
 /** In the browser: one container, and the page is its one request. */
@@ -131,12 +139,16 @@ For a page that the server has rendered, put `UiBrowser.boot` in place of `UiBro
 
 A server renders many pages in one process, and one page waits while another goes on. Each needs a request of its own:
 
-```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#server-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#server-imports
 import com.anjunar.scalaee.cdi.se.SeContainer
 import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.rest.RenderRequest
 import com.anjunar.scalaee.ui.ssr.UiServer
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/main/scala/guides/services/Boot.scala#server
 /** On the server: one container for all renders, and a request for each. */
@@ -175,7 +187,9 @@ the calls near the top of a page, where a test that draws it meets them.
 
 ## Testing
 
-```scala src=guides/ui-services/src/test/scala/guides/services/ServicesSuite.scala#test-imports fold title=Imports
+<details><summary>Imports</summary>
+
+```scala src=guides/ui-services/src/test/scala/guides/services/ServicesSuite.scala#test-imports
 import com.anjunar.scalaee.cdi.testkit.CdiTestKit
 import com.anjunar.scalaee.reflection.Reflection
 import com.anjunar.scalaee.rs.client.DeferredCalls
@@ -184,6 +198,8 @@ import com.anjunar.scalaee.rs.testkit.RestTestKit
 import com.anjunar.scalaee.ui.browser.testkit.{TestRender, TestRoot}
 import com.anjunar.scalaee.ui.cdi.Cdi
 ```
+
+</details>
 
 ```scala src=guides/ui-services/src/test/scala/guides/services/ServicesSuite.scala#test
 CdiTestKit.of(Reflection.of[BasketState], Reflection.of[Shop]).run { beans =>
@@ -200,3 +216,9 @@ CdiTestKit.of(Reflection.of[BasketState], Reflection.of[Shop]).run { beans =>
 
 [CDI's test kit](../cdi/index.md#testing) starts a container with the beans you name. `.mock[T](instance)` puts a stand-in in
 place of a bean, for example a client that calls a [server in memory](server-calls.md#testing).
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Calling the server](server-calls.md) · [Contents](../../SUMMARY.md) · [Passkeys →](webauthn.md)

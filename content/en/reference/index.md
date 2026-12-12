@@ -12,3 +12,9 @@ and every module.
 
 The API documentation is the Scaladoc of each module, which `sbt doc` builds in the member's repository; this site does
 not host it yet. [The family](../start/family.md) links the members.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Input and keys](../guides/ui/ember/input.md) · [Contents](../SUMMARY.md) · [Annotations →](annotations.md)

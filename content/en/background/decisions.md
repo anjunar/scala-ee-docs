@@ -94,3 +94,9 @@ The APIs keep Jakarta's names and concepts, so a Jakarta EE developer finds thei
 where Jakarta returns `null`, `Future` for `CompletionStage`, Scala enums, immutable collections, Reflection's `Type`
 for `java.lang.reflect.Type`. Annotations are Scala annotation classes with Jakarta's names; `jakarta.*` annotations
 mean nothing to the family.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Background](index.md) · [Contents](../SUMMARY.md) · [The platforms →](platforms.md)

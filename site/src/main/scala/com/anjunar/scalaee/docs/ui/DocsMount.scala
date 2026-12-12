@@ -7,7 +7,7 @@ import guides.ember.demo.EmberDemos
   *
   * @param prefix     the path the pages are mounted under: empty for a site that is the documentation, `/docs` for one
   *                   that has it beside other pages
-  * @param components the live components a page may place with a `component` block, by name; the documentation's own
+  * @param components the live components a page may place (a link with the title `component: <name>`), by name; the documentation's own
   *                   (`DocComponents.standard`) unless given
   * @param assets     the path the application serves the library's files under (`scala-ee-docs/` of its JAR): the
   *                   pictures the live examples show
@@ -35,7 +35,7 @@ final case class DocsMount(
     else None
 }
 
-/** The components a page places by name: a block ```` ```component ```` whose text is the name. The live examples are
+/** The components a page places by name: a paragraph that is one link with the title `component: <name>`. The live examples are
   * the components of the guides' example builds, so a page shows the code of what runs beside it.
   */
 object DocComponents {

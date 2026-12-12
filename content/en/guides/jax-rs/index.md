@@ -539,3 +539,9 @@ A client sends a `/` inside a path parameter as `%2F`. Servlet's server refuses 
 
 Where the same request gets another answer than RESTEasy gives, the repository's
 `docs/differences-from-resteasy.md` lists each case and why.
+
+<!-- pages: written by docsSync -->
+
+---
+
+[← Servlet](../servlet/index.md) · [Contents](../../SUMMARY.md) · [ORM →](../orm/index.md)
