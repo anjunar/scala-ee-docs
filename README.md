@@ -22,6 +22,9 @@ lead to the next one.
 [Validation](https://github.com/anjunar/scala-ee-validation)
 [WebSocket](https://github.com/anjunar/scala-ee-websocket)
 
+## Example Project:
+[Blog](https://github.com/anjunar/scala-ee-blog-projekt)
+
 ## Start here
 
 * **[Quickstart](content/en/start/quickstart.md)**: from an empty directory to a REST endpoint with a page that calls it, in about fifteen minutes
