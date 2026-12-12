@@ -10,11 +10,9 @@ examples of the UI part running in the page.
 
 ## Start here
 
-| | |
-|---|---|
-| [Quickstart](content/en/start/quickstart.md) | from an empty directory to a REST endpoint with a page that calls it, in about fifteen minutes |
-| [The family](content/en/start/family.md) | the members one by one: what each is, what it stands in for, where it runs |
-| [Tutorial](content/en/tutorial/index.md) | a blog in nine chapters, from the model to the three platforms |
+* **[Quickstart](content/en/start/quickstart.md)**: from an empty directory to a REST endpoint with a page that calls it, in about fifteen minutes
+* **[The family](content/en/start/family.md)**: the members one by one: what each is, what it stands in for, where it runs
+* **[Tutorial](content/en/tutorial/index.md)**: a blog in nine chapters, from the model to the three platforms
 
 ## Guides
 
@@ -40,10 +38,8 @@ examples of the UI part running in the page.
 
 ## Reference and background
 
-| | |
-|---|---|
-| [Reference](content/en/reference/index.md) | [annotations](content/en/reference/annotations.md), [build plug-ins](content/en/reference/build.md), [diagnostic codes](content/en/reference/diagnostics.md), [modules](content/en/reference/modules.md) |
-| [Background](content/en/background/index.md) | [the decisions](content/en/background/decisions.md), [the platforms measured](content/en/background/platforms.md), [Scala EE beside Jakarta EE](content/en/background/jakarta-ee.md) |
+* **[Reference](content/en/reference/index.md)**: [annotations](content/en/reference/annotations.md), [build plug-ins](content/en/reference/build.md), [diagnostic codes](content/en/reference/diagnostics.md), [modules](content/en/reference/modules.md)
+* **[Background](content/en/background/index.md)**: [the decisions](content/en/background/decisions.md), [the platforms measured](content/en/background/platforms.md), [Scala EE beside Jakarta EE](content/en/background/jakarta-ee.md)
 
 ## The examples
 
