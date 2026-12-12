@@ -7,6 +7,8 @@ engines.
 You can read all of it here on GitHub: **[Contents](content/en/SUMMARY.md)** lists every page, and the links below a page
 lead to the next one.
 
+## Repositories:
+
 [CDI](https://github.com/anjunar/scala-ee-cdi)
 [JAX-RS](https://github.com/anjunar/scala-ee-jax-rs)
 [JSON-Mapper](https://github.com/anjunar/scala-ee-json-mapper)
