@@ -15,7 +15,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, ember, security, websocket, mail)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, uiServices, uiJavafx, ember, security, websocket, mail)
   .settings(publish / skip := true)
 
 // #reflection
@@ -144,12 +144,61 @@ lazy val ui = project
       ee("scala-ee-ui-browser-viewport"),       // windows, notifications, overlays
       ee("scala-ee-ui-browser-controls"),       // tabs, calendar, carousel, table, grid, list
       ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
+      ee("scala-ee-ui-browser-webauthn"),       // passkeys
+      ee("scala-ee-ui-rest"),                   // calls that belong to a component
       ee("scala-ee-ui-browser-testkit") % Test, // nodes without a DOM, for tests on Node.js
       ee("scala-ee-ui-testkit") % Test,         // a clock the test moves
       munit
     )
   )
 // #ui
+
+// #ui-services
+lazy val uiServices = project
+  .in(file("ui-services"))
+  .enablePlugins(ScalaJSPlugin, ScalaEeCdiPlugin) // the container, checked by the build
+  .settings(
+    reflectionScope               := ReflectionScope.Annotated,
+    ReflectTest / reflectionScope := ReflectionScope.Annotated,
+    cdiApplication                := true,
+    libraryDependencies ++= Seq(
+      ee("scala-ee-ui-browser"),
+      ee("scala-ee-ui-browser-forms"),
+      ee("scala-ee-ui-ssr"),
+      ee("scala-ee-ui-cdi"),                    // inject[T] in a component
+      ee("scala-ee-ui-rest"),                   // calls of the server that belong to a component
+      ee("scala-ee-ui-browser-webauthn"),       // passkeys
+      ee("scala-ee-ui-browser-testkit") % Test,
+      ee("scala-ee-cdi-testkit") % Test,
+      ee("scala-ee-jax-rs-testkit") % Test,     // the server in memory
+      munit
+    )
+  )
+// #ui-services
+
+// #ui-javafx
+// OpenJFX has an artifact for each system: win, linux, linux-aarch64, mac, mac-aarch64.
+val openJfxPlatform = sys.props("os.name").toLowerCase match {
+  case os if os.contains("win") => "win"
+  case os if os.contains("mac") => if (sys.props("os.arch") == "aarch64") "mac-aarch64" else "mac"
+  case _                        => if (sys.props("os.arch") == "aarch64") "linux-aarch64" else "linux"
+}
+
+lazy val uiJavafx = project
+  .in(file("ui-javafx"))
+  .settings(
+    libraryDependencies ++= Seq(
+      ee("scala-ee-ui-javafx-controls").excludeAll(ExclusionRule("org.openjfx")), // named below instead
+      munit
+    ),
+    libraryDependencies ++= Seq("base", "graphics", "controls").map { module =>
+      ("org.openjfx" % s"javafx-$module" % "25.0.5.1").classifier(openJfxPlatform)
+    },
+    Compile / run / fork         := true,                          // JavaFX starts once in a JVM
+    Compile / run / javaOptions  += "--enable-native-access=ALL-UNNAMED",
+    Compile / run / mainClass    := Some("guides.desktop.ShelfMain")
+  )
+// #ui-javafx
 
 // #ember
 lazy val ember = project

@@ -11,6 +11,9 @@ jaxRs/testFull
 orm/ormValidate
 orm/testFull
 ui/testFull
+uiServices/cdiValidate
+uiServices/testFull
+uiJavafx/testFull
 ember/testFull
 security/testFull
 websocket/testFull

@@ -44,6 +44,8 @@ lazy val ui = project
       ee("scala-ee-ui-browser-viewport"),       // windows, notifications, overlays
       ee("scala-ee-ui-browser-controls"),       // tabs, calendar, carousel, table, grid, list
       ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
+      ee("scala-ee-ui-browser-webauthn"),       // passkeys
+      ee("scala-ee-ui-rest"),                   // calls that belong to a component
       ee("scala-ee-ui-browser-testkit") % Test, // nodes without a DOM, for tests on Node.js
       ee("scala-ee-ui-testkit") % Test,         // a clock the test moves
       munit

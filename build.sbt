@@ -67,6 +67,8 @@ lazy val site = project
       ee("scala-ee-ui-browser-controls"),
       ee("scala-ee-ui-browser-forms"),
       ee("scala-ee-ui-browser-viewport"),
+      ee("scala-ee-ui-browser-webauthn"),
+      ee("scala-ee-ui-rest"),
       "com.anjunar"   %% "scalajs-ember-control"           % ember,
       "com.anjunar"   %% "scalajs-ember-markdown"          % ember,
       "com.anjunar"   %% "scalajs-ember-code-highlighting" % ember,

@@ -55,5 +55,7 @@ object Demos:
     "ui/more"       -> (() => new LoadMoreDemo),
     "ui/remote-table" -> (() => new RemoteTableDemo),
     "ui/grid"       -> (() => new GridDemo),
-    "ui/messages"   -> (() => new MessagesDemo)
+    "ui/messages"   -> (() => new MessagesDemo),
+    "ui/search"     -> (() => new SearchDemo),
+    "ui/passkeys"   -> (() => new PasskeySupport)
   )
