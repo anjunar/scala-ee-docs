@@ -5,8 +5,7 @@ REST, persistence and a user interface, as one family of libraries for the JVM, 
 engines.
 
 You can read all of it here on GitHub: **[Contents](content/en/SUMMARY.md)** lists every page, and the links below a page
-lead to the next one. [docs.anjunar.com](https://docs.anjunar.com/en) shows the same pages with a search and with the
-examples of the UI part running in the page.
+lead to the next one.
 
 ## Start here
 
