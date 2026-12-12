@@ -1,6 +1,6 @@
 // The browser check: every page of a running site (npm run serve, or a static host) is loaded in Chromium, hydrated
-// without a complaint, and reached again by a click in the navigation; the home page's module map and a code block's
-// copy button are tried. Usage: node tools/check.mjs [origin] [screenshot directory]
+// without a complaint, and reached again by a click in the navigation; the live examples are there and two of them
+// work; the home page's module map and a code block's copy button are tried. Usage: node tools/check.mjs [origin] [screenshot directory]
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
 import { join, resolve } from "node:path"
@@ -14,6 +14,7 @@ const origin = (process.argv[2] ?? "http://localhost:8140").replace(/\/+$/, "")
 const shots = process.argv[3]
 const paths = [...(await loadSite()).paths()]
 const failures = []
+let live = 0
 const fail = (where, what) => failures.push(`${where}: ${what}`)
 
 const browser = await chromium.launch()
@@ -43,6 +44,9 @@ for (const path of paths) {
   if (!title) fail(path, "no title")
   const marked = await page.locator(".doc-nav__link.active").count()
   if (marked !== 1) fail(path, `${marked} navigation links are marked as the page shown`)
+  const missing = await page.locator(".doc-missing").allTextContents()
+  if (missing.length) fail(path, `live examples this site does not have: ${missing.join(", ")}`)
+  live += await page.locator(".doc-live").count()
   if (shots) await page.screenshot({ path: join(shots, (path === "/" ? "home" : path.slice(1).replaceAll("/", "-")) + ".png"), fullPage: true })
 }
 
@@ -88,7 +92,28 @@ if ((await block.count()) === 1) {
   if (copied !== shown) fail(where, "the clipboard does not hold the code shown")
 } else fail(where, `${withCode} has no code block`)
 
-// 5. A narrow screen: the navigation is a menu.
+// 5. The live examples: a button counts, and an editor writes what is typed into its document.
+where = "live example"
+if (paths.includes("/guides/ui")) {
+  await page.goto(origin + base + "/guides/ui")
+  await page.evaluate(() => window.docsReady)
+  const counter = page.locator(".doc-live").first()
+  const before = await counter.textContent()
+  await counter.locator("button:enabled").first().click()
+  if ((await counter.textContent()) === before) fail(where, "the counter does not count")
+}
+if (paths.includes("/guides/ui/ember/rich-text")) {
+  await page.goto(origin + base + "/guides/ui/ember/rich-text")
+  await page.evaluate(() => window.docsReady)
+  const editor = page.locator(".doc-live").first()
+  await editor.locator("[contenteditable=true] p").first().click()
+  await page.keyboard.press("End")
+  await page.keyboard.type(" Typed by the check.")
+  if (!(await editor.locator(".demo-editor__source").textContent()).includes("Typed by the check."))
+    fail(where, "the editor does not write what is typed")
+}
+
+// 6. A narrow screen: the navigation is a menu.
 where = "menu"
 await page.setViewportSize({ width: 390, height: 780 })
 await page.goto(origin + base + "/")
@@ -114,4 +139,4 @@ if (failures.length) {
   failures.forEach((line) => console.error("FAIL " + line))
   process.exit(1)
 }
-console.log(`check: ${paths.length} pages, navigation, module map, copy and menu passed on ${origin}${base}`)
+console.log(`check: ${paths.length} pages, ${live} live examples, navigation, module map, copy and menu passed on ${origin}${base}`)

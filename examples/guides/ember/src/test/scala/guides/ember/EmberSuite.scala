@@ -16,8 +16,9 @@ class EmberSuite extends munit.FunSuite:
     // #form-use
     val article = Article()
     article.body.set("## Notes\n\nFirst *draft*.\n")
-    val root = new SsrRoot()                             // rendered as the server renders it
+    val root = new SsrRoot()  // rendered as the server renders it
     Runtime.mountRoot(new ArticleForm(article), root, UiServer.environment())
     val html = root.collectHtml()
-    assert(html.contains("<textarea") && html.contains("First *draft*."), html) // works without JavaScript too
+    // works without JavaScript too
+    assert(html.contains("<textarea") && html.contains("First *draft*."), html)
     // #form-use

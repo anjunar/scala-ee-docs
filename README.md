@@ -39,7 +39,8 @@ sbt site/publishLocal  # the library for an application that mounts the pages (t
 3. Link other pages as files, `[the family](../start/family.md#releases)`; the build checks the file and the anchor,
    and the site turns the link into a route.
 4. Notes are GitHub's alerts: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`. Tables are GitHub's.
-5. A live component is placed by name, in a block ```` ```component ```` (`module-map` so far; `DocComponents`).
+5. A live component is placed by name, in a block ```` ```component ````: `module-map`, or one of the live examples
+   (below). `DocComponents` knows the names.
 
 The pages are plain Markdown, so they read on GitHub as they are.
 
@@ -58,8 +59,20 @@ A `scala` or `sbt` block shows code of `examples/` and names it in its info stri
   block differs from its file. The site always shows the file as it is.
 * Other blocks (`sh`, `json`, `text`, `html`) are free; `title=build.properties` gives one a label.
 
+A block whose info string ends with `fold title=Imports` is shown closed, with that title.
+
 An example is a complete sbt build under `examples/<name>/` with a `check.sbt-commands` file, the commands
 `examplesCheck` runs in it. A guide's examples can share one build with a module per topic.
+
+## Live examples
+
+The pages of the UI part run their examples. Such an example is a component under `examples/guides/ui/.../demo/` or
+`examples/guides/ember/.../demo/`, compiled with the guides and once more into the site's library, so the code on a page
+is the code that runs on it. A new one is a class there with labelled parts, a line in `Demos` or `EmberDemos`, and a
+block with its name on the page. `DemoSuite` renders each on the server; `npm run check` hydrates them in Chromium.
+
+The controls bring class names and no styles: an application that mounts the pages loads `@anjunar/scalajs-ui`'s
+stylesheets and the Material icon font (`@fontsource/material-icons`), as `app/` does.
 
 ## Another language
 
@@ -73,6 +86,9 @@ val docs   = DocsMount()                                   // or DocsMount("/doc
 val router = new Router(DocsSite.routes(docs) ++ ownRoutes, url, config)
 child(DocsNavigation.of(docs, router, locale)) {}          // the sidebar
 ```
+
+The live examples show a picture, `scala-ee-docs/harbour.svg` in the library's resources. `DocsMount(assets = "/docs")` names the
+path the application serves it under; `/assets` unless given.
 
 The styles are `scala-ee-docs/docs.css` in the library's resources; they read the application's design roles
 (`--color-canvas`, `--color-interactive`, `--font-code` and the others its header lists), with fallbacks.

@@ -1,14 +1,16 @@
 # Handover: where the documentation stands and what comes next
 
-State of 2026-12-11, evening. Every section of the English pages is written: the start, the guides of all members, the
-tutorial, the reference and the background. How pages and examples work is in the [README](README.md); read it first.
+State of 2026-12-12. Every section of the English pages is written: the start, the guides of all members, the tutorial, the
+reference and the background. The UI part has the detail of the old scalajs-ui and scalajs-ember pages: 51 pages with 75
+live examples. How pages and examples work is in the [README](README.md); read it first.
 
 ## What exists
 
 | Part | State |
 |---|---|
 | `content/en/index.md`, `start/` | the start page, the quickstart, "The family"; code from `examples/quickstart` |
-| `content/en/guides/` | a guide per member (Reflection, Property with the Property Policy, CDI, Validation, JSON Mapper, Servlet, JAX-RS, ORM, UI with scalajs-ember 2.0, Security, Mail, WebSocket); code from `examples/guides` |
+| `content/en/guides/` | a guide per member (Reflection, Property with the Property Policy, CDI, Validation, JSON Mapper, Servlet, JAX-RS, ORM, UI, Security, Mail, WebSocket); code from `examples/guides` |
+| `content/en/guides/ui/` | 30 pages on Scala EE UI (`examples/guides/ui`, the live examples in its `demo` package) and 21 on scalajs-ember 2.0 (`ember.md` and `ember/`, `examples/guides/ember`) |
 | `content/en/tutorial/` | the blog in nine chapters, from the model to the three platforms; code from `examples/blog` |
 | `content/en/reference/` | annotations, build plug-ins (keys and defaults), diagnostic codes (R, C, V, ORM, WS, SE), modules |
 | `content/en/background/` | the decisions, the platforms with the blog's measurements, Scala EE beside Jakarta EE |
@@ -68,6 +70,20 @@ When a member changes, these pages change with it; the tables of the reference a
   The blog writes its links as strings.
 * **The ORM's identity map after a rollback.** An insert that was rolled back is still answered by the same session's
   identity map.
+* **Scala EE UI, `DataGrid` over an empty remote list** breaks the hydration ("There is no further DOM node"). The example
+  loads its first page on the server.
+* **Scala EE UI, `ComboBox`**: the stylesheet has no rule for `.ui-combo-box__item.is-selected`.
+* **Scala EE UI, JavaFX 1.0.0 on Maven Central**: the POMs of `scala-ee-ui-javafx` and `-javafx-controls` name OpenJFX twice,
+  once with the classifier `win`, so an application on Linux or macOS gets the JARs of Windows as well.
+* **Scala EE UI, small things**: `bindSelectedItem` has no overload for a Property; the label of `inputContainer` is a
+  `div`, so a click on it does not focus the field.
+* **`@anjunar/scalajs-ui`'s editor styles**: `.scalajs-ui-editor__surface :is(th, td)` sets `text-align: left` and hides
+  the alignment of a table's column; the toolbar grows in a host without a height while `showModeActions = false`. This
+  site's `docs.css` mends both for its examples.
+* **scalajs-ember 2.0 speaks German in places**: the errors of the core, the reasons of the link and image policies, the
+  diagnostics of Markdown and HTML, and `LinkDialog` and `ImageDialog`.
+* **scalajs-ember 2.0, `UnknownNodePolicy.Preserve`** refuses an unknown node inside a paragraph, because
+  `UnsupportedNode` counts as a block. A foreign mention therefore makes a document unreadable.
 * **Scala EE UI has no SVG.** Its hosts create elements with `createElement` only, so the module map is HTML and CSS.
 * **`ElementComponent` for an element by name.** The Markdown view needs `pre`, `code`, `table`, `em` and the like;
   the site has a one-line `Tag(name)` for them, as Scala EE UI's own site has `AppElement`.

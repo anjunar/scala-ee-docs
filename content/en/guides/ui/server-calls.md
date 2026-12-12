@@ -212,7 +212,7 @@ final class SearchDemo extends ElementComponent:
       val latest = Latest()                               // belongs to this component
 
       inputContainer("Title") {
-        input("word", standalone = true) { own(word.bindBidirectional(stringValueProperty)) }
+        input("word", standalone = true) { own(stringValueProperty.bindBidirectional(word)) }
       }
       own(word.onChange { (_, sought) =>
         sent += 1

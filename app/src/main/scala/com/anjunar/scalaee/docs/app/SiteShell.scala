@@ -32,7 +32,7 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
 
   private given ExecutionContext = ExecutionContext.global
 
-  private val mount  = DocsMount()
+  private val mount  = DocsMount(assets = s"$base/assets")
   private val routes = DocsSite.routes(mount) :+ Route.error("/404", 404) { _ => Future.successful(new NotFoundPage) }
   private val router = new Router(routes, url, SiteShell.config(base))
   private val menu   = Property(false)

@@ -24,8 +24,10 @@ final class ArticleForm(article: Article) extends ElementComponent:
     render(this) {
       form(article) {
         input(_.title) {}
-        editor("body") {   // a field of the form like any other, bound to article.body by its name
-          basePlugin()     // paragraphs, marks, undo; the plug-ins decide what the toolbar offers
+        // a field of the form like any other, bound to article.body by its name
+        editor("body") {
+          // paragraphs, marks, undo; the plug-ins decide what the toolbar offers
+          basePlugin()
           headingPlugin()
           listPlugin()
           linkPlugin()

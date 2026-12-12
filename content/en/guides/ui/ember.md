@@ -1,18 +1,117 @@
 # Rich text with scalajs-ember 2.0
 
-scalajs-ember is a rich-text editor engine for Scala.js. One immutable document drives the HTML the server sends and
-the editor in the browser; there is no `contenteditable` command layer underneath. Version 2.0 renders through Scala EE
-UI and brings the editor as a form control.
+scalajs-ember is an editor for formatted text: an article, a comment, a description. It is a control of Scala EE UI, and underneath it is an
+engine of its own that also runs without a page.
 
-## What it is for
+```component
+ember/overview
+```
 
-Wherever a page edits formatted text, an article, a comment or a description, the editor is a field of a
-[Scala EE UI form](index.md#forms), and its value is Markdown. Underneath it is an engine of its own: documents,
-transactions, commands, formats and a view, which an application can use without the control.
+This is the whole of it on one page. Write something, mark it, undo it, make a table, paste from another page. The tabs below show the same
+document as Markdown, JSON, HTML and as the tree of nodes it really is.
 
-2.0 changes the view layer, not the engine. scalajs-ember 1.x rendered through scalajs-ui 1.1; 2.0 renders through
-Scala EE UI 1.x. scalajs-ui 1.1.7's editor, `scalajs-ui-editor` in the package `ui.editor`, moved into it as
-`scalajs-ember-control`, package `ember.editor.control`, with the same DSL. Jakarta EE has nothing of this kind.
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Playground.scala#imports fold title=Imports
+import com.anjunar.scalaee.property.{Property, Subscription}
+import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
+import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, ariaPressed, ariaPressed_=, role, role_=, tabIndex, tabIndex_=}
+import com.anjunar.scalaee.ui.html.Button.{button, buttonType}
+import com.anjunar.scalaee.ui.html.ClassDsl.{addClass, classIf, classes, classes_=}
+import com.anjunar.scalaee.ui.html.Div.div
+import com.anjunar.scalaee.ui.html.ElementComponent
+import com.anjunar.scalaee.ui.html.EventDsl.onClick
+import com.anjunar.scalaee.ui.html.Span.span
+import com.anjunar.scalaee.ui.html.TextComponent.text
+import ember.editor.toolbar.ToolbarGroup
+```
+
+```scala src=guides/ember/src/main/scala/guides/ember/demo/Playground.scala#playground
+/** An editor and below it the document it edits, written anew after every commit. */
+final class Playground(
+    bench: Workbench,
+    first: Source = Source.Markdown,
+    tools: Tools => Vector[ToolbarGroup] = _.all
+) extends ElementComponent:
+  val tagName = "div"
+
+  def this(markdown: String, first: Source, tools: Tools => Vector[ToolbarGroup]) =
+    this(Workbench(markdown), first, tools)
+
+  private val shown  = Property(first)
+  private val source = Property("")
+  private val count  = Property("")
+  private val note   = Property("")
+
+  override def compose(): Unit =
+    addClass("demo-editor")
+    render(this) {
+      child(Surface(bench, "Example document", tools, note.set)) {}
+      div {
+        classes = "demo-editor__tabs"
+        for tab <- Source.values do
+          button(tab.label) {
+            buttonType("button")
+            ariaPressed = shown.map(_ == tab)
+            classIf("is-active", shown.map(_ == tab))
+            onClick(_ => shown.set(tab))
+          }
+        span { classes = "demo-editor__count"; text(count) {} }
+      }
+      div {
+        classes = "demo-editor__source"
+        tabIndex = 0
+        ariaLabel = "The document"
+        text(source) {}
+      }
+      div { classes = "demo-error"; role = "status"; text(note) {} }
+    }
+
+    def refresh(): Unit =
+      source.set(shown.get.of(bench))
+      count.set(s"${bench.words} words · ${bench.session.document.size} nodes")
+
+    refresh()
+    own(shown.onChange((_, _) => refresh()))
+    val commits = bench.session.onCommit { commit =>
+      if commit.documentChanged then  // a moved caret changes nothing here
+        note.set("")
+        refresh()
+    }
+    own(Subscription.onClose(commits.dispose()))
+
+  override protected def onDispose(): Unit = bench.session.dispose()
+```
+
+## Two ways to use it
+
+**The control.** `editor("body")` is a field of a form, its value is Markdown, and a few plug-ins say what the toolbar offers. That is all most
+applications need: [The control](ember/control.md), [In a form](ember/form-field.md).
+
+```scala src=guides/ember/src/main/scala/guides/ember/ArticleForm.scala#form
+@reflect final class Article:
+  val title = Property("")
+  val body  = Property("") // Markdown
+
+final class ArticleForm(article: Article) extends ElementComponent:
+  val tagName = "section"
+
+  override def compose(): Unit =
+    render(this) {
+      form(article) {
+        input(_.title) {}
+        // a field of the form like any other, bound to article.body by its name
+        editor("body") {
+          // paragraphs, marks, undo; the plug-ins decide what the toolbar offers
+          basePlugin()
+          headingPlugin()
+          listPlugin()
+          linkPlugin()
+        }
+      }
+    }
+```
+
+**The engine.** Whoever needs a node of their own, another toolbar or another format puts the parts together. The examples of this section are
+made that way, and their code is on the pages.
 
 ## The build
 
@@ -31,155 +130,57 @@ lazy val ember = project
   )
 ```
 
-`scalajs-ember-control` brings every module it needs. A program that only works on documents, on a server say,
-depends on the headless modules alone: `scalajs-ember-core`, `-rich-text` and the formats it reads and writes,
-`-markdown`, `-json` or `-html`.
+`scalajs-ember-control` brings all the modules. A program that only works on texts, on a server for instance, takes the headless ones.
 
 | Module | What it holds |
 |---|---|
-| `scalajs-ember-core` | the immutable document, transactions, commands, extensions |
-| `scalajs-ember-rich-text`, `-list`, `-link`, `-image`, `-code`, `-table` | the node types and their commands |
-| `scalajs-ember-history` | undo and redo with explicit grouping |
-| `scalajs-ember-markdown`, `-json`, `-html` | CommonMark, a versioned JSON wire format, the semantic HTML |
-| `scalajs-ember-ui`, `-browser`, `-browser-support` | the view on Scala EE UI, hydration, selection and input in the browser |
-| `scalajs-ember-clipboard`, `-toolbar`, `-code-highlighting` | copy and paste, an accessible toolbar, syntax highlighting |
-| `scalajs-ember-standard`, `-forms`, `-control` | the standard node set, the editor as a field, the form control |
+| `scalajs-ember-core` | [the document](ember/document.md), [the session](ember/session.md), [extensions](ember/extensions.md) |
+| `-rich-text` | [paragraphs, headings, quotes, marks](ember/rich-text.md) |
+| `-list`, `-link`, `-code`, `-image`, `-table` | [lists](ember/lists.md), [links](ember/links.md), [code](ember/code.md), [images](ember/images.md), [tables](ember/tables.md) |
+| `-history` | [undo and redo](ember/history.md) |
+| `-markdown`, `-json`, `-html` | the formats: [Markdown](ember/markdown.md), [JSON](ember/json.md), [HTML](ember/html.md) |
+| `-standard` | the rules that connect node types and formats |
+| `-ui` | [the view](ember/rendering.md) on Scala EE UI |
+| `-browser`, `-browser-support` | [selection](ember/selection.md), [input, keys](ember/input.md), hydration |
+| `-clipboard` | [copy, cut, paste, drop](ember/clipboard.md) |
+| `-toolbar` | [a toolbar](ember/input.md#a-toolbar) and dialogs |
+| `-code-highlighting` | [colours for code](ember/code.md#colours) |
+| `-forms` | the editor's text as the value of a field, uploads |
+| `-control` | [the control](ember/control.md) |
 
-The core, rich text, history and the three formats are headless: no DOM and no UI runtime. They run in a plain Node.js
-process.
+Everything up to `-standard` is headless and runs in a plain Node.js process.
 
-## The editor in a form
+## Four ideas
 
-```scala src=guides/ember/src/main/scala/guides/ember/ArticleForm.scala#form-imports
-import com.anjunar.scalaee.property.Property
-import com.anjunar.scalaee.ui.dsl.DslLayer.render
-import com.anjunar.scalaee.ui.forms.Form.form
-import com.anjunar.scalaee.ui.forms.Input.input
-import com.anjunar.scalaee.ui.html.ElementComponent
-import ember.editor.control.Editor.*
-import ember.editor.control.plugins.{basePlugin, headingPlugin, linkPlugin, listPlugin}
-```
+* **The document is a value.** It is immutable and always valid. Whoever has one has nothing to check.
+* **Every change is a transaction.** It succeeds as a whole or leaves nothing behind, whoever wanted it: a key, a paste, a button, a call
+  from outside.
+* **The browser does not edit.** It says what the user wants. A command changes the document, and the view shows the document. There is no
+  `execCommand` and no HTML that has to be cleaned afterwards.
+* **There is one door.** Addresses, attributes and types of node come into a document through the same checks, from the keyboard, the clipboard,
+  Markdown and JSON alike.
 
-```scala src=guides/ember/src/main/scala/guides/ember/ArticleForm.scala#form
-@reflect final class Article:
-  val title = Property("")
-  val body  = Property("") // Markdown
+## The order of the pages
 
-final class ArticleForm(article: Article) extends ElementComponent:
-  val tagName = "section"
+[The control](ember/control.md) and [In a form](ember/form-field.md) are enough for an application that edits texts. The next three pages explain
+how it works: [document](ember/document.md), [session](ember/session.md), [extensions](ember/extensions.md). Then there is a page for each kind of
+content, three for what people do with it, and [Nodes of your own](ember/custom-nodes.md), which builds one from the beginning to the end.
 
-  override def compose(): Unit =
-    render(this) {
-      form(article) {
-        input(_.title) {}
-        editor("body") {   // a field of the form like any other, bound to article.body by its name
-          basePlugin()     // paragraphs, marks, undo; the plug-ins decide what the toolbar offers
-          headingPlugin()
-          listPlugin()
-          linkPlugin()
-        }
-      }
-    }
-```
+## Coming from 1.x
 
-```scala src=guides/ember/src/test/scala/guides/ember/EmberSuite.scala#form-use
-val article = Article()
-article.body.set("## Notes\n\nFirst *draft*.\n")
-val root = new SsrRoot()                             // rendered as the server renders it
-Runtime.mountRoot(new ArticleForm(article), root, UiServer.environment())
-val html = root.collectHtml()
-assert(html.contains("<textarea") && html.contains("First *draft*."), html) // works without JavaScript too
-```
+The engine is the same. New is the layer below the view.
 
-* The editor is a `FieldControl[String]` of Scala EE UI's forms. Inside `form(model)` it binds to the model's property
-  of its name; `editor("body", standalone = true)` is a field of its own, whose `valueProperty` an application reads.
-* Markdown is its value everywhere. On the server an editable editor renders a `textarea` with the Markdown, so the
-  form works without JavaScript, and a read-only one renders the Markdown's HTML. In the browser both become the
-  editor's surface once the page is live.
-* The plug-ins decide which node types and toolbar commands the editor offers: `basePlugin`, `headingPlugin`,
-  `listPlugin`, `linkPlugin`, `imagePlugin`, `codePlugin`, `tablePlugin` and `horizontalRulePlugin`.
-* `mediaUrlPolicy` says which image addresses are allowed, `mediaUploader` where a pasted or dropped image goes.
-* The Markdown codec uses regular expressions that Scala.js supports from ES2018 on, so a page with the editor links
-  with ES2018 or later, as the build above does.
-
-## Documents, sessions and commands
-
-The engine can be used without the control. A session holds a document and applies commands to it, each as one
-transaction:
-
-```scala src=guides/ember/src/main/scala/guides/ember/Headless.scala#document-imports
-import ember.editor.core.*
-import ember.editor.markdown.{LossPolicy, MarkdownCodec}
-import ember.editor.richtext.*
-import ember.editor.standard.{MarkdownSupports, ParagraphSupport}
-import ember.editor.ui.DocumentView
-```
-
-```scala src=guides/ember/src/main/scala/guides/ember/Headless.scala#session
-/** An empty document, a session over it, and three commands: no DOM involved. */
-def write(): Document =
-  val generator = NodeIdGenerator.sequential()
-  val resolved  = ExtensionResolver.resolve(Vector(RichText(generator))).getOrElse(sys.error("extensions"))
-  val document  = RichText.emptyDocument(resolved.schema, generator).getOrElse(sys.error("document"))
-  val session   = EditorSession.create(document, resolved, resolved.sessionConfig()).getOrElse(sys.error("session"))
-
-  session.update(_.setSelection(RichText.caretAtStart(session.document)))
-  session.dispatch(RichText.InsertText, "Hello, ")
-  session.dispatch(RichText.ToggleMark, StandardMarks.Strong) // what is typed next is strong
-  session.dispatch(RichText.InsertText, "Ember")
-  session.document                                            // immutable: each command made a new one
-```
-
-```scala src=guides/ember/src/main/scala/guides/ember/Headless.scala#formats
-def markdown(document: Document): String =
-  MarkdownCodec.encode(document, MarkdownSupports.everything(), LossPolicy.Strict) match
-    case Right(encoded) => encoded.source
-    case Left(error)    => sys.error(error.render)            // Strict refuses to lose anything
-
-def html(document: Document): String =
-  DocumentView.renderToHtml(document, ParagraphSupport.views) // the server's HTML, which the browser claims
-```
-
-```scala src=guides/ember/src/test/scala/guides/ember/EmberSuite.scala#formats-use
-val document = Headless.write()
-assertEquals(Headless.markdown(document), "Hello, **Ember**\n")
-assert(Headless.html(document).contains("<strong>Ember</strong>"))
-```
-
-Three ideas carry it:
-
-* **The document is immutable and always valid.** A `Document` only comes from `Document.build`, which checks its
-  invariants; holding one means nothing more needs checking.
-* **Every change is one transaction.** A command turns an intent into a transaction, which yields the new document, a
-  change set and a mapping of positions in one step. History and selection follow from them.
-* **The view is rendered once and claimed by the browser.** The same description renders the server's HTML and the
-  editable surface; hydration claims the page instead of building it again.
-
-`DocumentView.mount(session, new DomRoot(element), views)` mounts the editable view in a browser; `mountChild` does
-so under a component of a Scala EE UI tree.
-
-## Formats
-
-* **Markdown**: a CommonMark 0.31.2 parser and writer. It reproduces 651 of the 652 examples of the conformance suite.
-  What CommonMark cannot express, underline or an image's size, fails the export under `LossPolicy.Strict` and is
-  reported in `EncodedMarkdown.losses` under `AllowLossy`, never dropped silently.
-* **JSON**: the document only, versioned, with migrations between versions, and strict for input from outside.
-* **HTML**: one semantic description for the editable surface and the page the server delivers.
-
-## Moving from 1.x
-
-* **The UI runtime.** A view is mounted on a render root instead of a cursor, `DocumentView.mount(session, new
-  DomRoot(element), views)`, and `renderToHtml` renders on Scala EE UI's server environment.
-* **The editor control.** Code that used `scalajs-ui-editor` imports `ember.editor.control` instead; its DSL is the
-  same. Scala EE UI's Scalafix rule `ScalaEeUi` moves these imports together with the rest of a scalajs-ui 1.1
-  application ([Move from scalajs-ui 1.1](index.md#move-from-scalajs-ui-1-1)).
-* **The build.** Scala 3.9 and Scala.js 1.23. A typed form binds through the model's description, so an application
-  with forms also enables Scala EE Reflection's plug-in.
+* **The view** is mounted on a root instead of a cursor: `DocumentView.mount(session, new DomRoot(element), views)`. `renderToHtml` renders with Scala
+  EE UI's server environment.
+* **The control** comes from `ember.editor.control` instead of `ui.editor` of `scalajs-ui-editor`; its elements are the same. The Scalafix rule
+  `ScalaEeUi` changes the imports together with the rest of a scalajs-ui 1.1 application ([Moving from scalajs-ui 1.1](moving.md)).
+* **The build** has Scala 3.9 and Scala.js 1.23. An application with forms also enables the plug-in of
+  [Scala EE Reflection](../reflection/index.md).
 
 ## Limits
 
-* Scala.js only. The headless modules run on Node.js; the view needs a browser or Scala EE UI's server render.
-* Ember has no renderer, virtual DOM or scheduler of its own: the view is built on Scala EE UI.
-* The stored JSON is the document only: no selection, history or revision.
-* Tab leaves the editor by default. Indenting on Tab is opt-in (`EditorBindings.tabIndentation`); Ctrl+] and Ctrl+[
-  indent without it.
+* Scala.js only. The headless modules run on Node.js, the view in a browser and in the server rendering of Scala EE UI on Node.js.
+* The Markdown parser needs ES2018 for its regular expressions, as the build above sets it.
+* There are no merged cells in tables and no editing by several people at once.
+* Some messages of the engine are in German, the reason why an address was refused for instance. The control has its own words in
+  [`EditorMessages`](ember/control.md#words-in-the-interface).

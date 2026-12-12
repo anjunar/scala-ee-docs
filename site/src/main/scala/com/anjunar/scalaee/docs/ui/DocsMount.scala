@@ -1,6 +1,7 @@
 package com.anjunar.scalaee.docs.ui
 
 import com.anjunar.scalaee.ui.component.AbstractComponent
+import guides.ember.demo.EmberDemos
 
 /** Where an application shows the documentation, and what it adds to it.
   *
@@ -8,12 +9,15 @@ import com.anjunar.scalaee.ui.component.AbstractComponent
   *                   that has it beside other pages
   * @param components the live components a page may place with a `component` block, by name; the documentation's own
   *                   (`DocComponents.standard`) unless given
+  * @param assets     the path the application serves the library's files under (`scala-ee-docs/` of its JAR): the
+  *                   pictures the live examples show
   * @param ownsHead   whether a page writes its title and description into the document's head while it is shown;
   *                   false for an application that describes every page of its own in one place
   */
 final case class DocsMount(
     prefix: String = "",
     components: Map[String, DocsMount => AbstractComponent] = DocComponents.standard,
+    assets: String = "/assets",
     ownsHead: Boolean = true
 ) {
   require(prefix.isEmpty || (prefix.startsWith("/") && !prefix.endsWith("/")), s"A prefix is empty or like /docs: $prefix")
@@ -36,9 +40,12 @@ final case class DocsMount(
   */
 object DocComponents {
 
-  private val examples: Map[String, () => AbstractComponent] = guides.ui.demo.Demos.all
+  private val ui: Map[String, () => AbstractComponent] = guides.ui.demo.Demos.all
 
   val standard: Map[String, DocsMount => AbstractComponent] =
-    examples.map((name, make) => name -> ((_: DocsMount) => new LiveExample(name, make))) +
+    ui.map((name, make) => name -> ((_: DocsMount) => new LiveExample(name, make))) ++
+      EmberDemos.names.map(name =>
+        name -> ((mount: DocsMount) => new LiveExample(name, () => EmberDemos.make(name, mount.assets)))
+      ) +
       ("module-map" -> (mount => new ModuleMap(mount)))
 }
