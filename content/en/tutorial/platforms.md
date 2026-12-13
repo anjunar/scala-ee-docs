@@ -153,9 +153,9 @@ npm start
 ```
 
 `assets` links the Node.js server, the pages for the server's rendering and the browser's bundle under `target/app`;
-`npm start` runs the server on Node.js. The server reads its settings from the environment (`BLOG_DATABASE_URL`,
-`BLOG_ADMIN_EMAIL`, `BLOG_ADMIN_PASSWORD`, the SMTP relay's `BLOG_SMTP_*`) and listens on port 8095. `assetsRelease`
-links with the optimizer, as for a measurement; `jvmClasspath` writes the JVM server's class path, from which
+`npm start` runs the server on Node.js with the two paths in `start.env`. The server reads its other settings from the
+environment (`BLOG_DATABASE_URL`, `BLOG_ADMIN_EMAIL`, `BLOG_ADMIN_PASSWORD`, the SMTP relay's `BLOG_SMTP_*`) and listens on
+port 8095. `assetsRelease` links with the optimizer, as for a measurement; `jvmClasspath` writes the JVM server's class path, from which
 `bench/native-image.ps1` builds the native image.
 
 ## What was measured

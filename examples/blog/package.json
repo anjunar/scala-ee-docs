@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Scala EE Blog on Node.js: the server is Scala linked to WebAssembly; node-postgres is the database's wire protocol (the ORM's Node.js driver); @fontsource/material-icons is the editor's icon font",
   "scripts": {
-    "start": "node --stack-size=4096 target/app/server/main.mjs"
+    "start": "node --stack-size=4096 --env-file=start.env target/app/server/main.mjs"
   },
   "dependencies": {
     "@fontsource/material-icons": "5.3.0",
