@@ -20,7 +20,7 @@ annotations (Jandex, CDI's bean discovery), and the generation of bytecode for p
 Reflection is an sbt plug-in. A module whose classes are to be described enables it:
 
 ```sbt src=guides/project/plugins.sbt#reflection-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0-SNAPSHOT")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0")
 ```
 
 ```sbt src=guides/build.sbt#reflection

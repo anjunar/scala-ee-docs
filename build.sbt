@@ -12,18 +12,13 @@
 import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0-SNAPSHOT"
+val scalaEe = "1.1.0"
 val ember   = "2.0.0-SNAPSHOT"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
 ThisBuild / scalaVersion := scala3
 ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
-// While 1.1 is a snapshot: one release of Reflection on every class path.
-ThisBuild / dependencyOverrides ++= Seq(
-  "com.anjunar" %% "scala-ee-reflection-api"     % scalaEe,
-  "com.anjunar" %% "scala-ee-reflection-runtime" % scalaEe
-)
 
 def ee(name: String): ModuleID = "com.anjunar" %% name % scalaEe
 

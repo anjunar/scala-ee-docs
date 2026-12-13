@@ -11,18 +11,13 @@
 import org.scalajs.linker.interface.{ESVersion, ModuleKind, OutputPatterns}
 
 lazy val scalaV   = "3.9.0"
-lazy val scalaEeV = "1.1.0-SNAPSHOT"
+lazy val scalaEeV = "1.1.0"
 lazy val emberV   = "2.0.0-SNAPSHOT"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
 ThisBuild / scalaVersion := scalaV
 ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
-// Reflection's api and runtime have to be of one release on every class path; the plug-ins bring 1.1.
-ThisBuild / dependencyOverrides ++= Seq(
-  "com.anjunar" %% "scala-ee-reflection-api"     % scalaEeV,
-  "com.anjunar" %% "scala-ee-reflection-runtime" % scalaEeV
-)
 
 def ee(name: String): ModuleID = "com.anjunar" %% name % scalaEeV
 

@@ -18,7 +18,7 @@ It stands in for CDI 4.1 as Weld implements it. A Jakarta EE developer finds `@I
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#cdi-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "1.1.0-SNAPSHOT")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "1.1.0")
 ```
 
 ```sbt src=guides/build.sbt#cdi
@@ -259,7 +259,7 @@ framework's own fixture.
 
 > [!NOTE]
 > With the test kit on the test class path, `SeContainerInitializer().initialize()` and
-> `CdiTestKit.performDefaultDiscovery()` find the kit's own extension and fail with `C191` in the 1.1 snapshot. Name
+> `CdiTestKit.performDefaultDiscovery()` find the kit's own extension and fail with `C191` in 1.1.0. Name
 > the classes with `CdiTestKit.of(...)`, as above, until that is fixed.
 
 ## Recipes

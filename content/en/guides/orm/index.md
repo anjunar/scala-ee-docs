@@ -34,7 +34,7 @@ the code is the same on PostgreSQL.
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#orm-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-orm" % "1.1.0-SNAPSHOT")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-orm" % "1.1.0")
 ```
 
 ```sbt src=guides/build.sbt#orm

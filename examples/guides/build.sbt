@@ -2,12 +2,10 @@
 // A guide shows the code between the marker lines of these files.
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0-SNAPSHOT"
+val scalaEe = "1.1.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
-// While 1.1 is a snapshot: one release of Reflection on every class path.
-ThisBuild / dependencyOverrides ++= Seq(ee("scala-ee-reflection-api"), ee("scala-ee-reflection-runtime"))
 
 def ee(name: String) = "com.anjunar" %% name % scalaEe
 

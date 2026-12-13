@@ -11,10 +11,6 @@ shown in the browser, with one model and one contract for both sides. It takes a
 The finished project is `examples/quickstart` in this site's repository. Every block of code on this page is a part of
 it, and it is compiled and tested with every build of the site.
 
-> [!NOTE]
-> The page describes the 1.1 line, which is not on Maven Central yet: until it is, its artifacts come from the local
-> Ivy repository, where each member's repository publishes them from its sources.
-
 ## 1. The build
 
 Three files make the build. `project/build.properties` names sbt:
@@ -28,8 +24,8 @@ CDI's validates the deployment before the server runs.
 
 ```sbt src=quickstart/project/plugins.sbt#plugins
 addSbtPlugin("org.scala-js" % "sbt-scalajs"             % "1.23.0")
-addSbtPlugin("com.anjunar"  % "sbt-scala-ee-reflection" % "1.1.0-SNAPSHOT")
-addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0-SNAPSHOT")
+addSbtPlugin("com.anjunar"  % "sbt-scala-ee-reflection" % "1.1.0")
+addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0")
 ```
 
 `build.sbt` has three modules: `shared` is compiled for the JVM and for Scala.js, `server` is the JVM's program,
@@ -39,12 +35,10 @@ addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0-SNAPSHOT")
 import org.scalajs.linker.interface.ModuleKind
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0-SNAPSHOT"
+val scalaEe = "1.1.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
-// While 1.1 is a snapshot: one release of Reflection on every class path.
-ThisBuild / dependencyOverrides ++= Seq(ee("scala-ee-reflection-api"), ee("scala-ee-reflection-runtime"))
 
 def ee(name: String) = "com.anjunar" %% name % scalaEe
 

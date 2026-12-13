@@ -65,16 +65,11 @@ The [quickstart](quickstart.md) builds exactly this, in its smallest form.
 
 ## Releases
 
-The first eight members, Reflection, Property, CDI, Validation, the JSON mapper, Servlet, JAX-RS and UI, are released
-as 1.0 on Maven Central, under the organisation `com.anjunar` and the MIT licence. The ORM, Security, Mail and
-WebSocket have no release yet.
+All twelve members are released together as 1.1.0 on Maven Central, under the organisation `com.anjunar` and the MIT
+licence. One version number covers the family: the examples' builds name it once, for every module and plug-in.
 
-These pages describe the 1.1 line, which every member's main branch builds and which is not on Maven Central yet.
-Their examples are compiled and tested against it with every build of this site.
-
-> [!NOTE]
-> Until 1.1 is released, its artifacts come from the local Ivy repository: each member's repository publishes them
-> there from its sources. The examples' builds name the version once, so that the release changes one line.
+These pages describe 1.1. Their examples are compiled and tested against the released artifacts with every build of this
+site. The pages on [rich text](../guides/ui/ember.md) describe scalajs-ember 2.0, which is not on Maven Central yet.
 
 <!-- pages: written by docsSync -->
 

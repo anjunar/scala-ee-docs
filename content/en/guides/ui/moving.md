@@ -29,7 +29,7 @@ those.
 | Where | What |
 |---|---|
 | `project/plugins.sbt` | `addSbtPlugin("ch.epfl.scala" % "sbt-scalafix" % "0.14.9")` |
-| `build.sbt` | `ThisBuild / scalafixDependencies += "com.anjunar" %% "scala-ee-ui-rules" % "1.0.0"` |
+| `build.sbt` | `ThisBuild / scalafixDependencies += "com.anjunar" %% "scala-ee-ui-rules" % "1.1.0"` |
 | run, for each project | `sbt "scalafix ScalaEeUi"` |
 
 The rule reads the sources and does not compile them. It therefore works on code that does not compile at the moment, and a second

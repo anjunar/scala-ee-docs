@@ -20,7 +20,7 @@ at the field it belongs to.
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#validation-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-validation" % "1.1.0-SNAPSHOT")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-validation" % "1.1.0")
 ```
 
 ```sbt src=guides/build.sbt#validation
