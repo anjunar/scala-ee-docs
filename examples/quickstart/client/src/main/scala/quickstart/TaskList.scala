@@ -1,3 +1,4 @@
+// #component
 package quickstart
 
 import com.anjunar.scalaee.property.ListProperty
@@ -18,7 +19,6 @@ import com.anjunar.scalaee.ui.statement.foreach
 
 import scala.concurrent.ExecutionContext
 
-// #component
 /** The page: a form over a new task, and the list of the tasks the server keeps. */
 final class TaskList(tasks: DeferredCalls[TasksApi]) extends ElementComponent:
   val tagName = "main"

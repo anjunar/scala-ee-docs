@@ -1,10 +1,10 @@
+// #store
 package quickstart
 
 import com.anjunar.scalaee.cdi.context.ApplicationScoped
 
 import scala.concurrent.Future
 
-// #store
 /** The tasks, kept in memory: one bean for the whole application. */
 @ApplicationScoped
 class TaskStore:

@@ -154,8 +154,10 @@ npm start
 
 `assets` links the Node.js server, the pages for the server's rendering and the browser's bundle under `target/app`;
 `npm start` runs the server on Node.js with the two paths in `start.env`. The server reads its other settings from the
-environment (`BLOG_DATABASE_URL`, `BLOG_ADMIN_EMAIL`, `BLOG_ADMIN_PASSWORD`, the SMTP relay's `BLOG_SMTP_*`) and listens on
-port 8095. `assetsRelease` links with the optimizer, as for a measurement; `jvmClasspath` writes the JVM server's class path, from which
+environment and listens on port 8095: `BLOG_DATABASE_URL` names an empty PostgreSQL database
+(`postgres://user:password@127.0.0.1:5432/scala_ee_blog`), in which the first start creates the tables;
+`BLOG_ADMIN_EMAIL` and `BLOG_ADMIN_PASSWORD` (15 characters at least) create the first administrator; `BLOG_SMTP_*` names
+the mail relay. `assetsRelease` links with the optimizer, as for a measurement; `jvmClasspath` writes the JVM server's class path, from which
 `bench/native-image.ps1` builds the native image.
 
 ## What was measured

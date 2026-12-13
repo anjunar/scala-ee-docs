@@ -97,7 +97,7 @@ final class BlogPage(
               text(i18n"Account") {}
             }
             anchor() {
-              href = "https://github.com/anjunar/anjunar-blog-example"
+              href = "https://github.com/anjunar/scala-ee-blog-projekt"
               text(i18n"Source code") {}
             }
           }

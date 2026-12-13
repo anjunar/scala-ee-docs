@@ -1,3 +1,4 @@
+// #test
 package quickstart
 
 import com.anjunar.scalaee.cdi.inject.{Produces, Singleton}
@@ -13,7 +14,6 @@ import com.anjunar.scalaee.servlet.cdi.ServerStartup
 import scala.concurrent.Await
 import scala.concurrent.duration.*
 
-// #test
 /** In tests no server starts: the application is called in the same process. */
 @Singleton
 class NoServer:

@@ -9,7 +9,8 @@ The blog is pure Scala 3 from database schema to browser DOM. One shared codebas
 Node.js (WebAssembly + JSPI), HotSpot JVM, and a GraalVM native image — while the browser shares the domain model and
 REST contract traits verbatim.
 
-The complete build lives in `examples/blog`. Every excerpt across these nine chapters is extracted directly from it and
+The complete build is [examples/blog](https://github.com/anjunar/scala-ee-docs/tree/master/examples/blog) on GitHub, and
+the application on its own is [scala-ee-blog-projekt](https://github.com/anjunar/scala-ee-blog-projekt). Every excerpt across these nine chapters is extracted directly from it and
 compiled, CDI-validated, and Scala.js-linked whenever the documentation is checked.
 
 | Module | Platforms | Responsibilities |

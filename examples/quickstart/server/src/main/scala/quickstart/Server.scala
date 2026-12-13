@@ -1,3 +1,4 @@
+// #imports
 package quickstart
 
 import com.anjunar.scalaee.cdi.inject.{Produces, Singleton}
@@ -12,6 +13,7 @@ import com.anjunar.scalaee.rs.ext.Provider
 import com.anjunar.scalaee.rs.json.mapper.JsonMapperFeature
 import com.anjunar.scalaee.servlet.cdi.DeploymentCustomizer
 import com.anjunar.scalaee.validation.ValidatorFactory
+// #imports
 
 // #application
 /** The REST application: every resource under `/api`. */

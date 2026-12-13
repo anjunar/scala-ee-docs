@@ -37,7 +37,8 @@ Each member guide follows the same five-part layout so switching between librari
 
 1. **What it is for** — The problem it solves, its Jakarta EE counterpart, and its supported runtimes.
 2. **The build** — Exact sbt plug-ins, artifact coordinates, and module breakdown.
-3. **Core concepts** — Every mechanic illustrated by compiled, test-verified code from `examples/guides`.
+3. **Core concepts** — Every mechanic illustrated by compiled, test-verified code from
+   [examples/guides](https://github.com/anjunar/scala-ee-docs/tree/master/examples/guides).
 4. **Recipes** — Concrete solutions to recurring production problems (per-request units of work, field-level policies,
    streaming, native-image tuning).
 5. **What differs from Jakarta EE** — Exact API changes, stricter defaults, and intentionally omitted features.

@@ -8,8 +8,10 @@ typed contract across server, browser, and tests in about fifteen minutes.
 - **JDK 25** and **sbt 2.1.2** (the build pulls Scala 3.9.0 and Scala.js 1.23.0 automatically).
 - Any modern browser.
 
-The complete project lives in `examples/quickstart`. Every code block below is extracted directly from it and compiled
-and tested on every build of this documentation.
+Every code block below is complete, imports included, and goes into the file its title names. The finished project is
+[examples/quickstart](https://github.com/anjunar/scala-ee-docs/tree/master/examples/quickstart) on GitHub; the
+documentation's build compiles and tests it. To start from a generated project instead, run
+`sbt new anjunar/scala-ee.g8`.
 
 The layout separates the application into three small modules:
 
@@ -111,6 +113,12 @@ A `Task` stores its state in `Property` holders rather than plain `var`s. That s
 keystrokes, Validation check constraints on both sides, and JSON Mapper read and write fields without separate DTOs.
 
 ```scala src=quickstart/shared/src/main/scala/quickstart/Task.scala#task
+package quickstart
+
+import com.anjunar.scalaee.property.Property
+import com.anjunar.scalaee.reflection.annotation.reflect
+import com.anjunar.scalaee.validation.constraints.{NotBlank, Size}
+
 /** Something to do. Its state lives in properties, which a form binds to and the JSON mapper reads and writes. */
 @reflect
 class Task:
@@ -126,6 +134,12 @@ Next, define the REST contract as a Scala trait annotated with JAX-RS. Paths, HT
 one place — nowhere else.
 
 ```scala src=quickstart/shared/src/main/scala/quickstart/TasksApi.scala#contract
+package quickstart
+
+import com.anjunar.scalaee.rs.*
+
+import scala.concurrent.Future
+
 /** The REST contract: the server's resource class implements it, the browser calls it. */
 @Path("/tasks")
 trait TasksApi:
@@ -145,9 +159,16 @@ Both files live in `shared/src/main/scala/quickstart`, compiled identically for 
 ## 3. The server
 
 The server implements `TasksApi` with zero repeated route annotations. CDI instantiates `TasksResource` per request and
-injects the application-scoped `TaskStore` through its primary constructor.
+injects the application-scoped `TaskStore` through its primary constructor. Both classes go into
+`server/src/main/scala/quickstart/TasksResource.scala`.
 
 ```scala src=quickstart/server/src/main/scala/quickstart/TasksResource.scala#store
+package quickstart
+
+import com.anjunar.scalaee.cdi.context.ApplicationScoped
+
+import scala.concurrent.Future
+
 /** The tasks, kept in memory: one bean for the whole application. */
 @ApplicationScoped
 class TaskStore:
@@ -170,7 +191,27 @@ class TasksResource(store: TaskStore) extends TasksApi:
   override def add(task: Task): Future[Task] = Future.successful(store.add(task))
 ```
 
-Four small declarations in `Server.scala` wire the rest. First, mount all REST resources under `/api`:
+Four small declarations in `Server.scala`, beside `TasksResource.scala`, wire the rest. The file starts with the imports
+of all four:
+
+```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#imports
+package quickstart
+
+import com.anjunar.scalaee.cdi.inject.{Produces, Singleton}
+import com.anjunar.scalaee.cdi.se.SeContainerInitializer
+import com.anjunar.scalaee.http.ResourceManager
+import com.anjunar.scalaee.json.mapper.JsonMapper
+import com.anjunar.scalaee.json.mapper.spi.AccessControl
+import com.anjunar.scalaee.json.mapper.validation.{forMapper, validation}
+import com.anjunar.scalaee.rs.ApplicationPath
+import com.anjunar.scalaee.rs.core.{Application, Feature, FeatureContext}
+import com.anjunar.scalaee.rs.ext.Provider
+import com.anjunar.scalaee.rs.json.mapper.JsonMapperFeature
+import com.anjunar.scalaee.servlet.cdi.DeploymentCustomizer
+import com.anjunar.scalaee.validation.ValidatorFactory
+```
+
+First, mount all REST resources under `/api`:
 
 ```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#application
 /** The REST application: every resource under `/api`. */
@@ -257,9 +298,29 @@ and violated constraint:
 
 The browser interface is a single Scala EE UI component. `shown` holds the tasks in a `ListProperty`, and `form(draft)`
 binds directly to a `Task` instance. `input(_.title)` checks `@NotBlank` and `@Size` live as the user types — using the
-exact same constraints enforced on the server.
+exact same constraints enforced on the server. This file and the next go into `client/src/main/scala/quickstart`.
 
 ```scala src=quickstart/client/src/main/scala/quickstart/TaskList.scala#component
+package quickstart
+
+import com.anjunar.scalaee.property.ListProperty
+import com.anjunar.scalaee.rs.client.DeferredCalls
+import com.anjunar.scalaee.ui.dsl.DslLayer.render
+import com.anjunar.scalaee.ui.forms.Form.form
+import com.anjunar.scalaee.ui.forms.Input.input
+import com.anjunar.scalaee.ui.html.AttributeDsl.{placeholder, placeholder_=}
+import com.anjunar.scalaee.ui.html.Button.{button, buttonType}
+import com.anjunar.scalaee.ui.html.ElementComponent
+import com.anjunar.scalaee.ui.html.EventDsl.on
+import com.anjunar.scalaee.ui.html.Heading.heading
+import com.anjunar.scalaee.ui.html.Li.li
+import com.anjunar.scalaee.ui.html.Paragraph.paragraph
+import com.anjunar.scalaee.ui.html.TextComponent.text
+import com.anjunar.scalaee.ui.html.Ul.ul
+import com.anjunar.scalaee.ui.statement.foreach
+
+import scala.concurrent.ExecutionContext
+
 /** The page: a form over a new task, and the list of the tasks the server keeps. */
 final class TaskList(tasks: DeferredCalls[TasksApi]) extends ElementComponent:
   val tagName = "main"
@@ -301,6 +362,14 @@ final class TaskList(tasks: DeferredCalls[TasksApi]) extends ElementComponent:
 descriptors, dispatches `fetch` requests, and returns typed `Future`s. Entry-point wiring takes three lines:
 
 ```scala src=quickstart/client/src/main/scala/quickstart/Client.scala#client
+package quickstart
+
+import com.anjunar.scalaee.json.mapper.JsonMapper
+import com.anjunar.scalaee.rs.client.ClientBuilder
+import com.anjunar.scalaee.rs.json.mapper.JsonMapperFeature
+import com.anjunar.scalaee.ui.browser.UiBrowser
+import org.scalajs.dom
+
 object Client:
   def main(args: Array[String]): Unit =
     val http  = ClientBuilder.newBuilder.register(JsonMapperFeature(JsonMapper.permitAll)).build()
@@ -340,9 +409,25 @@ request.
 ## 6. Test it
 
 Integration tests invoke the exact same `TasksApi` contract the browser calls, running the assembled CDI deployment in
-memory with zero sockets. A single test-scoped producer disables HTTP port binding:
+memory with zero sockets. A single test-scoped producer disables HTTP port binding. The file is
+`server/src/test/scala/quickstart/TasksSuite.scala`:
 
 ```scala src=quickstart/server/src/test/scala/quickstart/TasksSuite.scala#test
+package quickstart
+
+import com.anjunar.scalaee.cdi.inject.{Produces, Singleton}
+import com.anjunar.scalaee.cdi.se.SeContainerInitializer
+import com.anjunar.scalaee.json.mapper.JsonMapper
+import com.anjunar.scalaee.rs.BadRequestException
+import com.anjunar.scalaee.rs.cdi.RestCdi
+import com.anjunar.scalaee.rs.client.DeferredCalls
+import com.anjunar.scalaee.rs.json.mapper.JsonMapperFeature
+import com.anjunar.scalaee.rs.testkit.RestTestKit
+import com.anjunar.scalaee.servlet.cdi.ServerStartup
+
+import scala.concurrent.Await
+import scala.concurrent.duration.*
+
 /** In tests no server starts: the application is called in the same process. */
 @Singleton
 class NoServer:
