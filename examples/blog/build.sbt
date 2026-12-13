@@ -12,7 +12,7 @@ import org.scalajs.linker.interface.{ESVersion, ModuleKind, OutputPatterns}
 
 lazy val scalaV   = "3.9.0"
 lazy val scalaEeV = "1.1.0"
-lazy val emberV   = "2.0.0-SNAPSHOT"
+lazy val emberV   = "2.0.0"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := "0.1.0-SNAPSHOT"
@@ -32,9 +32,12 @@ lazy val root = project
   .aggregate((model.projectRefs ++ backend.projectRefs ++ Seq[ProjectReference](frontend, client))*)
   .settings(name := "scala-ee-blog-projekt", publish / skip := true)
 
+/** The Markdown parser of scalajs-ember as sources: what `model` compiles for the JVM. */
+lazy val EmberSources = config("ember-sources").hide
+
 /** Entities, wire classes and contracts, for the server on every platform and for the browser. On the JVM the Ember
-  * Markdown parser (pure Scala, published for Scala.js only) is compiled from its 2.0 sources jars in the local Ivy
-  * repository, so that both sides check posts with the same parser.
+  * Markdown parser (pure Scala, published for Scala.js only) is compiled from its sources jars, so that both sides check
+  * posts with the same parser.
   */
 // #model
 lazy val model = projectMatrix
@@ -55,16 +58,19 @@ lazy val model = projectMatrix
 // #model
   .jvmPlatform(
     scalaVersions = Seq(scalaV),
-    settings = Seq(Compile / sourceGenerators += Def.task {
-      val ivy = Path.userHome / ".ivy2" / "local" / "com.anjunar"
-      val out = (Compile / sourceManaged).value / "ember"
-      IO.delete(out)
-      Seq("core", "markdown").flatMap { module =>
-        val jar = ivy / s"scalajs-ember-${module}_sjs1_3" / emberV / "srcs" / s"scalajs-ember-${module}_sjs1_3-sources.jar"
-        require(jar.isFile, s"$jar is missing: publishLocal scalajs-ember $emberV first")
-        IO.unzip(jar, out / module, new SimpleFilter(_.endsWith(".scala"))).toSeq
-      }
-    }.taskValue)
+    settings = Seq(
+      ivyConfigurations += EmberSources,
+      libraryDependencies ++= Seq("core", "markdown").map(module =>
+        ("com.anjunar" % s"scalajs-ember-${module}_sjs1_3" % emberV % EmberSources).classifier("sources").intransitive()
+      ),
+      Compile / sourceGenerators += Def.task[Seq[File]] {
+        val out  = (Compile / sourceManaged).value / "ember"
+        val jars = update.value.select(configurationFilter(EmberSources.name)).toSeq
+        require(jars.size == 2, s"two sources jars of scalajs-ember expected: ${jars.mkString(", ")}")
+        IO.delete(out)
+        jars.flatMap(jar => IO.unzip(jar, out / jar.getName.stripSuffix(".jar"), new SimpleFilter(_.endsWith(".scala"))))
+      }.taskValue
+    )
   )
   .jsPlatform(
     scalaVersions = Seq(scalaV),

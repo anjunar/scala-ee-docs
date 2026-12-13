@@ -73,7 +73,7 @@ version number covers the entire family — every module and sbt plug-in shares 
 
 This documentation covers **1.1**; every snippet and example build is compiled and tested against the released 1.1.0
 artifacts on every build of the site. The [rich text](../guides/ui/ember.md) pages describe `scalajs-ember 2.0`, which
-is not on Maven Central yet.
+has a version of its own and is on Maven Central as 2.0.0.
 
 <!-- pages: written by docsSync -->
 

@@ -13,7 +13,7 @@ import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
 val scalaEe = "1.1.0"
-val ember   = "2.0.0-SNAPSHOT"
+val ember   = "2.0.0"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe

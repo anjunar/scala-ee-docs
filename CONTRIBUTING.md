@@ -24,8 +24,7 @@ name, or mended in a pull request. Plain, precise sentences, no marketing, and a
 
 ## Working on the site
 
-sbt 2.1.2, JDK 25 and Node.js 26; the family's releases come from Maven Central, scalajs-ember 2.0 from the local Ivy
-repository until it is released.
+sbt 2.1.2, JDK 25 and Node.js 26; the family's releases and scalajs-ember 2.0 come from Maven Central.
 
 ```text
 sbt docsCheck        # the pages: snippets as the examples have them, links, SUMMARY.md
