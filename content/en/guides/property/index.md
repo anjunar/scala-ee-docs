@@ -1,12 +1,12 @@
 # Property
 
-Scala EE Property is observable state: a value, a list, a set or a map that tells its listeners what changed, derived
-values that follow their sources, bindings and batches. The fields of a model are properties, so that a form, the JSON
-mapper, Validation and the ORM all see the same changes of the same object.
+Scala EE Property provides fine-grained observable state: scalars, lists, sets, and maps that notify subscribers with
+exact change steps, lazy `computed` derivations, bindings, and coalesced batches. Modeling domain fields as properties
+gives UI forms, Validation, JSON Mapper, and ORM one shared view of every mutation.
 
 ## What it is for
 
-A class of your model keeps its state in properties instead of `var`s:
+Instead of plain `var`s, domain classes store mutable state inside `Property` holders:
 
 ```scala src=guides/property/src/main/scala/guides/property/Model.scala#model
 /** A model whose state lives in properties: a form binds to them, the JSON mapper and the ORM read and write them. */
@@ -21,16 +21,16 @@ final class Customer:
   def label: String = s"customer ${name.get}"
 ```
 
-A form of [Scala EE UI](../ui/index.md) binds a field to `name`, and shows what the reader types at once in every other
-place that observes it. The ORM learns from the list's change which addresses to insert and which to delete. The JSON
-mapper writes a document into an existing `Customer` and only the properties that changed report a change.
+A [Scala EE UI](../ui/index.md) form binds an input directly to `name`, updating every observer immediately as the user
+types. The ORM tracks granular list diffs on `addresses` to determine exact inserts and deletes. JSON Mapper merges an
+incoming payload into an existing `Customer`, firing notifications only for fields that actually changed.
 
-Property has three parts beside its core. The *resolution engine* gives a class's members as logical properties for
-frameworks; *paths* name a property inside a model with a typed lambda; the *policy* says who may read and write which
-property, and has [a page of its own](policy.md).
+Three companion modules extend the core: the *resolution engine* exposes a class's members as logical properties for
+frameworks; *paths* address nested fields via compiler-checked lambdas; and the *policy* declares who may read and write
+each property ([The Property Policy](policy.md)).
 
-In Jakarta EE's world it stands where JavaBeans' property-change support and JavaFX's properties stand; it is neither,
-and it depends on nothing but the Scala library.
+It occupies the role of JavaBeans property-change listeners and JavaFX properties, while depending solely on the Scala
+standard library.
 
 ## The build
 
@@ -311,14 +311,15 @@ The same code runs on the JVM, in a native image and on Scala.js.
 
 ## What differs from Jakarta EE
 
-- **Changes, not events about names.** A JavaBean fires `PropertyChangeEvent`s with a property's name and two values;
-  here the property itself is the object you listen to, and a collection reports its steps.
-- **Queued, not nested.** A listener's write runs its listeners after the current listener, never inside it, so no
-  listener sees a half-finished change.
-- **No weak listeners.** Lifetimes come from their owners (`close`, `Subscriptions`), never from the garbage
-  collector.
-- **One model for every framework.** JSON Binding, Bean Validation and JPA each read fields or accessors in their own
-  way; in Scala EE they all read the same properties through the resolution engine.
+- **First-class observable values, not stringly-typed events.** JavaBeans fire `PropertyChangeEvent`s keyed by field
+  name strings; here you subscribe directly to the typed property itself, and collection holders emit structured change
+  steps.
+- **Queued delivery prevents re-entrant glitches.** A write triggered inside a listener is queued until the current
+  listener returns, so downstream subscribers never observe half-applied state.
+- **Explicit deterministic lifetimes.** There are no weak listeners relying on GC timing — subscriptions close cleanly
+  through their owning `Subscriptions` scope or UI component.
+- **One resolution contract across every library.** JSON Binding, Bean Validation, and JPA each inspect Java fields and
+  accessors under divergent rules; Scala EE routes all of them through one logical property model.
 
 <!-- pages: written by docsSync -->
 

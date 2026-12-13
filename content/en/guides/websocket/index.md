@@ -1,18 +1,17 @@
 # WebSocket
 
-Scala EE WebSocket serves WebSocket endpoints (RFC 6455) from a Scala EE Servlet deployment. An endpoint is an
-annotated class, as in Jakarta WebSocket, and the same class runs on the JVM and on Node.js.
+Scala EE WebSocket serves annotated RFC 6455 endpoints directly from a Scala EE Servlet deployment — bringing Jakarta
+WebSocket's familiar endpoint model to HotSpot, GraalVM native images, and Node.js with zero runtime reflection.
 
 ## What it is for
 
-A page that needs the server to speak first, a chat, a game, a live view of something changing, keeps a WebSocket
-open. The endpoint gets the connection's events, open, each text message, close and error, and sends text back through
-its session.
+When a client needs server-initiated updates — live dashboards, chat rooms, collaborative indicators — a WebSocket
+endpoint keeps a full-duplex connection open. Your endpoint class handles open, message, close, and error callbacks and
+pushes frames back asynchronously through `Session`.
 
-It takes the place of Jakarta WebSocket's annotated server endpoints, as Undertow's `undertow-websockets-jsr` serves
-them. The annotations keep their names: `@ServerEndpoint`, `@OnOpen`, `@OnMessage`, `@OnClose`, `@OnError`,
-`@PathParam`, and `ServerEndpointConfig.Configurator` for the handshake. It runs on Scala EE Servlet's upgrade seam and
-reads the endpoints through Scala EE Reflection, without reflection at run time.
+It replaces Jakarta WebSocket's annotated server endpoints (`undertow-websockets-jsr`), preserving `@ServerEndpoint`,
+`@OnOpen`, `@OnMessage`, `@OnClose`, `@OnError`, `@PathParam`, and `ServerEndpointConfig.Configurator`. Endpoints
+discover through Reflection's build-time registry and upgrade cleanly over Servlet's HTTP/1.1 upgrade seam.
 
 ## The build
 

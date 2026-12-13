@@ -1,8 +1,8 @@
 # 1. The model
 
-The blog's model is a handful of classes in the module `model`, which the server and the browser both compile. A class
-holds its data in Property values, says how it is stored with the ORM's annotations, what is valid with Validation's
-constraints, and what goes on the wire with the JSON mapper's.
+The blog's domain lives in a single cross-compiled `model` module shared by server and browser. Each class stores state
+in observable `Property` holders, declares persistence metadata for ORM, invariants for Validation, and wire fields for
+JSON Mapper — all on the exact same class.
 
 ## The build of the model
 

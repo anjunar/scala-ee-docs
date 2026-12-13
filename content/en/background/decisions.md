@@ -1,99 +1,114 @@
 # The decisions
 
-A handful of decisions shape every member of the family. Each was taken against an alternative, on measurements;
-this page gives them with their reasons and what they cost. The members' architecture documents hold the full
-evidence.
+Nine load-bearing architectural decisions shape every library in Scala EE. None was chosen for aesthetics alone: each
+trades away a specific runtime cost or failure mode against measured alternatives, and carries explicit constraints you
+should know up front.
 
 ## Reflection at build time
 
-Jakarta EE finds an application's classes at run time: it scans the class path, reads annotations through
-`java.lang.reflect`, and generates proxy classes with bytecode libraries. None of this exists in a GraalVM native image
-without reachability metadata, nor in Scala.js, where there are no class files at all.
+Jakarta EE discovers an application at startup: it scans the classpath, inspects classes through `java.lang.reflect`,
+and synthesizes proxies with runtime bytecode libraries. That model breaks down in a GraalVM native image (requiring
+fragile reachability metadata) and does not exist at all in Scala.js, where there are no JVM class files.
 
-Scala EE moves it into the build. Reflection's generator reads the compiler's TASTy files and writes a description of
-each class as Scala source: its members, their types in Scala's terms, its annotations with their values, and calls to
-its constructors and methods. Every other member asks Reflection's registry instead of the JVM.
+Scala EE shifts discovery into the build. **Scala EE Reflection** reads the compiler's TASTy trees and emits plain Scala
+source describing each class: its properties, Scala types, typed annotation instances, and direct constructor/method
+invokers. Every other library queries Reflection's compile-time registry instead of the JVM.
 
-* **What it gives.** The same program runs on the JVM, in a native image, on Node.js and in the browser, without
-  configuration. Scala's own view of a class is kept: properties, default arguments, union and opaque types.
-* **What it costs.** A build step, and metadata of about 400 bytes per described member (385 on a synthetic module,
-  408 on a realistic one). The registry adds about 10 ms to a JVM's start. `reflectionScope := Annotated` keeps the
-  metadata to what the frameworks use.
-* **What follows.** What the build did not describe does not exist at run time: a class cannot be loaded from a
-  directory later. A member a framework needs must be public or its class must derive `PrivateAccess`; the build
-  says so (R117).
+* **What it buys.** One program compiles cleanly for HotSpot, GraalVM `native-image` (zero reachability JSON), Node.js,
+  and the browser. Scala's own type system survives intact: `Property` holders, default arguments, union types, and
+  opaque types.
+* **What it costs.** An extra compile pass and roughly 400 bytes of generated metadata per described member (385 bytes
+  on a synthetic module, 408 bytes on a realistic one). Registry initialization adds ~10 ms to JVM startup. Setting
+  `reflectionScope := ReflectionScope.Annotated` limits descriptors to framework-reachable classes.
+* **What follows.** Anything the build did not describe does not exist at run time — you cannot dynamically drop a JAR
+  into a plugin directory later. Members a framework reads must be public unless the class opts in with
+  `derives PrivateAccess`; violations surface during compilation (`R117`).
 
 ## Proxies as generated source
 
-Interceptors, client proxies of scoped beans and decorators need classes that stand in for others. Reflection first
-used the JDK's dynamic proxies, which exist only on the JVM. They were replaced by proxies the generator writes as
-Scala source: one per shape the build registers, a trait proxy, an intercepted subclass or a delegating class.
+CDI client proxies, interceptors, and decorators require classes that stand in front of target beans. Early versions of
+Reflection relied on `java.lang.reflect.Proxy`, which is JVM-only. It was replaced by plain Scala proxy classes emitted
+during compilation — one per registered shape: trait proxies, intercepted subclasses, and delegating wrappers.
 
-* They run on every platform, and a native image needs no reachability metadata for them.
-* They are faster: trait proxies took 20 to 30 % less time per call than the JDK's on the Graal JIT. CDI's client
-  proxies and interceptors cost 2.2 to 4.1 times less per call than Weld's.
-* A proxy exists only for a shape the build saw. An injection point the build cannot serve with a proxy is a build
-  error (C205), not a failure at run time.
+* **Portable by construction.** Generated proxies run identically on the JVM, in native images (no proxy config JSON),
+  and in Scala.js.
+* **Measurably faster.** On the Graal JIT, generated trait proxies cut per-call overhead by 20–30% compared with JDK
+  dynamic proxies. CDI client proxies and interceptors execute 2.2× to 4.1× faster per call than Weld's.
+* **Closed proxy set.** Proxies exist only for shapes seen by the build. An injection point requiring an unproxyable
+  class fails compilation (`C205`) rather than exploding on the first request.
 
 ## Properties as the model's fields
 
-A model class holds its data in `Property` values, not in plain fields with accessors. A property is observable: a
-form follows it, the JSON mapper reads and writes it, Validation checks it, and the ORM knows what changed and loads a
-collection when it is first touched.
+Domain models store state in observable `Property` holders rather than plain `var` fields and JavaBean accessors. A
+property notifies listeners on change, tracks granular collection diffs, and exposes a single logical contract to every
+framework in the stack.
 
-* One model serves every framework. Jakarta EE's specifications each read fields or accessors in their own way, with
-  their own annotations for what to skip; here they read the same properties through one resolution.
-* The browser and the server share the classes: the form edits the object the mapper sends and the server validates.
-* The cost is a wrapper per field and its listeners; the ORM's lazy loading uses the same hook, so no class is
-  subclassed at run time to intercept a field.
+* **One model, zero framework friction.** In Jakarta EE, JPA, JSON-B, and Bean Validation each inspect fields or getters
+  under slightly different rules and ignore-annotations. In Scala EE, UI forms, Validation, JSON Mapper, and ORM all read
+  the exact same logical properties through one resolver.
+* **Shared across client and server.** The browser binds forms directly to the same model class the server validates,
+  serializes, and persists.
+* **Trade-off.** Each field carries a small holder object and listener slot. Because the ORM hooks lazy loading directly
+  into the same property wrapper, no runtime entity subclassing or bytecode weaving is ever required.
 
 ## Checked in the build
 
-What Jakarta EE reports when the application starts, the family reports when it is built: CDI's unsatisfied and
-ambiguous dependencies (`cdiValidate`), Validation's malformed constraints and missing messages (`validationCheck`),
-the ORM's mappings (`ormValidate`), and with a database the ORM's statements and schema (`ormVerify`). Each problem has
-a stable code ([diagnostics](../reference/diagnostics.md)). CDI's check runs the same bootstrap the application runs, so
-a deployment that passes it finds every bean it needs when it starts.
+Errors that Jakarta EE discovers only when booting an application server fail `sbt test` in Scala EE: unsatisfied or
+ambiguous CDI beans (`cdiValidate`), mismatched validation constraints or missing message keys (`validationCheck`),
+broken ORM mappings (`ormValidate`), and schema or query drift against a live database (`ormVerify`). Every failure
+carries a stable diagnostic code ([Diagnostics](../reference/diagnostics.md)).
+
+Because `cdiValidate` executes the exact same bootstrap sequence the server runs, a deployment that passes the build
+starts with every bean, route, and provider verified.
 
 ## One REST contract for both sides
 
-A REST API is a Scala trait in a module the server and the browser share. The server's resource implements it; the
-browser calls it through JAX-RS's client. Its methods take the entities themselves, also as path parameters, which the
-server loads by their identity, and answer `Future`s, because on Node.js and in the browser nothing may block.
+A service API is a single Scala trait in a cross-compiled `shared` module. The server's resource implements the trait;
+the browser invokes it through JAX-RS's typed client. Methods accept and return domain types — including entities as
+path parameters that the server resolves by identity — and return `Future` where execution must remain non-blocking on
+Node.js and in the browser.
 
-The compiler then checks every change on both sides at once; with a contract per side, the two copies could drift
-apart where no compiler sees it.
+Rename a field, change a parameter type, or drop a route, and the Scala compiler flags both server and client in the
+same compilation. There is no OpenAPI generation step and no second contract to drift out of sync.
 
 ## A closed world
 
-Everything the program may do is known when it is built. The JSON mapper creates only classes the model declares,
-never one named by a document; CDI's beans, JAX-RS's resources and WebSocket's endpoints come from the registry, not
-from a scan; the ORM's statements are prepared from the mapping. This is what a native image requires, and it closes
-a class of attacks: a document cannot name a class to instantiate.
+Every class, bean, resource, WebSocket endpoint, and SQL mapping the application can execute is fixed at build time.
+JSON Mapper instantiates only types declared by the model — never an arbitrary class named in an untrusted payload. CDI,
+JAX-RS, and WebSocket read Reflection's static registry instead of scanning jars, and ORM prepares its SQL from the
+verified mapping.
+
+That closed-world discipline is both what makes zero-config GraalVM native images possible and what eliminates an entire
+category of deserialization and reflection-gadget attacks by construction.
 
 ## Aggregates, one statement per operation
 
-The ORM loads and saves aggregates: a root with what it owns, under one version. A save is one SQL statement for the
-whole aggregate, with the root's version as its guard; references to other roots are ids, never written through.
-There is no persistence context to flush and no detached state.
+Scala EE ORM persists whole aggregates — a `Root` together with its owned entities, guarded by one root version. A save
+diffs the aggregate against its loaded snapshot and executes a single SQL statement. References to other aggregates are
+typed `Ref[R]` IDs that are never cascaded through. There is no persistence context to flush on commit and no detached
+entity state.
 
-Against Hibernate 7.4 on the same schema, a save sent 3 statements where Hibernate sent 8.5, with a median between 0.91
-and 1.36 of Hibernate's and a lower 99th percentile in every run; a page of 50 aggregates took 1.06 to 1.18 of
-Hibernate's median. The ORM allocates more per page, for the JSON it reads rows as.
+Benchmarked against Hibernate 7.4 on the identical schema, saving an aggregate issued 3 statements where Hibernate
+issued 8.5, achieving 0.91×–1.36× of Hibernate's median latency and a consistently lower p99 across every run. Reading a
+page of 50 aggregates took 1.06×–1.18× of Hibernate's median; the ORM allocates slightly more per page because it
+decodes aggregated row projections from JSON.
 
 ## Direct style on Node.js
 
-On Node.js, waiting for PostgreSQL means waiting for a promise. Rather than give every API an asynchronous twin, the
-server is linked to WebAssembly with JSPI, which lets code wait for a promise as if the call blocked, while the event
-loop serves other requests. So the ORM has one `Session`, the same on the JVM and on Node.js, and a request's code
-reads the same on both. Where a framework's extension point may wait, it has a counterpart that answers a `Future`.
+On Node.js, database I/O returns JavaScript promises. Rather than bifurcating the entire ORM and service layer into
+synchronous JVM APIs and monadic/callback Node.js twins, Scala EE compiles Node.js servers to **WebAssembly with JSPI**
+(JavaScript Promise Integration). JSPI suspends the WebAssembly stack on a promise so request code runs in clean direct
+style while Node.js's event loop serves concurrent requests.
+
+The result: one `Session` API and one business-logic codebase for both JVM virtual threads and Node.js. Where a
+framework extension point itself runs asynchronously across platforms, an explicit `Future`-returning twin is provided.
 
 ## Scala's types for Jakarta's
 
-The APIs keep Jakarta's names and concepts, so a Jakarta EE developer finds their way, but use Scala's types: `Option`
-where Jakarta returns `null`, `Future` for `CompletionStage`, Scala enums, immutable collections, Reflection's `Type`
-for `java.lang.reflect.Type`. Annotations are Scala annotation classes with Jakarta's names; `jakarta.*` annotations
-mean nothing to the family.
+Scala EE keeps Jakarta's concepts and familiar names so experienced engineers orient immediately, while replacing Java
+idioms with native Scala 3 types: `Option` for `null`, `Future` for `CompletionStage`, Scala `enum`s, immutable
+collections, `FiniteDuration`, and Reflection's `Type` instead of `java.lang.reflect.Type`. All annotations are Scala
+classes — `jakarta.*` Java annotations are ignored completely.
 
 <!-- pages: written by docsSync -->
 

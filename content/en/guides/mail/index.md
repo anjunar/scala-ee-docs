@@ -1,17 +1,17 @@
 # Mail
 
-Scala EE Mail writes and reads MIME messages and submits them over SMTP, in pure Scala 3 on the JVM, Scala.js and
-Scala Native.
+Scala EE Mail composes and parses MIME messages and submits them over SMTP with TLS-first defaults and explicit,
+retry-safe submission outcomes — written in pure Scala 3 for the JVM, Scala.js, and Scala Native.
 
 ## What it is for
 
-An application that sends mail, a confirmation, a notification, a reset link, builds the message as a value, hands it
-to its relay, and learns from the outcome whether to retry. It does not deliver to the recipient's server itself; it
-submits to the operator's relay (RFC 6409), as a mail program does.
+Transactional email — account confirmations, password resets, notifications — requires immutable message construction,
+strict TLS transport to an operator's submission relay (RFC 6409), and crystal-clear failure semantics so a background
+worker knows whether retrying is safe or risks sending duplicates.
 
-It takes the place of Jakarta Mail with Angus Mail for sending. The API is Scala's own: `Mail`, `Body` and `Mailbox`
-in place of `MimeMessage` and `InternetAddress`, `SmtpClient` and `SmtpSettings` in place of `Session`, `Transport`
-and their properties, and an outcome value in place of exceptions.
+It replaces Jakarta Mail (Angus Mail) for outbound submission with clean immutable values (`Mail`, `Body`, `Mailbox`),
+typed configuration (`SmtpClient`, `SmtpSettings`) instead of untyped `Properties` maps, and a sealed `Submission`
+result in place of ambiguous exceptions.
 
 | Platform | Messages | SMTP | Connector |
 |---|---|---|---|

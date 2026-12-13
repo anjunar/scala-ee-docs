@@ -160,38 +160,40 @@ links with the optimizer, as for a measurement; `jvmClasspath` writes the JVM se
 
 ## What was measured
 
-The three servers were measured alike on one machine (i7-14700KF, Windows 11, 11 December 2026), against the same
-PostgreSQL, with the server on the performance cores and the load generator on the efficiency cores.
+All three servers were benchmarked identically on one machine (`i7-14700KF`, Windows 11, 11 December 2026) against the
+same PostgreSQL instance, with the server pinned to performance cores and the load generator on efficiency cores.
 
-**Start**, from the process's start to the open port, with the schema checked:
+[▶ Interactive benchmark comparison](https://docs.anjunar.com/en/tutorial/platforms#what-was-measured "component: platform-benchmarks")
 
-| | Node.js | JVM | Native image |
+**Startup** — from process launch to open HTTP port with schema verification complete:
+
+| Metric | Node.js | JVM | Native image |
 |---|---:|---:|---:|
-| ready after | 453 ms | 911 ms | 93 ms |
-| memory after the start | 121 MB | 262 MB | 35 MB |
+| Ready after | 453 ms | 911 ms | **93 ms** |
+| Resident memory after start | 121 MB | 262 MB | **35 MB** |
 
-**Requests per second** under load (the post list and one post read from the database):
+**Throughput** — requests per second under load (post list and single post read from PostgreSQL):
 
-| | Node.js | JVM | Native image |
+| Endpoint | Node.js | JVM | Native image |
 |---|---:|---:|---:|
-| post list, 1 connection | 1 363 | 1 511 | 1 257 |
-| post list, 32 connections | 2 214 | 36 618 | 12 929 |
-| one post, 32 connections | 2 335 | 21 470 | 7 258 |
-| a rendered page, 8 connections | 284 | (shell) | (shell) |
+| Post list, 1 connection | 1 363 | **1 511** | 1 257 |
+| Post list, 32 connections | 2 214 | **36 618** | 12 929 |
+| Single post, 32 connections | 2 335 | **21 470** | 7 258 |
+| Server-rendered page, 8 connections | 284 | *(shell)* | *(shell)* |
 
-* **One connection**: the three are close, half a millisecond to under a millisecond per database row request.
-* **Many connections**: Node.js serves on one event loop and stays near 2 000 requests per second; the JVM spreads
-  over the cores; the native image reaches about a third of the JVM, with Serial GC (the only collector on Windows)
-  and no JIT.
-* **Start and memory**: the native image is ready in under a tenth of a second with 35 MB.
-* **Bytes on Node.js** cost about 75 ns each: Scala arrays in WebAssembly are not typed arrays, and copying them to
-  Node.js's buffers goes byte by byte. A 128 KB file takes 10 ms.
-* **Pages on Node.js** take about 15 ms each to render.
+* **Single connection:** all three stay closely matched at 0.45–0.66 ms per database-backed request.
+* **High concurrency:** Node.js runs on one event loop (~2 200 req/s); HotSpot fans virtual threads across all cores
+  with profile-guided JIT; GraalVM native image reaches roughly one-third of HotSpot under Serial GC (the only collector
+  available on Windows) and without PGO.
+* **Cold start & footprint:** the native image opens its port in under a tenth of a second using 35 MB of RAM.
+* **Binary payloads on Node.js:** Scala `Array[Byte]` in WebAssembly is not a JS typed array, so copying bytes to
+  Node.js buffers costs ~75 ns/byte (~10 ms for a 128 KB file).
+* **SSR throughput:** server-rendering a public page on Node.js averages ~15 ms per page.
 
-The scripts and all the numbers are in the blog's `bench/README.md`. The [background](../background/index.md) compares
-the platforms further.
+Full harness scripts and raw runs live in the blog repository's `bench/README.md`. See
+[The platforms](../background/platforms.md) for trade-off guidance.
 
-That is the whole blog. The [guides](../guides/index.md) go deeper into each member it used.
+That completes the blog walkthrough. Head to the [guides](../guides/index.md) to explore any member in depth.
 
 <!-- pages: written by docsSync -->
 

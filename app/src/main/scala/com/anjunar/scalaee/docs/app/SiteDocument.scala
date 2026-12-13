@@ -28,6 +28,7 @@ final class SiteDocument(url: String, base: String) extends Html {
       HeadEntry.title("Scala EE"),
       HeadEntry.meta(SiteDocument.BaseName, base),
       HeadEntry.link("icon", s"$base/favicon.svg", "type" -> "image/svg+xml"),
+      HeadEntry.script("theme", s"$base/theme.js"),
       HeadEntry("style:ui", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/ui/index.css")),
       HeadEntry("style:site", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/site.css")),
       HeadEntry("style:docs", "link", Seq("rel" -> "stylesheet", "href" -> s"$base/assets/docs.css")),

@@ -1,9 +1,8 @@
 # Modules
 
-Every published module of the family, by member. All have the organization `com.anjunar` and are Scala 3 libraries,
-added with `%%`; the sbt plug-ins with `%`. The list is the 1.1 line's ([releases](../start/family.md#releases)).
-[Where each member runs](../start/family.md#where-each-member-runs) gives the platforms; a module that runs on fewer
-says so.
+Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
+publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
+[Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted.
 
 ## Reflection
 

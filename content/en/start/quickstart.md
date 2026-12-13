@@ -1,26 +1,34 @@
 # Quickstart
 
-From an empty directory to a REST endpoint with a page that calls it: a list of tasks, kept by a server on the JVM and
-shown in the browser, with one model and one contract for both sides. It takes about fifteen minutes.
+From an empty directory to a validated REST endpoint and a live browser page calling it — sharing one model and one
+typed contract across server, browser, and tests in about fifteen minutes.
 
 ## What you need
 
-- JDK 25 and sbt 2.1.2. Scala 3.9.0 and Scala.js 1.23.0 come with the build.
-- A browser.
+- **JDK 25** and **sbt 2.1.2** (the build pulls Scala 3.9.0 and Scala.js 1.23.0 automatically).
+- Any modern browser.
 
-The finished project is `examples/quickstart` in this site's repository. Every block of code on this page is a part of
-it, and it is compiled and tested with every build of the site.
+The complete project lives in `examples/quickstart`. Every code block below is extracted directly from it and compiled
+and tested on every build of this documentation.
+
+The layout separates the application into three small modules:
+
+| Module | Target | Role |
+|---|---|---|
+| `shared` | JVM + Scala.js | `Task` model with `Property` fields and validation annotations; `TasksApi` REST trait |
+| `server` | JVM | CDI container, in-memory `TaskStore`, JAX-RS resource, JSON/validation pipeline, and HTTP server |
+| `client` | Browser (Scala.js) | Reactive `TaskList` UI component with live form validation and typed calls to `TasksApi` |
 
 ## 1. The build
 
-Three files make the build. `project/build.properties` names sbt:
+Three files define the build. `project/build.properties` pins sbt:
 
 ```text title=project/build.properties
 sbt.version=2.1.2
 ```
 
-`project/plugins.sbt` adds Scala.js and two plug-ins of the family. Reflection's describes your classes at build time;
-CDI's validates the deployment before the server runs.
+`project/plugins.sbt` enables Scala.js plus two Scala EE plug-ins: Reflection generates class descriptors from TASTy at
+compile time, and CDI validates the entire bean graph before the server boots.
 
 ```sbt src=quickstart/project/plugins.sbt#plugins
 addSbtPlugin("org.scala-js" % "sbt-scalajs"             % "1.23.0")
@@ -28,8 +36,7 @@ addSbtPlugin("com.anjunar"  % "sbt-scala-ee-reflection" % "1.1.0")
 addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0")
 ```
 
-`build.sbt` has three modules: `shared` is compiled for the JVM and for Scala.js, `server` is the JVM's program,
-`client` the browser's.
+`build.sbt` wires the three modules with `projectMatrix` so `shared` compiles once for the JVM and once for Scala.js:
 
 ```sbt src=quickstart/build.sbt#build
 import org.scalajs.linker.interface.ModuleKind
@@ -94,13 +101,14 @@ lazy val client = project
   )
 ```
 
-`reflectionScope := ReflectionScope.Annotated` tells Reflection to describe the classes that carry an annotation of the
-family, and what their signatures reach, instead of every class.
+Setting `reflectionScope := ReflectionScope.Annotated` instructs Reflection to emit descriptors only for classes carrying
+a family annotation and the types reachable from their signatures, keeping metadata lean for both native images and
+browser bundles.
 
 ## 2. The model and the contract
 
-A task has a title and a mark for done. Its fields are properties, not plain `var`s: a form can bind to them, and the
-JSON mapper and Validation read them. The constraints are annotations of Scala EE Validation.
+A `Task` stores its state in `Property` holders rather than plain `var`s. That single choice lets UI forms observe
+keystrokes, Validation check constraints on both sides, and JSON Mapper read and write fields without separate DTOs.
 
 ```scala src=quickstart/shared/src/main/scala/quickstart/Task.scala#task
 /** Something to do. Its state lives in properties, which a form binds to and the JSON mapper reads and writes. */
@@ -114,8 +122,8 @@ class Task:
   val done = Property(false)
 ```
 
-The REST contract is a trait with JAX-RS's annotations. It is the only place where the paths, the HTTP methods and the
-media types are written.
+Next, define the REST contract as a Scala trait annotated with JAX-RS. Paths, HTTP verbs, and media types live in this
+one place — nowhere else.
 
 ```scala src=quickstart/shared/src/main/scala/quickstart/TasksApi.scala#contract
 /** The REST contract: the server's resource class implements it, the browser calls it. */
@@ -132,12 +140,12 @@ trait TasksApi:
   def add(task: Task): Future[Task]
 ```
 
-Both files are in `shared/src/main/scala/quickstart`, so the server and the browser compile the same source.
+Both files live in `shared/src/main/scala/quickstart`, compiled identically for the server and the browser.
 
 ## 3. The server
 
-The resource class implements the contract. CDI creates one for each request and passes it the store, a bean that
-lives as long as the application.
+The server implements `TasksApi` with zero repeated route annotations. CDI instantiates `TasksResource` per request and
+injects the application-scoped `TaskStore` through its primary constructor.
 
 ```scala src=quickstart/server/src/main/scala/quickstart/TasksResource.scala#store
 /** The tasks, kept in memory: one bean for the whole application. */
@@ -162,7 +170,7 @@ class TasksResource(store: TaskStore) extends TasksApi:
   override def add(task: Task): Future[Task] = Future.successful(store.add(task))
 ```
 
-The rest of the server is four small declarations in `Server.scala`. The application's path:
+Four small declarations in `Server.scala` wire the rest. First, mount all REST resources under `/api`:
 
 ```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#application
 /** The REST application: every resource under `/api`. */
@@ -170,7 +178,7 @@ The rest of the server is four small declarations in `Server.scala`. The applica
 class Api extends Application
 ```
 
-JSON, through the family's mapper, which validates every object it reads:
+Enable JSON binding with automatic constraint validation on every incoming payload:
 
 ```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#json
 /** Objects travel as JSON. The mapper validates what it reads against the model's constraints. */
@@ -184,7 +192,7 @@ class Json extends Feature:
   override def configure(context: FeatureContext): Boolean = JsonMapperFeature(mapper).configure(context)
 ```
 
-The directory with the browser's files:
+Serve the static browser bundle from `public/`:
 
 ```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#files
 /** The browser's files: `public/` beside the build, `index.html` at `/`. */
@@ -195,8 +203,8 @@ class Web:
     _.setResourceManager(ResourceManager.directory("public")).setWelcomePages("index.html")
 ```
 
-And the program. Starting CDI starts everything else: it finds the beans, the resource and the providers, and Servlet's
-CDI module starts the HTTP server on port 8080.
+Finally, boot CDI. Starting the container discovers every bean, resource, and provider from Reflection's build-time
+registry, and `scala-ee-servlet-cdi` starts the HTTP server on port 8080:
 
 ```scala src=quickstart/server/src/main/scala/quickstart/Server.scala#main
 object Server:
@@ -205,7 +213,7 @@ object Server:
     println("Tasks on http://localhost:8080/")
 ```
 
-Start it, and ask it for the tasks:
+Start the server and exercise the endpoint:
 
 ```sh
 sbt server/run
@@ -217,8 +225,8 @@ curl http://localhost:8080/api/tasks
 [{"title":"Write the docs","done":false}]
 ```
 
-A task without a title is refused with status 400 and a problem document (RFC 9457) that names the member and the
-constraint (shown here on several lines):
+Send an empty title and the pipeline rejects it with HTTP 400 and an RFC 9457 problem document pinpointing the field
+and violated constraint:
 
 ```json
 {
@@ -241,15 +249,15 @@ constraint (shown here on several lines):
 ```
 
 > [!NOTE]
-> Before the server starts, the build prints the result of `cdiValidate`, the check of the whole deployment. Its
-> warning C301 about `@Path` on the trait `TasksApi` can be ignored: CDI says that it does not read annotations on
-> traits, and JAX-RS, which does, is the one that needs this one.
+> Before launching the server, `cdiValidate` verifies the whole deployment in a forked JVM. Its warning `C301` about
+> `@Path` on the trait `TasksApi` is harmless: CDI notes that it ignores annotations on traits, whereas JAX-RS
+> intentionally reads `@Path` from the shared contract trait.
 
 ## 4. The page
 
-The page is one component of Scala EE UI. It keeps the tasks it shows in a `ListProperty`, and has a form over a draft
-task. `input(_.title)` binds a text field to the draft's property and checks the property's constraints as the reader
-types, the same `@NotBlank` and `@Size` the server checks.
+The browser interface is a single Scala EE UI component. `shown` holds the tasks in a `ListProperty`, and `form(draft)`
+binds directly to a `Task` instance. `input(_.title)` checks `@NotBlank` and `@Size` live as the user types — using the
+exact same constraints enforced on the server.
 
 ```scala src=quickstart/client/src/main/scala/quickstart/TaskList.scala#component
 /** The page: a form over a new task, and the list of the tasks the server keeps. */
@@ -289,8 +297,8 @@ final class TaskList(tasks: DeferredCalls[TasksApi]) extends ElementComponent:
     }
 ```
 
-`tasks(_.list())` and `tasks(_.add(task))` are calls of the contract: the client reads the trait's annotations, sends
-the request, and gives the answer as a `Future`. The program builds the client and mounts the component:
+`tasks(_.list())` and `tasks(_.add(task))` compile directly against `TasksApi`: the client reads the trait's
+descriptors, dispatches `fetch` requests, and returns typed `Future`s. Entry-point wiring takes three lines:
 
 ```scala src=quickstart/client/src/main/scala/quickstart/Client.scala#client
 object Client:
@@ -300,7 +308,7 @@ object Client:
     UiBrowser.render(dom.document.getElementById("app"))(new TaskList(tasks))
 ```
 
-`public/index.html` is the document the server sends. It loads the module that Scala.js links into `public/js`.
+`public/index.html` mounts the ES module linked by Scala.js into `public/js`:
 
 ```html src=quickstart/public/index.html
 <!doctype html>
@@ -325,14 +333,14 @@ object Client:
 sbt "client/fastLinkJS; server/run"
 ```
 
-Open [http://localhost:8080/](http://localhost:8080/). Add a task: it appears in the list, and it is still there after a
-reload, because the server keeps it. Press *Add* with an empty field: the form shows *must not be blank* and sends
-nothing.
+Open [http://localhost:8080/](http://localhost:8080/). Add a task and reload the page — it persists in the server's
+`TaskStore`. Submit an empty field and the form immediately displays *must not be blank* without issuing a network
+request.
 
 ## 6. Test it
 
-A test calls the application through the same contract the browser uses, in one process and without a socket. A bean
-of the test sources turns the server's start off.
+Integration tests invoke the exact same `TasksApi` contract the browser calls, running the assembled CDI deployment in
+memory with zero sockets. A single test-scoped producer disables HTTP port binding:
 
 ```scala src=quickstart/server/src/test/scala/quickstart/TasksSuite.scala#test
 /** In tests no server starts: the application is called in the same process. */
@@ -374,12 +382,15 @@ sbt server/test
 
 ## What you have built
 
-- A model, `Task`, written once: the server validates it and writes it as JSON, the browser binds a form to it.
-- A contract, `TasksApi`, written once: implemented by the server, called by the browser and by the test.
-- A server whose parts found each other: no registration code names the resource, the provider or the store.
+- **One model (`Task`)** — validated and serialized on the server, bound directly to reactive form controls in the
+  browser.
+- **One contract (`TasksApi`)** — implemented by the resource, invoked by both the browser client and the test suite,
+  checked by the compiler on every refactor.
+- **Zero manual wiring** — CDI, Servlet, and JAX-RS discovered the store, resource, and JSON feature from build-time
+  TASTy descriptors and validated the graph before startup.
 
-From here, [the family](family.md) introduces every member, and the [tutorial](../tutorial/index.md) builds a complete
-application: a database, accounts, an editor, pages rendered on the server.
+Continue to [the family](family.md) to survey all twelve libraries, or jump into the [tutorial](../tutorial/index.md) to
+build a production-shaped blog with PostgreSQL, accounts, rich text, and server-side rendering.
 
 <!-- pages: written by docsSync -->
 

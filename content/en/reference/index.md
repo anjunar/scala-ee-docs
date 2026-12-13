@@ -1,17 +1,17 @@
 # Reference
 
-What one looks up rather than reads: every annotation, every setting of the build plug-ins, the codes of the checks,
-and every module.
+Concise lookup tables checked directly against the 1.1 library sources — annotations, build plug-in keys, diagnostic
+codes, and published Maven artifacts.
 
-| Page | What it lists |
+| Page | Contents |
 |---|---|
-| [Annotations](annotations.md) | every annotation by member, with its parameters, their defaults and what it does |
-| [Build plug-ins](build.md) | the four sbt plug-ins, how to enable them, and their settings and tasks |
-| [Diagnostics](diagnostics.md) | the codes of the build checks and deployments: R, C, V, ORM, WS, SE |
-| [Modules](modules.md) | every published module of the family and what it holds |
+| **[Annotations](annotations.md)** | Every Scala annotation across the family with its parameters, defaults, and exact semantics |
+| **[Build plug-ins](build.md)** | All four sbt plug-ins (`Reflection`, `CDI`, `Validation`, `ORM`), their settings, and their validation tasks |
+| **[Diagnostics](diagnostics.md)** | Complete catalog of build-time and deployment error codes (`R`, `C`, `V`, `ORM`, `WS`, `SE`) |
+| **[Modules](modules.md)** | Every artifact under `com.anjunar`, its target platforms, and what it brings onto the classpath |
 
-The API documentation is the Scaladoc of each module, which `sbt doc` builds in the member's repository; this site does
-not host it yet. [The family](../start/family.md) links the members.
+API-level Scaladoc is generated via `sbt doc` in each library's repository and is not hosted on this site yet. For a
+conceptual overview of how the twelve libraries compose, see [the family](../start/family.md).
 
 <!-- pages: written by docsSync -->
 

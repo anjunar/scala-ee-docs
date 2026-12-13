@@ -1,8 +1,8 @@
 # 3. The REST contracts
 
-The blog's API is a set of Scala traits in the model, one per resource. The server implements each trait; the browser
-calls the same trait through JAX-RS's client. Both read one set of paths, parameters and types, so the compiler
-catches a change that one side has not followed.
+Every endpoint of the blog is defined once as a Scala trait inside `model`. Server resources implement those traits
+without duplicating annotations, and the browser invokes the exact same traits through JAX-RS's typed client — keeping
+both sides lock-stepped by the compiler.
 
 ## The contracts
 

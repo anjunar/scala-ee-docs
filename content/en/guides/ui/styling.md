@@ -1,7 +1,7 @@
 # Styles
 
-The components of Scala EE UI render elements with `ui-…` classes, and no styles. The stylesheet that goes with them is a
-package of its own, with four designs, each light and dark.
+Scala EE UI emits semantic `ui-…` class names with zero hard-coded CSS. Pair components with `@anjunar/scalajs-ui` for
+four complete light/dark design systems — or bring your own stylesheet entirely.
 
 ```sh
 npm install @anjunar/scalajs-ui @fontsource/material-icons

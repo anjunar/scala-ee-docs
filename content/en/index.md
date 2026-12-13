@@ -1,41 +1,64 @@
 # Scala EE
 
-Jakarta EE's concepts for Scala 3: dependency injection, validation, REST, persistence and a user interface, as one
-family of libraries. The same code runs on the JVM, as a GraalVM native image and on JavaScript engines.
+Jakarta EE's architecture, re-engineered for Scala 3: dependency injection, validation, JSON binding, REST, persistence,
+and a reactive user interface in one composable family of twelve libraries — compiling unchanged for the JVM, GraalVM
+native images, Node.js, and the browser.
+
+[▶ Verified architecture and benchmark metrics](https://docs.anjunar.com/en "component: home-metrics")
+
+## One model, end to end
+
+In most enterprise stacks, a single domain concept gets rewritten four times: a persistence entity, a JSON DTO, an
+OpenAPI contract, and a browser form schema. Scala EE collapses those layers onto one Scala 3 class whose fields are
+observable `Property` values and one shared REST trait.
+
+[▶ Explore how each layer reads the shared model and contract](https://docs.anjunar.com/en#one-model-end-to-end "component: architecture-flow")
+
+Every annotation in that model is ordinary Scala. The server implements `TasksApi`; the browser compiles the same file
+with Scala.js, binds a form directly to `Task`, validates against `@NotBlank` and `@Size` on every keystroke, and calls
+the endpoint with full compiler checking.
 
 ## What it is
 
-Scala EE takes the programming model a Jakarta EE developer knows, CDI's beans and scopes, Jakarta Validation's
-constraints, Jakarta REST's resources, servlets, a persistence layer, and writes it for Scala 3: Scala types where Java
-has its own, `Option` where Java has `null`, `Future` where Java has `CompletionStage`, and Scala annotations only.
+Scala EE preserves the mental model a Jakarta EE architect already trusts — CDI beans and scopes, Jakarta Validation
+constraints, Jakarta REST resources, servlets, and persistence — while replacing Java's runtime machinery and legacy
+types with idiomatic Scala 3: `Option` instead of `null`, `Future` instead of `CompletionStage`, immutable values, and
+Scala annotations exclusively.
 
-One idea lies under all of it. A build plug-in, Scala EE Reflection, reads what the compiler knows about your classes
-and generates their descriptions as ordinary Scala code. Nothing is found by reflection at run time, no class path is
-scanned and no bytecode is generated. Three things follow:
+A single architectural decision underpins the entire stack. **Scala EE Reflection** runs as a build plug-in, inspects
+Scala 3 TASTy files during compilation, and emits plain Scala descriptors and proxies. At run time, nothing calls
+`java.lang.reflect`, nothing scans the classpath, and nothing synthesizes bytecode. Three consequences follow:
 
-- **One program, several platforms.** The JVM, a GraalVM native image without reachability metadata, Node.js, and the
-  browser through Scala.js.
-- **Errors at build time.** A bean nobody provides, two REST methods that answer the same requests, a constraint on a
-  type it cannot check: the build reports them with a code and a source position, before the program starts.
-- **One model on both sides.** A class with its properties, its constraints and its JSON form is compiled for the
-  server and for the browser. A REST contract is a trait: the server implements it, the browser calls it.
+- **One codebase, four runtimes.** Deploy to the JVM (JDK 25 virtual threads), compile to a GraalVM native image with
+  zero reachability metadata, run on Node.js via WebAssembly + JSPI, or target the browser with Scala.js.
+- **Deployment errors move into the build.** An unsatisfied CDI bean, two colliding REST routes, an invalid ORM mapping,
+  or a constraint on an incompatible type fails `sbt test` with a stable diagnostic code and source location — before
+  the server ever starts.
+- **Closed-world security and predictability.** Every bean, resource, serializer binding, and proxy shape is fixed at
+  compile time. Untrusted JSON can never name an arbitrary class to instantiate, and cold startup stays predictable.
 
 ## The family
 
 [▶ The family as a live map](https://docs.anjunar.com/en#the-family "component: module-map")
 
-Each member is a library with a release of its own, and an application takes the ones it needs.
-[The family](start/family.md) says what each one is, what it stands in for and where it runs.
+Every member is an independently versioned library with a minimal dependency footprint. Adopt CDI alone in a CLI tool,
+pair ORM with Property in a background worker, or combine the full stack for a server-rendered web application.
+[The family](start/family.md) maps each library to its Jakarta EE counterpart and target platforms.
 
 ## Where to start
 
-- [Quickstart](start/quickstart.md): from an empty directory to a REST endpoint with a page that calls it, in about
-  fifteen minutes.
-- [The family](start/family.md): the members one by one.
-- [Tutorial](tutorial/index.md): a blog, built step by step, from the model to the pages.
-- [Guides](guides/index.md): one member at a time, with recipes for common tasks.
-- [Reference](reference/index.md): annotations, build settings, diagnostic codes and modules.
-- [Background](background/index.md): why it is built this way, the platforms measured, and Scala EE beside Jakarta EE.
+- **[Quickstart](start/quickstart.md)** — Go from an empty directory to a validated REST server, a live browser UI, and
+  an in-process contract test in ~15 minutes.
+- **[The family](start/family.md)** — All twelve libraries side by side: what each replaces, how they compose, and where
+  each one runs.
+- **[Tutorial](tutorial/index.md)** — Build a complete multi-language blog across nine chapters: aggregates, migrations,
+  permissions, SSR, and three server runtimes.
+- **[Guides](guides/index.md)** — Deep, task-focused documentation and verified recipes for every library, plus 51
+  interactive UI and rich-text pages.
+- **[Reference](reference/index.md)** — Authoritative lookup tables for every annotation, sbt plug-in setting,
+  diagnostic code, and published artifact.
+- **[Background](background/index.md)** — The engineering decisions behind the stack, head-to-head platform benchmarks,
+  and a candid comparison with Jakarta EE.
 
 <!-- pages: written by docsSync -->
 

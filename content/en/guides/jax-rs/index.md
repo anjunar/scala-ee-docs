@@ -1,19 +1,19 @@
 # JAX-RS
 
-Scala EE JAX-RS is Jakarta REST in Scala 3: resource classes with `@Path` and `@GET`, providers, filters and exception
-mappers, and a client for the same platforms and the browser. One trait can describe a service for both sides.
+Scala EE JAX-RS brings Jakarta REST to Scala 3: annotated resources, providers, filters, exception mappers, and a typed
+HTTP client that runs across JVM, native images, Node.js, and the browser. Define a service once as a Scala trait — the
+server implements it and the client invokes it with full compile-time verification.
 
 ## What it is for
 
-It answers and calls REST services. The server runs as a servlet on [Scala EE Servlet](../servlet/index.md), on the
-JVM, in a native image and on Node.js; the client runs there too and in a browser, where it uses `fetch`. Objects
-travel as JSON through the [JSON mapper](../json-mapper/index.md), with views, entities loaded by their identity and
-problem documents for every error.
+JAX-RS exposes and consumes REST APIs across the entire stack. On the server it mounts onto [Servlet](../servlet/index.md)
+across HotSpot, GraalVM native images, and Node.js; on the client it calls over JDK `HttpClient` or browser `fetch`.
+Payloads bind through [JSON Mapper](../json-mapper/index.md) with per-endpoint views, automatic path-parameter entity
+loading, optimistic version checks, and RFC 9457 error responses.
 
-It stands in for Jakarta REST and its implementations, RESTEasy and Jersey. The annotations, the provider traits,
-`Response` and the client API keep their names. What RESTEasy finds by scanning the class path and calls by
-reflection comes from Scala EE Reflection's descriptors, made at build time, so the resource model is built and
-checked once, when the application is deployed, and a deployment with a problem does not start.
+It takes the place of Jakarta REST (RESTEasy / Jersey), keeping familiar annotations, provider traits, `Response`, and
+client builders. Because descriptors come from build-time Reflection rather than classpath scanning, the complete
+resource model is validated in one pass at deploy time — broken deployments fail before accepting a single request.
 
 | | HotSpot | Native image | Node.js | Browser |
 |---|---|---|---|---|
@@ -521,21 +521,23 @@ A client sends a `/` inside a path parameter as `%2F`. Servlet's server refuses 
 
 ## What differs from Jakarta EE
 
-* **Nothing is scanned at run time.** Resources and providers are described at build time, and the whole model is
-  checked when the application is deployed: every problem at once, before the first request.
-* **`@Context` is for a resource method's parameters only.** Fields and setters are not injected; with CDI a class
-  takes beans and the context types through its constructor. `@Context` on a provider's field is a deployment problem.
-* **Every extension point that may wait has a counterpart that returns a `Future`**, because on Node.js nothing
-  blocks. There is no `AsyncInvoker` or `InvocationCallback` in the client: `rx()` and `calls` give `Future`s.
-* **One trait serves server and client.** A resource class takes its path and annotations from a trait it implements,
-  and a client calls that trait.
-* **Scala's types for Jakarta's**: `Option` where Jakarta has `null`, `Seq` and `Map` for read-only lists,
-  `FiniteDuration` for a time-out, Reflection's `Type` where Jakarta passes `Class` and `Type`.
-* **Not here**: `ContextResolver`, `RuntimeDelegate` and the API's service lookups; XML, JAXB, JSON-B and Jackson; EJB;
-  `@RolesAllowed` and the container's authentication, which is a filter's job. Sub-resource locators,
-  `ResourceContext`, server-sent events and `EntityPart` are not there yet.
-* **Added**: the public resource model, parameter binders, the deployment's report, problem documents, the mapper's
-  views and prepared changes, the in-memory test kit, typed links and calls outside HTTP.
+* **Zero runtime scanning.** Resources and providers come from build-time descriptors, and the complete route model
+  validates up front — surfacing every ambiguity, bad template, and missing converter together before the first request.
+* **`@Context` is method-parameter only.** Field and setter injection are removed; under CDI, resources and providers
+  receive both beans and request context objects through their primary constructor.
+* **Non-blocking `Future` primitives.** Every extension point that may perform I/O offers an `Async*` twin returning
+  `Future` for Node.js portability; the client replaces `AsyncInvoker` and `InvocationCallback` with `.rx()` and
+  `calls`.
+* **Shared client/server contract traits.** Resource classes inherit paths and annotations directly from a shared trait
+  that the typed client invokes verbatim.
+* **Idiomatic Scala types.** `Option` replaces `null`, immutable `Seq` and `Map` replace mutable collections,
+  `FiniteDuration` replaces timeout longs, and Reflection's `Type` replaces `Class` / `java.lang.reflect.Type`.
+* **Intentionally omitted:** `ContextResolver`, `RuntimeDelegate`, SPI service lookups, XML / JAXB, Jackson / JSON-B,
+  EJB, and `@RolesAllowed` (authorization lives cleanly in request filters). Sub-resource locators, `ResourceContext`,
+  SSE, and `EntityPart` are not implemented yet.
+* **Additions:** public inspectable resource model, typed parameter binders, deployment reports, RFC 9457 problem
+  details, JSON Mapper views and prepared merges, in-memory `RestTestKit`, compiler-checked `Links.to`, and out-of-HTTP
+  method invocation.
 
 Where the same request gets another answer than RESTEasy gives, the repository's
 `docs/differences-from-resteasy.md` lists each case and why.

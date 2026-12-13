@@ -1,21 +1,22 @@
 # Validation
 
-Scala EE Validation checks constraints on properties, with Jakarta Validation's model: constraint annotations,
-composition, groups, cascading, paths and messages. A constraint may also read other properties of the same object.
-The same constraints and messages run on the server, in a native image and in the browser.
+Scala EE Validation enforces Jakarta Validation's constraint model directly on Scala 3 properties — built-in and custom
+constraints, composition, groups, cascading, localized messages, and cross-property rules — executing identically on the
+JVM, in GraalVM native images, and live in the browser.
 
 ## What it is for
 
-The constraints are written once, on the model. The JSON mapper checks every object it reads, so a REST resource never
-sees an invalid one, and answers 400 with a problem document that names each property. A form of Scala EE UI shows the
-same messages as the reader types, before anything is sent. The ORM can check before it writes.
+Write every invariant once on the shared model class. JSON Mapper validates incoming payloads automatically so REST
+resources never touch invalid state, responding with HTTP 400 and RFC 9457 field paths. Scala EE UI forms surface the
+identical localized messages on every keystroke before anything hits the wire, and the ORM can verify aggregates before
+persisting.
 
-It stands in for Jakarta Validation, as Hibernate Validator implements it. Its built-in constraints agree with
-Hibernate Validator 9.1.4's verdicts, and its English messages are Hibernate's.
+It replaces Jakarta Validation (Hibernate Validator), matching Hibernate Validator 9.1.4's verdicts and English messages
+for all built-in constraints.
 
-Two things are left out on purpose: method validation, and constraints on a whole class. A rule that reads several
-properties is a *cross-property constraint* on one of them, and reports on that property's path, so a form can show it
-at the field it belongs to.
+Two legacy features are omitted by design: method validation and class-level constraints. Multi-field invariants are
+modeled as typed *cross-property constraints* attached directly to a target property so violations bind cleanly to the
+exact form control that needs fixing.
 
 ## The build
 
@@ -296,15 +297,17 @@ each property, its message and its constraint. The [quickstart](../../start/quic
 
 ## What differs from Jakarta EE
 
-- **No method validation and no class-level constraints.** A rule over several properties is a cross-property
-  constraint on one of them.
-- **Scala annotations**, marked `@reflect` and `@Constraint`; validators are named, never discovered.
-- **No expression language in messages.** Parameters are filled in by name.
-- **`Option` is understood.** `None` is absent, and a constraint on an `Option[T]` checks the `T`.
-- **The same validation in the browser.** Catalogs are generated code, and the build checks that regular expressions
-  mean the same on Scala.js.
-- **Left out:** `payload`, `@ConvertGroup`, `@GroupSequenceProvider`, `@ScriptAssert`, the country-specific
-  constraints of Hibernate.
+- **Cross-property rules instead of class-level constraints.** Multi-field invariants attach directly to a specific
+  property path so UI forms know where to display them; method validation is omitted.
+- **Explicit Scala validators.** Constraints are Scala annotations marked `@reflect` and `@Constraint` pointing directly
+  to their validator objects — zero classpath discovery.
+- **No Expression Language in messages.** Template parameters substitute cleanly by name without EL injection surface.
+- **First-class `Option` semantics.** `None` counts as absent, and constraints on `Option[T]` validate the inner `T`
+  when present.
+- **Identical browser execution.** Message catalogs compile to Scala code rather than JVM resource bundles, and
+  `validationCheck` flags regexes whose semantics diverge under Scala.js.
+- **Intentionally omitted:** `payload`, `@ConvertGroup`, `@GroupSequenceProvider`, `@ScriptAssert`, and country-specific
+  Hibernate extras.
 
 <!-- pages: written by docsSync -->
 

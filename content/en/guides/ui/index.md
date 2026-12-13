@@ -1,22 +1,23 @@
 # UI
 
-Scala EE UI writes a user interface once, in a Scala DSL over Property values, and runs it in the browser, on the server as HTML that the
-browser then takes over, and in JavaFX.
+Scala EE UI lets you author a user interface once in a type-safe Scala 3 DSL over observable `Property` state — and run
+it in the browser, render it as HTML on Node.js for seamless hydration, or mount it as native JavaFX scenes.
 
 [▶ Live example](https://docs.anjunar.com/en/guides/ui "component: ui/counter")
 
-On [docs.anjunar.com](https://docs.anjunar.com/en/guides/ui) this is a component, running in the page you read. It arrived as HTML from
-the server, and it counts since the browser took it over. The pages of this part have many of them: press the buttons there and then read
-the code below.
+This counter arrived as server-rendered HTML and hydrated into a live Scala EE UI component in your browser (when
+reading on GitHub, follow the link above to interact with it). Throughout this section, every live example runs the
+exact Scala code displayed beside it.
 
 ## What it is for
 
-It builds an application's pages: components with their state, forms over the same model classes the server uses, and calls to the server
-through the JAX-RS contract. One kernel owns the components, their lifetime and their state; each platform adds its widgets and the way they
-are mounted.
+Scala EE UI powers application screens: reactive components with deterministic lifetimes, forms bound straight to your
+shared server models, and component-scoped calls over JAX-RS traits. One small kernel manages component trees, state
+subscriptions, and disposal; platform adapters supply DOM, SSR, or JavaFX nodes.
 
-It is scalajs-ui 2.0 for the browser and the successor of scala-jfx for JavaFX. In Jakarta EE the nearest thing is Jakarta Faces, but the
-model differs: a Faces page lives on the server, while a Scala EE UI page is rendered on the server once and then runs in the browser.
+It succeeds both `scalajs-ui 1.1` for the web and `scala-jfx` for desktop JavaFX. Compared with Jakarta Faces, the
+execution model flips: instead of holding a stateful component tree on the server and posting every interaction back,
+the server renders initial HTML once and the browser hydrates and drives the UI locally.
 
 | Platform | Module | How a tree is mounted |
 |---|---|---|

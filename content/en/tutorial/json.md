@@ -1,7 +1,8 @@
 # 4. JSON
 
-Every request body and every answer of the blog goes through Scala EE JSON Mapper. The server's mapper and the
-browser's read and write the same model classes, with rules that differ where the two sides differ.
+Every payload crosses the wire through Scala EE JSON Mapper. Both server and browser bind the same domain classes,
+tailoring only where their roles diverge — server-only read-only fields, database entity resolution, and optimistic
+version checks on the server versus lightweight reference decoding on the client.
 
 ## The server's mapper
 

@@ -1,18 +1,19 @@
 # Security
 
-Scala EE Security authenticates the requests of a Scala EE Servlet deployment: one mechanism the application writes,
-the identity stores it asks, and the caller with its groups in Servlet's request and JAX-RS's `SecurityContext`.
+Scala EE Security authenticates HTTP requests entering a Servlet deployment: plug in one application-defined mechanism,
+back it with identity stores, and surface the verified caller and groups uniformly across `HttpServletRequest` and
+JAX-RS `SecurityContext`.
 
 ## What it is for
 
-Every request of a deployment passes the application's authentication mechanism before any filter or servlet sees it.
-The mechanism decides who the caller is, with the identity stores it chooses to ask, and the runtime makes that caller
-the request's: `request.userPrincipal` and `isUserInRole` in a servlet, `SecurityContext` in a JAX-RS resource or
-filter. A caller can be kept in the HTTP session, and `request.logout()` ends it.
+Every incoming request runs through your authentication mechanism before any application filter or servlet executes.
+The mechanism validates credentials against whichever identity store you choose, optionally binds the caller into the
+HTTP session (with automatic session-ID rotation on login), and exposes the caller to `request.userPrincipal`,
+`isUserInRole`, and JAX-RS `SecurityContext`. Calling `request.logout()` tears down both principal and session cleanly.
 
-It takes the place of Jakarta Security, as Soteria implements it, with the same names in the same roles:
-`HttpAuthenticationMechanism`, `HttpMessageContext`, `IdentityStore`, `CredentialValidationResult`, `CallerPrincipal`,
-`AuthenticationStatus`. It runs on the JVM and on Node.js.
+It replaces Jakarta Security (Soteria) across HotSpot, GraalVM native images, and Node.js while preserving its core
+types: `HttpAuthenticationMechanism`, `HttpMessageContext`, `IdentityStore`, `CredentialValidationResult`,
+`CallerPrincipal`, and `AuthenticationStatus`.
 
 ## The build
 

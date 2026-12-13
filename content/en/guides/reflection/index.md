@@ -1,19 +1,19 @@
 # Reflection
 
-Scala EE Reflection describes your classes when the build compiles them, and gives the program a registry of those
-descriptions at run time: constructors, properties, methods, annotations as typed objects, Scala's types with
-conformance, and proxies. Nothing at run time uses `java.lang.reflect`, so the same program runs on the JVM, in a native
-image without configuration, on Node.js and in the browser.
+Scala EE Reflection inspects Scala 3 TASTy output during compilation and emits a static runtime registry of class
+descriptors — constructors, logical properties, methods, typed annotations, Scala type conformance, and generated
+proxies. Because nothing relies on `java.lang.reflect`, the same compiled program runs on HotSpot, GraalVM native
+images without reachability JSON, Node.js, and the browser.
 
 ## What it is for
 
-Every other member of the family finds your classes through Reflection: CDI its beans, the JSON mapper and the ORM
-the properties of your model, Validation the constraints on them, JAX-RS the methods of a REST contract. An application
-rarely calls it itself; it enables the plug-in on the modules whose classes the frameworks have to see, and reads the
-registry where it writes generic code of its own.
+Every library in the family discovers your classes through Reflection: CDI locates beans, JSON Mapper and ORM inspect
+model properties, Validation reads constraints, and JAX-RS binds REST contracts. Application code rarely invokes the
+registry directly — simply enable the sbt plug-in on modules frameworks inspect, and query `Reflection` whenever you
+write generic infrastructure of your own.
 
-In Jakarta EE's world it stands in for three things: `java.lang.reflect`, the scanning of the class path for
-annotations (Jandex, CDI's bean discovery), and the generation of bytecode for proxies (Byte Buddy, Javassist).
+In Jakarta EE's world, Reflection replaces three runtime mechanisms at once: `java.lang.reflect`, classpath annotation
+scanning (Jandex / CDI bean discovery), and runtime bytecode proxy generation (Byte Buddy / Javassist).
 
 ## The build
 
@@ -254,16 +254,19 @@ Reflection's.
 
 ## What differs from Jakarta EE
 
-- **Build time, not run time.** What the generator did not see does not exist at run time: there is no loading of
-  classes from a directory later, and in a native image there could be none.
-- **Scala's view of a class.** Properties instead of fields and accessor methods; Scala's types, with unions, opaque
-  types and type parameters, instead of `java.lang.reflect.Type`; default arguments and named arguments in calls.
-- **Scala annotations only.** Java annotations are not modelled; the family's annotations are Scala annotation classes
-  with the same names as Jakarta's.
-- **No `setAccessible`.** Private members are reached only where the class derives `PrivateAccess`.
-- **No wrappers.** A constructor's or method's exception arrives unchanged.
-- **Proxies are source code.** The generator writes them as Scala classes, so they work on every platform; a proxy
-  exists only for a shape the build registered.
+- **Build time, not run time.** Classes unseen by the generator do not exist in the registry — you cannot dynamically
+  load arbitrary classes from a plugin directory later (a constraint shared by GraalVM native images).
+- **Scala's native type model.** Logical properties replace raw fields and bean getters/setters; full Scala types
+  (unions, opaque types, applied type parameters) replace `java.lang.reflect.Type`; invocations support default and
+  named arguments.
+- **Scala annotations exclusively.** Java annotations are ignored; every family annotation is a Scala `StaticAnnotation`
+  sharing Jakarta's familiar names.
+- **No `setAccessible` backdoors.** Private and protected members remain unreachable unless the class explicitly opts
+  in with `derives PrivateAccess`.
+- **Unwrapped exceptions.** Exceptions thrown by constructors or methods propagate directly, never wrapped in
+  `InvocationTargetException`.
+- **Source-generated proxies.** Proxies compile as ordinary Scala classes across every platform, limited to the proxy
+  shapes registered during the build.
 
 Framework authors find the rest (discovery queries, proxies and interception, the plug-in's tasks as a contract) in
 Reflection's [guide for framework authors](https://github.com/anjunar/scala-ee-reflection/blob/master/docs/guide/framework-authors.md).

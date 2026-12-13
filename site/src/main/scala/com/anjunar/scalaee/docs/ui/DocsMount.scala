@@ -47,5 +47,8 @@ object DocComponents {
       EmberDemos.names.map(name =>
         name -> ((mount: DocsMount) => new LiveExample(name, () => EmberDemos.make(name, mount.assets)))
       ) +
-      ("module-map" -> (mount => new ModuleMap(mount)))
+      ("module-map" -> (mount => new ModuleMap(mount))) +
+      ("home-metrics" -> (mount => new HomeMetrics(mount))) +
+      ("architecture-flow" -> (mount => new ArchitectureFlow(mount))) +
+      ("platform-benchmarks" -> (_ => new PlatformBenchmarks))
 }

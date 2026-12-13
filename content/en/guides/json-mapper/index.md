@@ -1,18 +1,18 @@
 # JSON Mapper
 
-Scala EE JSON Mapper binds described classes to JSON. It writes an object through a view, reads a document into a new
-object or into an existing one, reports every problem of a document at once, and asks an access control about every
-property it touches.
+Scala EE JSON Mapper binds Reflection-described models to JSON across the JVM, native images, and the browser —
+supporting per-call typed views, two-phase merges into existing objects, full multi-error collection, and mandatory
+per-property access control.
 
 ## What it is for
 
-A REST resource receives a document and changes an entity with it; it answers with the entity, or with the part of it
-the caller may see. A browser's form sends what the reader changed and shows what the server refused. The mapper does
-these things on the JVM, in a native image and in the browser, with the same text on every platform.
+REST endpoints parse JSON updates into existing entities and serialize caller-appropriate projections; browser forms
+diff edits and map server problem responses back to individual inputs. JSON Mapper handles both ends with identical
+semantics and identical wire output across every platform.
 
-It stands in for JSON Binding (JSON-B) and for Jackson. It differs most where an application used to need code of its
-own: reading *into* an existing object, choosing per call what is written, and leaving out what the caller may not
-see.
+It takes the place of Jakarta JSON Binding (Yasson) and Jackson, focusing on the workflows enterprise code usually ends
+up hand-rolling: merging partial documents *into* live `Property` models, choosing projection views per call without DTO
+clones, and enforcing field-level authorization automatically.
 
 ## The build
 
@@ -373,18 +373,19 @@ its entities.
 
 ## What differs from Jakarta EE
 
-- **Descriptions, not run-time reflection.** What is bound is known at build time; a mapper works the same in a
-  native image and in the browser, without configuration.
-- **Views per call** in place of `@JsonbTransient` or Jackson's `@JsonView`. The same class is written as a list item,
-  a detail and a form, each with a view.
-- **Reading into existing objects**, in two phases, with the plan visible before anything is written. JSON-B only
-  creates new objects.
-- **Every problem at once**, with paths, codes and parameters, instead of the first exception.
-- **An access control is required.** The mapper asks it about every property; with the policy, the caller's view of an
-  object is decided per property.
-- **Own JSON tree** (`scala-ee-json`) in place of JSON-P. The reader is strict: duplicate keys and excessive depth
-  are refused, and a number keeps its text, so a 64-bit identity survives the browser.
-- **Only public members** are bound; annotations on private members are not read.
+- **Build-time descriptors, zero runtime reflection.** Bound types are fixed at compile time, running identically in
+  GraalVM native images and the browser with zero configuration.
+- **First-class per-call views.** Replace `@JsonbTransient` and `@JsonView` with compiler-checked `View` paths — render
+  the exact same entity as a list summary, a detail response, or a creation payload.
+- **Two-phase merge into existing instances.** `prepare` inspects and validates changes before `apply` mutates the
+  target in one `Property.batch`; JSON-B only constructs fresh objects.
+- **Complete error collection.** Every type mismatch, unknown field, and constraint violation returns together with
+  paths, codes, and template parameters instead of aborting on the first exception.
+- **Mandatory access control.** Every mapper requires an explicit `AccessControl` (`permitAll` on clients,
+  `PolicyAccess` on servers) consulted on every property read or write.
+- **Strict built-in JSON tree (`scala-ee-json`).** Replaces JSON-P with a strict parser that rejects duplicate keys and
+  excessive nesting depth, preserving raw number text so 64-bit identifiers never lose precision in JavaScript.
+- **Public members only.** Private fields and annotations on private members are never bound.
 
 <!-- pages: written by docsSync -->
 

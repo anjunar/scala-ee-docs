@@ -1,7 +1,8 @@
 # 6. Who may do what
 
-The blog has two roles: a reader, who reads published posts, and an administrator, who writes, publishes and manages
-the tags and authors. The server decides every permission; the browser shows what the server's answers allow.
+The blog defines two roles: readers browsing published posts, and administrators writing, publishing, and managing
+taxonomy. The server enforces every rule unconditionally and emits hypermedia links (`$links`) telling the browser which
+actions are valid for the current state.
 
 ## The server decides
 

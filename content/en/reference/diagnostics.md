@@ -1,8 +1,8 @@
 # Diagnostics
 
-The codes the family's build checks and deployments report, by member: what each means and how to resolve it. An
-error fails the build or the deployment; a warning is reported and fails only under the plug-in's strict setting; an
-info is reported. The [build plug-ins](build.md) run the checks.
+Complete reference for every diagnostic code emitted by Scala EE's build checks and deployment validators (`R`, `C`,
+`V`, `ORM`, `WS`, `SE`). Errors fail the build or abort deployment; warnings fail only under each plug-in's strict
+mode; infos summarize build output. See [Build plug-ins](build.md) for how each check runs.
 
 | Prefix | Member | Reported by |
 |---|---|---|

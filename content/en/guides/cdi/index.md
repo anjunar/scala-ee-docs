@@ -1,19 +1,19 @@
 # CDI
 
-Scala EE CDI is a dependency-injection container with the concepts, names and rules of CDI 4.1: beans, scopes,
-producers, qualifiers, events, interceptors, decorators and portable extensions. It finds your beans in Reflection's
-registry instead of scanning the class path, and the build validates the whole deployment before the program runs: a
-missing dependency is a build error.
+Scala EE CDI brings CDI 4.1's dependency-injection model to Scala 3 — beans, scopes, producers, qualifiers, events,
+interceptors, decorators, and portable extensions. Beans come from Reflection's compile-time registry instead of
+classpath scanning, and `cdiValidate` verifies the entire deployment graph during the build so missing dependencies fail
+before the process ever boots.
 
 ## What it is for
 
-CDI assembles an application from its parts. A class declares what it needs in its constructor; the container creates
-it, gives it those dependencies, keeps it as long as its scope says, and destroys it at the end. The other members plug
-into it: Servlet's CDI module starts the HTTP server, JAX-RS's finds the resources and providers, the ORM's opens a
-unit of work per request, Security's finds the identity stores.
+CDI wires an application from independent components. Declare dependencies in a class's primary constructor; the
+container resolves them, manages each bean across its scope lifetime, and runs disposers on shutdown. Every server
+library plugs straight into it: Servlet boots the HTTP server, JAX-RS registers resources and providers, ORM manages
+per-request units of work, and Security activates authentication mechanisms.
 
-It stands in for CDI 4.1 as Weld implements it. A Jakarta EE developer finds `@Inject`, `@ApplicationScoped`,
-`@Produces`, `Instance`, `Event`, interceptors and the `BeanManager` in their usual roles, in Scala types.
+It fills the role of CDI 4.1 (Weld), keeping familiar annotations and concepts (`@ApplicationScoped`, `@RequestScoped`,
+`@Produces`, `Instance`, `Event`, interceptors, `BeanManager`) expressed in idiomatic Scala 3 types.
 
 ## The build
 
@@ -323,18 +323,19 @@ validation once.
 
 ## What differs from Jakarta EE
 
-- **No scanning, no `beans.xml`.** Beans are found in Reflection's registry; alternatives, interceptors and decorators
-  are enabled by `@Priority`.
-- **Validated in the build.** Deployment problems fail `test`, `run` and `package` of the application module.
-- **Scala types in the API.** `Option` where CDI has `null`, `Future` where it has `CompletionStage`, Reflection's
-  `Type` instead of `java.lang.reflect.Type`.
-- **Scala annotations only.** `jakarta.*` annotations mean nothing to the container. CDI annotations on traits are
-  ignored, with a warning (`C301`).
-- **The primary constructor injects.** No `@Inject` is needed on it.
-- **Proxies from the build.** A normal-scoped class gets a class proxy only where its construction is inert;
-  self-invocation of an intercepted subclass is intercepted.
-- **Left out:** `@New`, `@Specializes`, passivation, EL, `@Interceptors`, `@ConversationScoped`, abstract decorators,
-  build compatible extensions.
+- **No classpath scanning, no `beans.xml`.** Beans come from Reflection's build-time registry; alternatives,
+  interceptors, and decorators activate cleanly via `@Priority`.
+- **Build-time deployment validation.** Unsatisfied dependencies, ambiguous beans, and unproxyable normal scopes fail
+  `test`, `run`, and `package` with stable diagnostic codes (`C201`, `C202`, `C205`).
+- **Native Scala types.** `Option` replaces `null`, `Future` replaces `CompletionStage`, and Reflection's `Type`
+  replaces `java.lang.reflect.Type`.
+- **Scala annotations exclusively.** `jakarta.*` annotations are ignored; CDI annotations placed on traits trigger
+  warning `C301`.
+- **Implicit primary-constructor injection.** No `@Inject` is required on the primary constructor.
+- **Compile-time proxies.** Normal-scoped classes receive generated subclass proxies when construction is inert (and
+  self-invocation on intercepted subclasses is intercepted, matching Quarkus rather than Weld).
+- **Intentionally omitted:** `@New`, `@Specializes`, passivation, Expression Language, `@Interceptors`,
+  `@ConversationScoped`, abstract decorators, and build-compatible extensions.
 
 CDI's guide for Weld users, [differences from Weld](https://github.com/anjunar/scala-ee-cdi/blob/master/docs/differences-from-weld.md),
 lists every difference with the reason behind it, and the measurements against Weld 6.

@@ -1,12 +1,13 @@
 # Rich text with scalajs-ember 2.0
 
-scalajs-ember is an editor for formatted text: an article, a comment, a description. It is a control of Scala EE UI, and underneath it is an
-engine of its own that also runs without a page.
+`scalajs-ember` is a structured rich-text editor built on an immutable document engine — ready to drop into any Scala
+EE UI form as a Markdown field, or composed headlessly on Node.js for server-side document processing.
 
 [▶ Live example](https://docs.anjunar.com/en/guides/ui/ember "component: ember/overview")
 
-This is the whole of it on one page. Write something, mark it, undo it, make a table, paste from another page. The tabs below show the same
-document as Markdown, JSON, HTML and as the tree of nodes it really is.
+Edit directly inside the live surface above: format headings, insert lists or tables, undo changes, or paste external
+content. The tabs below inspect the exact same immutable document live as Markdown, JSON, HTML, and its internal node
+tree.
 
 <details><summary>Imports</summary>
 

@@ -1,8 +1,8 @@
 # Annotations
 
-Every annotation of the family, by member, with its parameters and their defaults. An annotation is a Scala class;
-its parameters are named as in its constructor, so `@Size(max = 20)` sets one and leaves the others at their
-defaults. The guides show each in use.
+Every Scala annotation across the family, grouped by library, with parameters, defaults, and exact semantics. Because
+annotations are ordinary Scala classes, pass named constructor arguments directly — e.g. `@Size(max = 20)` leaves every
+other parameter at its default. See the individual [guides](../guides/index.md) for usage examples.
 
 ## Reflection
 

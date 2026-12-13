@@ -1,17 +1,17 @@
 # Servlet
 
-Scala EE Servlet serves HTTP: an HTTP server with handlers in the manner of Undertow's core (`scala-ee-http`), and
-a servlet container with the Jakarta Servlet 6.1 API in Scala types (`scala-ee-servlet`). One program runs on the JVM,
-in a native image and on Node.js.
+Scala EE Servlet is an Undertow-inspired HTTP server (`scala-ee-http`) paired with a Jakarta Servlet 6.1 container in
+idiomatic Scala 3 (`scala-ee-servlet`) — running the exact same handlers and servlets on HotSpot, GraalVM native images,
+and Node.js.
 
 ## What it is for
 
-Everything a Scala EE application answers over HTTP goes through it: JAX-RS resources run as a servlet, WebSocket
-connections are upgraded from it, and a page rendered on the server is a handler or a servlet. An application that
-needs only a few routes can use the handlers alone.
+Every HTTP exchange in Scala EE enters through this layer: JAX-RS runs as a servlet, WebSocket connections upgrade from
+it, and SSR pages render directly through handlers or servlets. Lightweight services that need only a handful of routes
+can embed `scala-ee-http`'s handler chain directly with zero servlet overhead.
 
-It stands in for Undertow and its servlet container, as WildFly and Quarkus use them. Its shape is Undertow's on
-purpose, so a program written for Undertow moves with new imports and few changes.
+It fills the role of Undertow in WildFly and Quarkus, deliberately preserving Undertow's handler shape so existing
+Undertow deployments migrate with minimal friction.
 
 | Host | Engine | A servlet's body |
 |---|---|---|
@@ -284,15 +284,16 @@ internet, for what the server does not do: rate limits per client and a minimum 
 
 ## What differs from Jakarta EE
 
-- **No XNIO, no I/O threads.** A virtual thread per connection on the JVM, `node:http` on Node.js. A handler that
-  dispatched off Undertow's I/O thread before blocking needs no dispatch.
-- **Values instead of `null` and mutable objects.** Headers return `Option`s, cookies are values, a header set after
-  the response started is an exception instead of being dropped.
-- **Stricter on the wire.** The parser refuses what RFC 9112 forbids or lets a recipient refuse, and every refusal
-  closes the connection. Paths are decoded and normalised as Servlet 6.1 says before any handler sees them.
-- **A request timeout.** An exchange nobody ends is answered with 503 instead of staying open.
-- **No HTTP/2, AJP or session replication**, no declarative security in `web.xml`, no `login` or `authenticate`.
-  There is no `web.xml` at all: a deployment is code or discovery.
+- **Virtual threads instead of XNIO I/O loops.** HotSpot and native images dedicate a virtual thread per connection;
+  Node.js delegates to `node:http`. Handlers never need manual dispatch off an I/O thread just to perform blocking I/O.
+- **Immutable values and loud failures.** Missing headers return `Option`, cookies are immutable values, and setting a
+  header after response commit throws immediately rather than silently dropping it.
+- **Strict RFC 9112 parsing.** Ambiguous or malformed wire framing is rejected and the connection closed immediately;
+  paths decode and normalize strictly per Servlet 6.1 before reaching user code.
+- **Bounded request lifetimes.** An uncompleted exchange terminates with HTTP 503 after `RequestTimeout` instead of
+  leaking forever.
+- **Intentionally omitted:** HTTP/2, AJP, session replication, `web.xml`, declarative security constraints, and
+  container-managed `login`/`authenticate`. Deployments assemble cleanly in code or through build-time discovery.
 
 <!-- pages: written by docsSync -->
 

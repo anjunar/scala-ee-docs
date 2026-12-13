@@ -1,7 +1,8 @@
 # 2. The database
 
-The blog stores its roots in PostgreSQL through the ORM. The server never writes SQL itself: tables come from the
-schema manager, reads and writes from the session and its query language.
+The blog persists every aggregate root in PostgreSQL through Scala EE ORM without hand-written SQL: `DdlManager`
+evolves the schema from your classes, per-request sessions manage transactions, and typed Scala queries express filters,
+subqueries, and sorting.
 
 ## The database as a bean
 

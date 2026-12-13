@@ -7,6 +7,7 @@ package com.anjunar.scalaee.docs.content
   * @param row       its place in the map, 0 at the top
   * @param buildsOn  the members its core needs
   * @param worksWith the members it has a module for: needed only by who uses both
+  * @param platforms the runtimes where this member runs
   */
 final case class FamilyMember(
     id: String,
@@ -14,7 +15,8 @@ final case class FamilyMember(
     standsFor: String,
     row: Int,
     buildsOn: Seq[String],
-    worksWith: Seq[String] = Nil
+    worksWith: Seq[String] = Nil,
+    platforms: Seq[String] = Nil
 ) {
   def guide: String = s"/guides/$id"
 }
@@ -24,21 +26,117 @@ final case class FamilyMember(
   */
 object Family {
 
-  val rows: Vector[String] = Vector("User interface", "Services", "Data and transport", "Foundation")
+  val rows: Vector[String] = Vector("User interface", "Services", "Data & transport", "Foundation")
 
   val members: Vector[FamilyMember] = Vector(
-    FamilyMember("ui", "UI", "Browser, server rendering, JavaFX", 0, Seq("property"), Seq("validation", "cdi", "jax-rs", "json-mapper")),
-    FamilyMember("jax-rs", "JAX-RS", "Jakarta REST", 1, Seq("reflection"), Seq("servlet", "cdi", "json-mapper", "validation")),
-    FamilyMember("websocket", "WebSocket", "Jakarta WebSocket", 1, Seq("servlet", "reflection"), Seq("cdi")),
-    FamilyMember("security", "Security", "Jakarta Security", 1, Seq("servlet", "jax-rs"), Seq("cdi")),
-    FamilyMember("mail", "Mail", "Jakarta Mail", 1, Nil),
-    FamilyMember("orm", "ORM", "Persistence", 2, Seq("property", "reflection"), Seq("cdi", "jax-rs", "json-mapper", "validation", "servlet")),
-    FamilyMember("json-mapper", "JSON Mapper", "JSON Binding", 2, Seq("property", "reflection"), Seq("validation", "cdi")),
-    FamilyMember("validation", "Validation", "Jakarta Validation", 2, Seq("reflection", "property"), Seq("cdi")),
-    FamilyMember("servlet", "Servlet", "Servlet 6.1, HTTP server", 2, Seq("reflection"), Seq("cdi", "json-mapper")),
-    FamilyMember("cdi", "CDI", "CDI 4.1", 3, Seq("reflection")),
-    FamilyMember("property", "Property", "Observable state", 3, Nil, Seq("reflection")),
-    FamilyMember("reflection", "Reflection", "Build-time reflection", 3, Nil)
+    FamilyMember(
+      "ui",
+      "UI",
+      "Browser, SSR, JavaFX",
+      0,
+      Seq("property"),
+      Seq("validation", "cdi", "jax-rs", "json-mapper"),
+      Seq("Browser", "Node.js SSR", "JavaFX")
+    ),
+    FamilyMember(
+      "jax-rs",
+      "JAX-RS",
+      "Jakarta REST",
+      1,
+      Seq("reflection"),
+      Seq("servlet", "cdi", "json-mapper", "validation"),
+      Seq("JVM", "Native", "Node.js", "Browser client")
+    ),
+    FamilyMember(
+      "websocket",
+      "WebSocket",
+      "Jakarta WebSocket",
+      1,
+      Seq("servlet", "reflection"),
+      Seq("cdi"),
+      Seq("JVM", "Native", "Node.js")
+    ),
+    FamilyMember(
+      "security",
+      "Security",
+      "Jakarta Security",
+      1,
+      Seq("servlet", "jax-rs"),
+      Seq("cdi"),
+      Seq("JVM", "Native", "Node.js")
+    ),
+    FamilyMember(
+      "mail",
+      "Mail",
+      "Jakarta Mail",
+      1,
+      Nil,
+      Nil,
+      Seq("JVM", "Node.js", "Scala Native")
+    ),
+    FamilyMember(
+      "orm",
+      "ORM",
+      "Persistence & DDL",
+      2,
+      Seq("property", "reflection"),
+      Seq("cdi", "jax-rs", "json-mapper", "validation", "servlet"),
+      Seq("JVM", "Native", "Node.js", "Browser SQLite")
+    ),
+    FamilyMember(
+      "json-mapper",
+      "JSON Mapper",
+      "JSON Binding",
+      2,
+      Seq("property", "reflection"),
+      Seq("validation", "cdi"),
+      Seq("JVM", "Native", "Node.js", "Browser")
+    ),
+    FamilyMember(
+      "validation",
+      "Validation",
+      "Jakarta Validation",
+      2,
+      Seq("reflection", "property"),
+      Seq("cdi"),
+      Seq("JVM", "Native", "Node.js", "Browser")
+    ),
+    FamilyMember(
+      "servlet",
+      "Servlet",
+      "Servlet 6.1 & HTTP",
+      2,
+      Seq("reflection"),
+      Seq("cdi", "json-mapper"),
+      Seq("JVM", "Native", "Node.js")
+    ),
+    FamilyMember(
+      "cdi",
+      "CDI",
+      "CDI 4.1",
+      3,
+      Seq("reflection"),
+      Nil,
+      Seq("JVM", "Native", "Node.js", "Browser")
+    ),
+    FamilyMember(
+      "property",
+      "Property",
+      "Observable state",
+      3,
+      Nil,
+      Seq("reflection"),
+      Seq("JVM", "Native", "Node.js", "Browser")
+    ),
+    FamilyMember(
+      "reflection",
+      "Reflection",
+      "Build-time TASTy",
+      3,
+      Nil,
+      Nil,
+      Seq("JVM", "Native", "Node.js", "Browser")
+    )
   )
 
   private val byId: Map[String, FamilyMember] = members.map(member => member.id -> member).toMap

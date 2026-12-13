@@ -6,12 +6,13 @@ import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=, rel, rel_=, target, target_=}
 import com.anjunar.scalaee.ui.html.AttributeDsl
-import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, id, id_=}
+import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaHidden, ariaHidden_=, ariaLabel, ariaLabel_=, id, id_=}
 import com.anjunar.scalaee.ui.html.ClassDsl.{classes, classes_=}
 import com.anjunar.scalaee.ui.html.Div.div
 import com.anjunar.scalaee.ui.html.ElementComponent
 import com.anjunar.scalaee.ui.html.Heading.heading
 import com.anjunar.scalaee.ui.html.Paragraph.paragraph
+import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.router.RouterLink.routerLink
 import ember.editor.markdown.{ListKind, Markdown, MarkdownBlock, MarkdownInline, MarkdownProfile, SyntaxId, TableAlignment}
@@ -135,7 +136,7 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
     val literal = value.literal.stripSuffix("\n")
 
     val label = named("title")
-      .orElse(named("src").map(_.takeWhile(_ != '#').split("/").last))
+      .orElse(named("src").map(MarkdownView.sourceLabel))
       .getOrElse(if (language.isEmpty) "text" else language)
     // "fold": the code stands behind its label, such as the imports of the examples on a page.
     if (words.contains("fold"))
@@ -172,7 +173,11 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       case Some((kind, rest)) =>
         tag("aside") {
           classes = Seq("doc-note", s"doc-note--${kind.toLowerCase}")
-          paragraph { classes = "doc-note__title"; text(Kinds(kind)) {} }
+          paragraph {
+            classes = "doc-note__title"
+            span { classes = "doc-note__icon"; ariaHidden = true }
+            text(Kinds(kind)) {}
+          }
           if (rest.nonEmpty) paragraph { inlines(rest) }
           blocks(value.children.drop(1))
         }
@@ -271,5 +276,33 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
       val path = if (file.startsWith("/")) file else DocsCatalog.pathOf(page.file, file)
       routerLink(mount.href(path) + fragment, activeClass = "is-current") { inlines(value.children) }
     }
+  }
+}
+
+object MarkdownView {
+
+  /** Formats a snippet `src=` path into a concise, meaningful label (`shared / Task.scala`, `backend (jvm) / ServerMain.scala`,
+    * `project / plugins.sbt`, `build.sbt`).
+    */
+  def sourceLabel(reference: String): String = {
+    val path  = reference.takeWhile(_ != '#')
+    val parts = path.split("/").toVector.filter(_.nonEmpty)
+    val file  = parts.lastOption.getOrElse(path)
+    val srcAt = parts.indexOf("src")
+    if (srcAt >= 2) {
+      val module = parts(srcAt - 1)
+      val scope  = parts.lift(srcAt + 1)
+      val lang   = parts.lift(srcAt + 2)
+      val tag = (scope, lang) match {
+        case (Some("test"), _)         => " (test)"
+        case (_, Some("scalajvm"))     => " (jvm)"
+        case (_, Some("scalajs"))      => " (js)"
+        case (_, Some("resources"))    => " (resources)"
+        case _                         => ""
+      }
+      s"$module$tag / $file"
+    } else if (parts.size >= 3 && (parts(parts.size - 2) == "project" || parts(parts.size - 2) == "public")) {
+      s"${parts(parts.size - 2)} / $file"
+    } else file
   }
 }

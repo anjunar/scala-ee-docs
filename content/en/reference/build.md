@@ -1,8 +1,9 @@
 # Build plug-ins
 
-Four members check an application at build time, each with an sbt plug-in: Reflection generates the metadata every
-other member reads, CDI validates the deployment, Validation checks the constraints and their messages, and the ORM
-checks the mapping. The plug-ins are added in `project/plugins.sbt` and enabled per module; none enables itself.
+Four libraries provide sbt plug-ins that shift reflection and deployment checks into the build: **Reflection** emits
+static class descriptors, **CDI** validates the dependency graph, **Validation** verifies constraints and message keys,
+and **ORM** checks entity mappings and previews schema migrations. Add them in `project/plugins.sbt` and enable them
+explicitly per module.
 
 | Plug-in | Coordinates | Enable with | Needs |
 |---|---|---|---|

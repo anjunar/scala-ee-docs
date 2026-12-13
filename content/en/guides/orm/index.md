@@ -1,27 +1,27 @@
 # ORM
 
-Scala EE ORM stores aggregates of Property-based classes in PostgreSQL and SQLite. A save, a delete and a query are
-one SQL statement each; the same direct-style `Session` runs on the JVM, in a native image, on Node.js and, over
-SQLite, in a browser.
+Scala EE ORM persists aggregates of `Property`-based classes in PostgreSQL and SQLite. Every save, delete, and query
+executes in a single SQL statement, and the same direct-style `Session` runs across HotSpot, GraalVM native images,
+Node.js (Wasm + JSPI), and even in a browser worker over SQLite.
 
 ## What it is for
 
-It keeps an application's entities: the roots it loads, changes and saves, the entities they own, and the references
-between them. Its schema comes from the classes, its migrations from the DDL manager, its texts in several languages
-from `@Localized` members.
+ORM manages an application's persistent domain: aggregate roots, the child entities they own, and typed references
+between roots. Table schemas derive directly from your Scala classes, schema evolution runs through the built-in DDL
+manager, and `@Localized` properties handle multi-language content inside a single column.
 
-It stands in for Jakarta Persistence and Hibernate ORM, and for the two libraries the Anjunar stack used beside them,
-`hibernate-ddl-manager` and `hibernate-i18n`. It is not a port: it has no proxies, no flush, no `merge` and no
-cascade settings. What it does instead:
+It takes the place of Jakarta Persistence (Hibernate ORM) alongside `hibernate-ddl-manager` and `hibernate-i18n`. Rather
+than porting JPA's persistence context, it removes runtime proxies, implicit flushes, `merge`, and cascade matrices
+altogether:
 
-* **The aggregate is the unit.** A root and everything it contains are saved, versioned and deleted together.
-  Ownership is containment: what a root holds in a `ListProperty` of entities is owned, and needs no mapping.
-* **Nothing is written unless you save.** Closing a session writes nothing; `save` compares the aggregate with what
-  was loaded and sends one statement with the difference, guarded by the root's version.
-* **Collections and references load when they are first used**, in chunks, as Hibernate's lazy collections with
-  `@BatchSize` do.
-* **Queries are typed Scala**, captured from lambdas over the model, with the same paths Property and the JSON mapper
-  use.
+* **Aggregates are the consistency boundary.** A `Root` and every entity it owns save, version, and delete atomically
+  together. Containment in a `ListProperty` or `SetProperty` declares ownership automatically — zero cascade flags.
+* **Explicit writes only.** Closing a session writes nothing. Calling `save` diffs the aggregate against its loaded
+  snapshot and emits a single version-guarded SQL statement with the exact delta.
+* **Batched lazy loading without proxies.** Collections and `Ref` references fetch on first access in configurable
+  chunks (`@BatchSize`), powered directly by `Property` hooks rather than bytecode subclasses.
+* **Compiler-checked Scala queries.** Predicates and projections capture typed lambdas over your model using the exact
+  same paths shared by Property and JSON Mapper.
 
 | Database | JVM | Native image | Node.js | Browser |
 |---|---|---|---|---|
@@ -420,7 +420,8 @@ other.session:
   assertEquals((ada.fullName.get, ada.nickname.get), ("Ada Lovelace", "Ada Lovelace"))
 ```
 
-* A rename is told from a drop and an add only by a stable id, `@SchemaId`, on the class and the member.
+* Stable `@SchemaId` identifiers on classes and members let the DDL manager distinguish a rename from a destructive
+  drop-and-add.
 * Type changes are widenings only, `integer` to `bigint` for instance. Anything else is a manual migration, accepted
   afterwards by its target fingerprint (`acceptManualMigration`), or a hook that converts the values.
 * `Backfill` gives a column a literal, another column, `coalesce` or `concat` of them. A `Hook` runs code of the
@@ -468,19 +469,20 @@ and the queries are the same as on the server.
 
 ## What differs from Jakarta EE
 
-* **No persistence context to flush.** Changes are written by `save`, never at commit. An object loaded in one
-  session can be saved by another; there is no detached state and no `merge`.
-* **No proxies.** A reference is a `Ref` value with the target's id; a collection is a Property list that loads
-  itself. Nothing is subclassed at run time, so a native image and Scala.js need no metadata.
-* **Aggregates instead of cascade settings.** What a root owns is saved and deleted with it; references to other
-  roots are never written through.
-* **One statement per operation**, with the root's version as the guard for the whole aggregate, instead of one
-  statement per changed row and a version per entity.
-* **Queries are Scala** over the model, not JPQL strings or a generated metamodel.
-* **Schema, migrations, tenants and translations are part of it**, where a Jakarta application adds Flyway or
-  Liquibase, a tenant filter and an i18n library.
-* **Not here**: a second-level cache, JPQL, joined and table-per-class inheritance (one table per hierarchy is),
-  databases other than PostgreSQL and SQLite.
+* **No persistence context or implicit flush.** Nothing writes on commit unless you explicitly call `save`. Entities
+  loaded in one session can be saved in another — there is no detached state and no `merge`.
+* **Zero runtime proxies.** Cross-aggregate references are typed `Ref[R]` values holding an ID; collections are
+  self-loading `Property` holders. Nothing is subclassed at run time, eliminating native-image reflection config.
+* **Aggregate boundaries replace cascade flags.** Owned children persist and delete atomically with their `Root`;
+  references to external roots never cascade writes.
+* **Single-statement aggregate writes.** One SQL statement guarded by the root's version replaces per-row updates and
+  scattered per-entity version checks.
+* **Typed Scala queries.** Lambdas directly over domain classes replace JPQL strings and generated metamodel classes.
+* **Batteries included for real deployments.** Schema history, risk-checked DDL migrations, `@TenantScoped` row
+  isolation, and `@Localized` columns ship built in — replacing Flyway/Liquibase, manual tenant filters, and external
+  i18n libraries.
+* **Intentionally omitted:** second-level cache, JPQL, joined and table-per-class inheritance (single-table inheritance
+  is supported), and databases other than PostgreSQL and SQLite.
 
 <!-- pages: written by docsSync -->
 

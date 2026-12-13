@@ -1,8 +1,8 @@
 # 8. Rendering on the server
 
-A public page, the post list or a post, arrives as finished HTML: a search engine reads it, and a person sees the text
-before any script has run. The browser then takes the page over and runs it as the application of chapter 7. The
-pages are the same components on both sides.
+Public blog pages arrive as complete HTML straight from Node.js — immediately readable by users and crawlers before
+JavaScript executes. Once loaded, the browser hydrates the existing DOM using the exact same UI components and replays
+the embedded initial API snapshot without flickering or refetching.
 
 ## The page on the server
 

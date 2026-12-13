@@ -1,35 +1,35 @@
 # The family
 
-Twelve libraries that share one way of working. Each has a release of its own, and an application takes the ones it
-needs: a command line tool may use CDI alone, a web application most of them.
+Twelve independently versioned libraries built around one coherent design. Adopt only what the job calls for — CDI alone
+in a command-line tool, ORM and Property in a worker, or the entire stack for a full-stack web application.
 
 ## The members
 
 [▶ The family as a live map](https://docs.anjunar.com/en/start/family#the-members "component: module-map")
 
-A member *builds on* another when its core needs it. It *has a module for* another when the two fit together through
-an artifact of its own, which only an application that uses both depends on: Validation checks Property's holders
-through `scala-ee-validation-property`, JAX-RS runs on Servlet through `scala-ee-jax-rs-servlet`.
+A library *builds on* another when its core artifact requires it. It offers an *optional integration* when the bridge
+lives in a separate artifact pulled in only by applications that use both — for example, `scala-ee-validation-property`
+validates `Property` holders, and `scala-ee-jax-rs-servlet` mounts JAX-RS on Servlet.
 
-| Member | What it is | In Jakarta EE's place |
+| Member | Role in Scala EE | Jakarta EE counterpart |
 |---|---|---|
-| Reflection | Reads the compiler's output at build time and generates descriptions of classes, members, annotations and types, and proxies, as Scala code. Everything else finds your classes through it. | `java.lang.reflect`, class path scanning, bytecode generation |
-| Property | Observable state: `Property`, `ListProperty`, `SetProperty`, `MapProperty`, derived values, batches. The model's fields are properties, so a form, the JSON mapper and the ORM see every change. | JavaBeans properties, JavaFX properties |
-| CDI | A container with CDI 4.1's concepts: beans, scopes, producers, events, interceptors, decorators, portable extensions. The build validates the deployment. | CDI 4.1 (Weld) |
-| Validation | Constraints on properties with Jakarta Validation's model: composition, groups, cascading, messages. The same constraints run on the server and in the browser. | Jakarta Validation (Hibernate Validator) |
-| JSON Mapper | Binds described classes to JSON: views, merging a document into an existing object, problems by member, access control per property. | JSON Binding |
-| Servlet | An HTTP server and a servlet container with Servlet 6.1's API in Scala types: servlets, filters, listeners, sessions, asynchronous requests. | Jakarta Servlet (Undertow) |
-| JAX-RS | Jakarta REST: resources, providers, filters, exception mappers, and a client with proxies over traits. One trait is the contract for server and browser. | Jakarta REST 4.0 (RESTEasy) |
-| ORM | Aggregates of property-based classes on PostgreSQL and SQLite, with a typed query language and a schema manager. An ordinary operation is one SQL statement. | Jakarta Persistence (Hibernate) |
-| Security | HTTP authentication mechanisms and identity stores on Servlet; the caller in Servlet's request and in JAX-RS's `SecurityContext`. | Jakarta Security (Soteria) |
-| Mail | MIME messages and SMTP submission, with an outcome a retrying worker can act on. | Jakarta Mail |
-| WebSocket | Annotated WebSocket endpoints (RFC 6455) on Servlet. | Jakarta WebSocket |
-| UI | One component kernel on Property: the same DSL renders HTML on the server, hydrates it in the browser, and builds JavaFX scenes. This site is written in it. | Faces, and the JavaScript frameworks beside a Jakarta EE server |
+| **[Reflection](../guides/reflection/index.md)** | Reads Scala 3 TASTy output at build time and emits plain Scala class descriptors, annotations, types, and proxies. The closed-world foundation for every other library. | `java.lang.reflect`, classpath scanning (Jandex), bytecode proxies |
+| **[Property](../guides/property/index.md)** | Observable state (`Property`, `ListProperty`, `SetProperty`, `MapProperty`), derived values, batches, typed paths, and field-level policies. | JavaBeans properties, JavaFX properties |
+| **[CDI](../guides/cdi/index.md)** | Dependency injection with CDI 4.1 semantics: beans, scopes, producers, qualifiers, events, interceptors, decorators, and portable extensions — validated in the build. | Jakarta CDI 4.1 (Weld) |
+| **[Validation](../guides/validation/index.md)** | Declarative constraints, composition, groups, cascading, and cross-property rules — identical on server and browser. | Jakarta Validation (Hibernate Validator) |
+| **[JSON Mapper](../guides/json-mapper/index.md)** | Typed views, two-phase merges into existing objects, RFC 9457 error collection, and mandatory per-property access control. | Jakarta JSON Binding & Processing (Yasson, Jackson) |
+| **[Servlet](../guides/servlet/index.md)** | Undertow-shaped HTTP server and Servlet 6.1 container in idiomatic Scala: servlets, filters, listeners, sessions, and non-blocking async. | Jakarta Servlet 6.1 (Undertow) |
+| **[JAX-RS](../guides/jax-rs/index.md)** | Jakarta REST resources, providers, filters, exception mappers, and typed trait clients shared between server and browser. | Jakarta REST 4.0 (RESTEasy) |
+| **[ORM](../guides/orm/index.md)** | Aggregate persistence on PostgreSQL and SQLite with typed Scala queries, single-statement saves, built-in i18n, and DDL migrations. | Jakarta Persistence (Hibernate) |
+| **[Security](../guides/security/index.md)** | Pluggable HTTP authentication mechanisms and identity stores wired cleanly into Servlet requests and JAX-RS `SecurityContext`. | Jakarta Security (Soteria) |
+| **[Mail](../guides/mail/index.md)** | Immutable MIME messages and TLS-first SMTP submission returning explicit retryable outcomes instead of opaque exceptions. | Jakarta Mail (Angus Mail) |
+| **[WebSocket](../guides/websocket/index.md)** | Annotated RFC 6455 server endpoints layered directly over Servlet's protocol upgrade seam. | Jakarta WebSocket |
+| **[UI](../guides/ui/index.md)** | One fine-grained Property component kernel: render HTML on Node.js, hydrate in the browser, or build native JavaFX scenes. Powers this site. | Jakarta Faces, plus external JS frameworks |
 
 ## Where each member runs
 
-Every member runs on the JVM. *Native image* means GraalVM's `native-image` without reachability metadata; *Node.js*
-and *browser* mean Scala.js, linked to JavaScript or to WebAssembly.
+Every library runs on the JVM. **Native image** denotes GraalVM `native-image` with zero reachability metadata;
+**Node.js** and **Browser** denote Scala.js compiled to JavaScript or WebAssembly.
 
 | Member | JVM | Native image | Node.js | Browser |
 |---|---|---|---|---|
@@ -39,37 +39,41 @@ and *browser* mean Scala.js, linked to JavaScript or to WebAssembly.
 | Validation | yes | yes | yes | yes |
 | JSON Mapper | yes | yes | yes | yes |
 | Servlet | yes | yes | yes | – |
-| JAX-RS | yes | yes | yes | the client |
-| ORM | yes | yes | yes | over SQLite |
+| JAX-RS | yes | yes | yes | client |
+| ORM | yes | yes | yes | via SQLite |
 | Security | yes | yes | yes | – |
 | Mail | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
-| UI | JavaFX | JavaFX | server rendering | yes |
+| UI | JavaFX | JavaFX | SSR | yes |
 
-A dash is a platform the member does not address or is not checked on; Security in a native image is checked by the
-[tutorial's blog](../tutorial/platforms.md). Reflection, CDI and Mail are also built for Scala Native.
+A dash (`–`) marks a platform the library does not target or has not been verified on; Security inside a GraalVM native
+image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection, CDI, and Mail also publish
+artifacts for Scala Native.
 
 ## How the members fit together
 
-The members are written for each other, and the same few classes of yours pass through all of them:
+Because the twelve libraries share one data model and one build-time descriptor registry, domain classes pass through
+every layer untouched:
 
-1. **The model** is a class whose fields are properties, with constraints as annotations. Reflection describes it.
-2. **The JSON mapper** reads and writes it, **Validation** checks it, the **ORM** stores it: all three look at the same
-   properties, so none needs a copy of the model in its own form.
-3. **A REST contract** is a trait with JAX-RS's annotations whose methods take and return the model. The server's
-   resource class implements the trait; **CDI** creates it and gives it its dependencies; **Servlet** serves it.
-4. **The browser** compiles the same model and the same trait with Scala.js. A form of **UI** binds to the model's
-   properties and shows the violations of its constraints; a call through the trait sends the object as JSON.
+1. **The model** stores state in `Property` holders with validation constraints as annotations, described at compile
+   time by **Reflection**.
+2. **JSON Mapper**, **Validation**, and **ORM** inspect the same logical properties through one resolution layer — no
+   DTO copies, no parallel schemas.
+3. **A REST contract** is a Scala trait annotated with **JAX-RS** whose methods accept and return domain types. The
+   server's resource implements the trait, **CDI** injects its dependencies, and **Servlet** serves HTTP.
+4. **The browser** compiles the identical model and contract via Scala.js. **UI** forms bind to the model's properties
+   with live constraint feedback, and typed client calls serialize straight over JSON.
 
-The [quickstart](quickstart.md) builds exactly this, in its smallest form.
+The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 ## Releases
 
-All twelve members are released together as 1.1.0 on Maven Central, under the organisation `com.anjunar` and the MIT
-licence. One version number covers the family: the examples' builds name it once, for every module and plug-in.
+All twelve libraries are published together as **1.1.0** on Maven Central under `com.anjunar` with the MIT licence. One
+version number covers the entire family — every module and sbt plug-in shares it.
 
-These pages describe 1.1. Their examples are compiled and tested against the released artifacts with every build of this
-site. The pages on [rich text](../guides/ui/ember.md) describe scalajs-ember 2.0, which is not on Maven Central yet.
+This documentation covers **1.1**; every snippet and example build is compiled and tested against the released 1.1.0
+artifacts on every build of the site. The [rich text](../guides/ui/ember.md) pages describe `scalajs-ember 2.0`, which
+is not on Maven Central yet.
 
 <!-- pages: written by docsSync -->
 

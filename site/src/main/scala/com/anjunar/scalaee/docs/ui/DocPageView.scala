@@ -16,6 +16,7 @@ import com.anjunar.scalaee.ui.html.EventDsl.onClick
 import com.anjunar.scalaee.ui.html.Heading.heading
 import com.anjunar.scalaee.ui.html.Li.li
 import com.anjunar.scalaee.ui.html.Nav.nav
+import com.anjunar.scalaee.ui.html.Paragraph.paragraph
 import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.html.Ul.ul
@@ -34,6 +35,7 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
   private val document = DocDocument.parse(page.source)
   private val locale   = page.locale
   private val entries  = document.outline.filter(entry => entry.level == 2 || entry.level == 3)
+  private val minutes  = DocPageView.readingMinutes(page.source)
 
   /** The anchor of the heading being read; empty above the first one. */
   private val reading = Property("")
@@ -53,27 +55,43 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
       (found.section.title, found.section.paths.headOption.filter(_ != page.path)) +:
         found.way.map(node => (node.label, node.path))
     }
+    val isHome = page.path == "/"
 
     render(this) {
-      classes = if (page.path == "/") Seq("doc-page", "doc-page--home") else Seq("doc-page")
+      classes = if (isHome) Seq("doc-page", "doc-page--home") else Seq("doc-page")
       tag("header") {
         classes = "doc-page__header"
-        if (way.nonEmpty)
-          nav {
-            classes = "doc-crumbs"
-            ariaLabel = DocsMessages.whereYouAre
-            tag("ol") {
-              way.foreach { (label, target) =>
-                li {
-                  target match {
-                    case Some(path) =>
-                      routerLink(mount.href(path), activeClass = "is-within") { text(label) {} }
-                    case None => span { text(label) {} }
+        if (isHome) {
+          paragraph {
+            classes = "doc-eyebrow"
+            text("Scala 3 · JVM · GraalVM Native · Node.js · Browser") {}
+          }
+        } else if (way.nonEmpty || minutes >= 2) {
+          div {
+            classes = "doc-page__topline"
+            if (way.nonEmpty)
+              nav {
+                classes = "doc-crumbs"
+                ariaLabel = DocsMessages.whereYouAre
+                tag("ol") {
+                  way.foreach { (label, target) =>
+                    li {
+                      target match {
+                        case Some(path) =>
+                          routerLink(mount.href(path), activeClass = "is-within") { text(label) {} }
+                        case None => span { text(label) {} }
+                      }
+                    }
                   }
                 }
               }
-            }
+            if (minutes >= 2)
+              span {
+                classes = "doc-meta"
+                text(s"$minutes min read") {}
+              }
           }
+        }
         heading(1) { text(page.title) {} }
       }
       div {
@@ -136,34 +154,39 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
   }
 
   override def afterCompose(): Unit =
-    if (Rendering.isBrowser(using this) && entries.size > 1) Rendering.afterHydration(if (!isDisposed) own(followReading()))(using this)
+    if (Rendering.isBrowser(using this)) Rendering.afterHydration(if (!isDisposed) own(followReading()))(using this)
 
-  /** Marks the heading the reader is at: the last one that has passed the line a jump to a heading stops at, and the
-    * last of the page once there is nothing left to scroll. The list beside the text scrolls along, the page does not.
-    */
+  /** Marks the heading the reader is at and updates the subtle reading-progress hairline (`--doc-progress`). */
   private def followReading(): Subscription = {
     var frame = Option.empty[Int]
+    val root     = dom.document.documentElement
+    val rootHtml = root.asInstanceOf[dom.HTMLElement]
     def now(): Unit = {
       frame = None
-      val headings = entries.flatMap(entry => Option(dom.document.getElementById(entry.anchor)).map(entry.anchor -> _))
-      headings.headOption.foreach { (_, first) =>
-        val root = dom.document.documentElement
-        def pixels(value: String): Double = value.stripSuffix("px").toDoubleOption.getOrElse(0.0)
-        val line = pixels(dom.window.getComputedStyle(first).asInstanceOf[js.Dynamic].scrollMarginTop.asInstanceOf[String]) +
-          pixels(dom.window.getComputedStyle(root).asInstanceOf[js.Dynamic].scrollPaddingTop.asInstanceOf[String]) + 24
-        val end = dom.window.pageYOffset > 0 && dom.window.pageYOffset + dom.window.innerHeight >= root.scrollHeight - 2
-        val at  =
-          if (end) headings.lastOption
-          else headings.takeWhile(_._2.getBoundingClientRect().top <= line).lastOption
-        reading.set(at.map(_._1).getOrElse(""))
-        for {
-          list  <- Option(dom.document.querySelector(".doc-toc"))
-          entry <- Option(list.querySelector("a.is-reading"))
-          if list.scrollHeight > list.clientHeight + 1
-        } {
-          val (shown, around) = (entry.getBoundingClientRect(), list.getBoundingClientRect())
-          if (shown.top < around.top || shown.bottom > around.bottom)
-            list.scrollTop += shown.top - around.top - (around.height - shown.height) / 2
+      val scrollable = root.scrollHeight - dom.window.innerHeight
+      val ratio      = if (scrollable > 180) math.max(0.0, math.min(1.0, dom.window.pageYOffset / scrollable)) else 0.0
+      rootHtml.style.setProperty("--doc-progress", f"$ratio%.4f")
+
+      if (entries.size > 1) {
+        val headings = entries.flatMap(entry => Option(dom.document.getElementById(entry.anchor)).map(entry.anchor -> _))
+        headings.headOption.foreach { (_, first) =>
+          def pixels(value: String): Double = value.stripSuffix("px").toDoubleOption.getOrElse(0.0)
+          val line = pixels(dom.window.getComputedStyle(first).asInstanceOf[js.Dynamic].scrollMarginTop.asInstanceOf[String]) +
+            pixels(dom.window.getComputedStyle(root).asInstanceOf[js.Dynamic].scrollPaddingTop.asInstanceOf[String]) + 24
+          val end = dom.window.pageYOffset > 0 && dom.window.pageYOffset + dom.window.innerHeight >= root.scrollHeight - 2
+          val at  =
+            if (end) headings.lastOption
+            else headings.takeWhile(_._2.getBoundingClientRect().top <= line).lastOption
+          reading.set(at.map(_._1).getOrElse(""))
+          for {
+            list  <- Option(dom.document.querySelector(".doc-toc"))
+            entry <- Option(list.querySelector("a.is-reading"))
+            if list.scrollHeight > list.clientHeight + 1
+          } {
+            val (shown, around) = (entry.getBoundingClientRect(), list.getBoundingClientRect())
+            if (shown.top < around.top || shown.bottom > around.bottom)
+              list.scrollTop += shown.top - around.top - (around.height - shown.height) / 2
+          }
         }
       }
     }
@@ -176,6 +199,26 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
       frame.foreach(dom.window.cancelAnimationFrame)
       dom.window.removeEventListener("scroll", moved)
       dom.window.removeEventListener("resize", moved)
+      rootHtml.style.setProperty("--doc-progress", "0")
     }
+  }
+}
+
+object DocPageView {
+
+  /** Rough reading-time estimate in minutes: prose at ~220 wpm plus light weight for visible code blocks. */
+  def readingMinutes(source: String): Int = {
+    var inCode = false
+    var words  = 0
+    var code   = 0
+    source.linesIterator.foreach { line =>
+      val trimmed = line.trim
+      if (trimmed.startsWith("```")) inCode = !inCode
+      else if (inCode) { if (trimmed.nonEmpty) code += 1 }
+      else if (trimmed.nonEmpty && !trimmed.startsWith("[") && !trimmed.startsWith("|---"))
+        words += trimmed.split("\\s+").length
+    }
+    val total = words.toDouble / 220.0 + code.toDouble / 45.0
+    math.max(1, math.round(total).toInt)
   }
 }

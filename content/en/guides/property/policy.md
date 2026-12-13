@@ -1,21 +1,21 @@
 # The Property Policy
 
-The policy says who may read and who may write which property of which object. It is written once, per type, built
-when the application starts, and asked in two ways: per object by the JSON mapper as it writes or reads a document, and
-per query by the ORM as it selects rows. Both answers come from the same rule.
+Declare field-level read and write authorization once per domain type, compile and verify completeness at startup, and
+enforce the exact same rules in two places: JSON Mapper strips or rejects unauthorized fields on serialization and
+merge, while ORM translates the same policy directly into SQL `WHERE` predicates.
 
 ## What it is for
 
-A REST resource that returns a `User` should not decide in its own code whether the caller sees the e-mail address;
-otherwise every resource that returns a user, a post with its author or a search result repeats the decision, and one
-of them forgets it. The policy states it once, next to the model, and the mapper leaves out what the caller may not
-read and refuses what the caller may not write. The ORM's queries filter with the same rule, so that a search by
-e-mail address finds nobody whose address the caller may not see.
+Authorization logic leaks whenever each REST endpoint manually decides whether a caller may see a user's email address —
+sooner or later, a nested author summary or search endpoint forgets the check. The Property Policy defines visibility
+once alongside the model. JSON Mapper automatically omits unreadable properties and denies unauthorized writes, while
+ORM queries apply the identical rule so filtering by email never reveals rows whose email the caller cannot read.
 
-The policy is *closed*: a property that no rule decides fails the start of the application, with what to write.
+Policies are **closed by default**: leave a single property uncovered and `Policy.build` fails at startup with an exact
+diagnostic telling you which rule is missing.
 
-In Jakarta EE's world, `@RolesAllowed` decides per method; there is no standard for decisions per property. JSON
-views (`@JsonView`) and DTOs per role are what applications use instead.
+Jakarta EE offers only method-level `@RolesAllowed`; field-level visibility typically falls back to ad-hoc `@JsonView`
+hierarchies and per-role DTOs.
 
 ## The build
 

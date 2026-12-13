@@ -1,15 +1,16 @@
 # Background
 
-Why Scala EE is built the way it is.
+The engineering rationale behind Scala EE: which architectural bets shape all twelve libraries, how the three server
+runtimes actually perform under measurement, and where Scala EE intentionally diverges from Jakarta EE.
 
-| Page | What it explains |
+| Page | Focus |
 |---|---|
-| [The decisions](decisions.md) | the choices that shape every member: reflection at build time, proxies as generated source, properties as the model's fields, checks in the build, one REST contract, a closed world, aggregates, direct style on Node.js |
-| [The platforms](platforms.md) | how the JVM, a native image, Node.js and the browser run the family, what was measured, and which to choose when |
-| [Scala EE beside Jakarta EE](jakarta-ee.md) | for a developer who knows Jakarta EE: what is the same, what is written differently, what was left out |
+| **[The decisions](decisions.md)** | The nine load-bearing choices — build-time TASTy reflection, source-generated proxies, `Property` models, build-time deployment checks, shared REST contracts, closed-world design, single-statement aggregates, and JSPI direct style |
+| **[The platforms](platforms.md)** | How the JVM, GraalVM native images, Node.js (Wasm + JSPI), and the browser execute the same stack — with interactive head-to-head benchmarks and clear selection criteria |
+| **[Scala EE beside Jakarta EE](jakarta-ee.md)** | A direct map for Jakarta EE engineers: what carries over, what changes in Scala 3, and every legacy feature omitted by design |
 
-Each member's repository has its architecture document with the decisions and the evidence behind them;
-[the family](../start/family.md) introduces the members.
+Each library repository also maintains its own architecture document with detailed microbenchmarks and design records.
+To browse the libraries themselves, see [the family](../start/family.md).
 
 <!-- pages: written by docsSync -->
 

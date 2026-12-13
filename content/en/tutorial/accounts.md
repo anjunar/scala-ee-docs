@@ -1,7 +1,8 @@
 # 5. Accounts
 
-Readers and editors sign in with an address and a password. The session keeps who signed in; Scala EE Security makes
-that the caller of every request; Scala EE Mail sends the links for registration and a new password.
+Readers and editors authenticate with email and password. HTTP sessions store a revocable `BlogPrincipal`, Scala EE
+Security populates the verified caller on every API request, and Scala EE Mail delivers one-time registration and
+password-reset links after transaction commit.
 
 ## The caller
 

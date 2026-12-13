@@ -1,34 +1,46 @@
 # Guides
 
-One guide for each member of the family: what it is for, how its parts are used, and recipes for the tasks that come
-up.
+Task-focused guides for every library in the Scala EE family: build setup, core abstractions, compiled recipes, and
+candid comparisons against Jakarta EE.
 
-## The members' guides
+## Foundation
 
-| Member | Guide |
+| Library | Focus |
 |---|---|
-| Reflection | [Reflection](reflection/index.md) |
-| Property | [Property](property/index.md) and [the Property Policy](property/policy.md) |
-| CDI | [CDI](cdi/index.md) |
-| Validation | [Validation](validation/index.md) |
-| JSON Mapper | [JSON Mapper](json-mapper/index.md) |
-| Servlet | [Servlet](servlet/index.md) |
-| JAX-RS | [JAX-RS](jax-rs/index.md) |
-| ORM | [ORM](orm/index.md) |
-| Security | [Security](security/index.md) |
-| Mail | [Mail](mail/index.md) |
-| WebSocket | [WebSocket](websocket/index.md) |
-| UI | [UI](ui/index.md) and [rich text with scalajs-ember 2.0](ui/ember.md) |
+| **[Reflection](reflection/index.md)** | Build-time TASTy class descriptors, Scala type conformance, annotations, and generated proxies |
+| **[Property](property/index.md)** | Observable scalars and collections, `computed` derivations, batches, typed paths, and **[the Property Policy](property/policy.md)** |
+| **[CDI](cdi/index.md)** | Beans, scopes, qualifiers, producers, events, interceptors, decorators, and build-time `cdiValidate` |
+| **[Validation](validation/index.md)** | Single-source constraints, cross-property rules, custom validators, groups, and live form validation |
+| **[JSON Mapper](json-mapper/index.md)** | Typed views, two-phase merges into existing objects, RFC 9457 problems, and per-property access control |
 
-## What a guide holds
+## Server and data
 
-Every guide has the same parts, so that a reader who knows one finds the way in the next:
+| Library | Focus |
+|---|---|
+| **[Servlet](servlet/index.md)** | Undertow-shaped HTTP server, Servlet 6.1 API, non-blocking async, sessions, and in-memory test kit |
+| **[JAX-RS](jax-rs/index.md)** | Shared REST contract traits, entity path parameters, views, filters, exception mappers, and typed clients |
+| **[ORM](orm/index.md)** | Single-statement aggregates on PostgreSQL and SQLite, typed queries, `@Localized` columns, and DDL migrations |
+| **[Security](security/index.md)** | Pluggable `HttpAuthenticationMechanism`, identity stores, session rotation, and JAX-RS `SecurityContext` |
+| **[WebSocket](websocket/index.md)** | Annotated RFC 6455 endpoints, handshake configurators, backpressure limits, and security integration |
+| **[Mail](mail/index.md)** | Immutable MIME composition, TLS-first SMTP submission, explicit retry outcomes, and fault-injecting tests |
 
-1. **What it is for**, in a paragraph, and what it stands in for in Jakarta EE.
-2. **The build**: the artifacts and the plug-in settings.
-3. **The concepts**, each with an example that is compiled and tested with this site.
-4. **Recipes**: a task and its solution, such as a relation between two roots, or a member only an administrator sees.
-5. **What differs from Jakarta EE**, for a reader who comes from there.
+## User interface
+
+| Library | Focus |
+|---|---|
+| **[UI](ui/index.md)** | 30 interactive pages covering the Property component kernel, forms, tables, router, SSR, i18n, passkeys, and JavaFX |
+| **[Rich text](ui/ember.md)** | 21 interactive pages on `scalajs-ember 2.0`: immutable documents, transactions, extensions, Markdown/JSON/HTML codecs, and live editors |
+
+## How every guide is structured
+
+Each member guide follows the same five-part layout so switching between libraries stays effortless:
+
+1. **What it is for** — The problem it solves, its Jakarta EE counterpart, and its supported runtimes.
+2. **The build** — Exact sbt plug-ins, artifact coordinates, and module breakdown.
+3. **Core concepts** — Every mechanic illustrated by compiled, test-verified code from `examples/guides`.
+4. **Recipes** — Concrete solutions to recurring production problems (per-request units of work, field-level policies,
+   streaming, native-image tuning).
+5. **What differs from Jakarta EE** — Exact API changes, stricter defaults, and intentionally omitted features.
 
 <!-- pages: written by docsSync -->
 

@@ -1,7 +1,7 @@
 # Forms
 
-A form binds controls to a model. What the visitor enters is written to the model's holders, and the model's
-[constraints](../validation/index.md) are checked while they type.
+Bind form controls directly to a shared `@reflect` model: user input writes straight into `Property` holders, and your
+[Validation](../validation/index.md) constraints run live on every keystroke without duplicating schemas.
 
 <details><summary>Imports</summary>
 

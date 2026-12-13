@@ -1,7 +1,8 @@
 # 7. The pages
 
-The blog's pages are Scala EE UI components in the module `frontend`, which the browser runs and the server renders
-(chapter 8). They read the API through the contracts of chapter 3 and bind their forms to the model of chapter 1.
+The blog's screens are Scala EE UI components inside `frontend`, rendered to HTML on Node.js and hydrated in the
+browser. They load data through chapter 3's REST traits, bind forms straight to chapter 1's domain models, and edit
+Markdown with `scalajs-ember`.
 
 ## Routes
 
