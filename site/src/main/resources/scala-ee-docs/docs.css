@@ -2,7 +2,7 @@
  * module map, architecture explorer, and benchmark visualizations.
  *
  * Every colour and typeface derives from the host application's semantic design roles with fallbacks, so pages adapt
- * automatically to standalone light/dark mode and to any @anjunar/scalajs-ui host design (atlas, flora, terra, ember):
+ * automatically to standalone light/dark mode and to any host design (atlas, flora, terra, ember):
  *
  *   --color-canvas  --color-surface  --color-elevated  --color-border
  *   --color-text-primary  --color-text-secondary  --color-text-muted

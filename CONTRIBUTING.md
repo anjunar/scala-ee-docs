@@ -116,8 +116,8 @@ site's library, so the code on a page is the code that runs on it. A new one is 
 in `Demos` or `EmberDemos`, and a link with its name on the page. `DemoSuite` renders each on the server; `npm run check`
 hydrates them in Chromium.
 
-The controls bring class names and no styles: an application that mounts the pages loads `@anjunar/scalajs-ui`'s
-stylesheets and the Material icon font (`@fontsource/material-icons`), as `app/` does.
+The controls bring class names and no styles: an application that mounts the pages loads stylesheets for them
+(`app/web/ui` here) and the Material icon font (`@fontsource/material-icons`), as `app/` does.
 
 ## Where the facts come from
 

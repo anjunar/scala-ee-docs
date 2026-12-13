@@ -135,8 +135,8 @@ examplesCheck := Def.uncached {
   log.info(s"examplesCheck: ${builds.size} build(s) passed")
 }
 
-/** The controls' styles and the icon font they name, npm packages: from this directory's `node_modules`, or from the
-  * checkouts beside it that have them installed.
+/** The icon font the controls' styles (`app/web/ui`) name, an npm package: from this directory's `node_modules`, or from
+  * the checkouts beside it that have it installed.
   */
 def npmPackage(base: File, name: String): File = {
   val places = Seq(base, base / ".." / "scala-ee-ui", base / ".." / "_stack" / "anjunar-distribution")
@@ -151,8 +151,6 @@ def copySite(base: File, linked: File, resources: Seq[File], log: Logger): File 
   IO.copyDirectory(linked, out / "assets")
   resources.filter(_.isDirectory).foreach(dir => IO.copyDirectory(dir, out / "assets"))
   IO.copyDirectory(base / "app" / "web", out)
-  val styles = npmPackage(base, "@anjunar/scalajs-ui").getCanonicalFile
-  (styles ** "*.css").get().foreach(file => IO.copyFile(file, out / "ui" / IO.relativize(styles, file).get))
   IO.copyFile(
     npmPackage(base, "@fontsource/material-icons") / "files" / "material-icons-latin-400-normal.woff2",
     out / "fonts" / "material-icons.woff2"

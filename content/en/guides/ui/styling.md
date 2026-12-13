@@ -1,20 +1,23 @@
 # Styles
 
-Scala EE UI emits semantic `ui-…` class names with zero hard-coded CSS. Pair components with `@anjunar/scalajs-ui` for
-four complete light/dark design systems — or bring your own stylesheet entirely.
+Scala EE UI emits semantic `ui-…` class names with zero hard-coded CSS. Bring your own stylesheet, or start
+from the one of this site: four complete light/dark design systems in plain CSS files, without a build step.
+
+Copy the directory [`app/web/ui`](https://github.com/anjunar/scala-ee-docs/tree/master/app/web/ui) of this site's repository
+(MIT) to your application's stylesheets, and add the icon font:
 
 ```sh
-npm install @anjunar/scalajs-ui @fontsource/material-icons
+npm install @fontsource/material-icons
 ```
 
 ```css
-@import "@anjunar/scalajs-ui/index.css";
+@import "./ui/index.css";
 @import "@fontsource/material-icons";
 ```
 
-The second line is the icon font. The package has the rules for it, and leaves the font file to you. Nothing here is
-required: without the package the components work, and look the way your own stylesheet makes them look. The package's name is
-that of the framework's predecessor, whose classes are the same.
+The second line is the icon font. The stylesheets have the rules for it, and leave the font file to you. Nothing here is
+required: without the stylesheets the components work, and look the way your own rules make them look. What you copied is
+yours: change it, or keep only the files of the components you use.
 
 ## Designs
 
@@ -33,15 +36,9 @@ The buttons switch this whole page until you leave it. A design is chosen by two
 | `terra` | grounded and clear: heavy titles, warm graphite, brass and a muted green |
 | `ember` | direct: fir green, warm paper and copper, thin rules, small monospaced labels |
 
-Without the attributes the page is `atlas` and light. `@anjunar/scalajs-ui/preferences` sets them, and remembers what a
-visitor chose:
-
-| Function | Does |
-|---|---|
-| `bootstrapScript(legacyKey)` | the source of a small script for the head, which sets both attributes before the first paint |
-| `createPreferences(legacyKey, url)` | `getState`, `setDesign`, `setColorScheme`, `subscribe`, for a switch in the page |
-| `serverPreferences(url)` | what the server renders: the preference in the address, or the default, which is `ember` and dark |
-| `designs` | the names and descriptions, for the switch |
+Without the attributes the page is `atlas` and light. To remember what a visitor chose, set them in a small script in the
+head, before the first paint; this site does it that way for its own light and dark
+([`theme.js`](https://github.com/anjunar/scala-ee-docs/blob/master/app/web/theme.js)).
 
 A switch in Scala needs nothing but the two attributes:
 
@@ -147,12 +144,12 @@ final class TokenDemo extends ElementComponent:
 | `--space-1` … `--space-8`, `--radius-control`, `--radius-surface` | distances and corners |
 | `--duration-response`, `--ease-response` | movement |
 
-Some rules of the package use a second set, `--aj-…`, which is derived from the first on `:root`. A token changed on `:root`
+Some rules of the stylesheets use a second set, `--aj-…`, which is derived from the first on `:root`. A token changed on `:root`
 changes both; one changed further down reaches only the rules that use it directly.
 
 ## Your own rules
 
-The package uses cascade layers, in this order: `reset`, `patterns`, `designs`, `utilities`, `invariants`. Rules of
+The stylesheets use cascade layers, in this order: `reset`, `patterns`, `designs`, `utilities`, `invariants`. Rules of
 `patterns` give the components their shape, a design may override them, and `invariants` keeps the focus visible and
 respects a visitor who asked for less motion.
 
@@ -183,7 +180,7 @@ the one exception and wrong as a habit.
 | [tabs](tabs.md), [calendar](calendar.md), [carousel](carousel.md) | `ui-tabs`, `ui-calendar`, `ui-carousel` and what is below them |
 | [table](table.md), [grid](data-grid.md), [list](virtual-list.md) | `ui-table-view`, `ui-data-grid`, `ui-virtual-list` and what is below them |
 
-Parts are named `block__part`, variants `block--variant`. The browser's inspector shows them, and the package has one
+Parts are named `block__part`, variants `block--variant`. The browser's inspector shows them, and there is one
 stylesheet per component, which is the reference.
 
 <!-- pages: written by docsSync -->

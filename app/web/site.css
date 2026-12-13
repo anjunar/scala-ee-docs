@@ -2,7 +2,7 @@
 
 /* The site around the pages: refined light and dark palettes (system default plus explicit data-theme toggle),
  * translucent sticky header with reading-progress hairline, sidebar layout, and structured footer.
- * The designs of @anjunar/scalajs-ui take over cleanly whenever an example sets data-design or data-color-scheme. */
+ * The designs of ui/ take over cleanly whenever an example sets data-design or data-color-scheme. */
 :root:not([data-design], [data-color-scheme]) {
   color-scheme: light;
   --color-canvas: #fcfcfd;
