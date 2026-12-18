@@ -13,7 +13,10 @@ import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
 val scalaEe = "1.1.0"
-val ember   = "2.0.0"
+val ember   = "3.5.0"
+
+/** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
+val docsSite = "1.1.1-SNAPSHOT"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
@@ -52,6 +55,7 @@ lazy val site = project
   .settings(esModule)
   .settings(
     name            := "scala-ee-docs-site",
+    version         := docsSite,
     reflectionScope := ReflectionScope.Annotated,
     Compile / unmanagedSourceDirectories ++= Seq("ui", "ember").map { guide =>
       examplesDirectory.value / "guides" / guide / "src" / "main" / "scala" / "guides" / guide / "demo"
@@ -64,10 +68,10 @@ lazy val site = project
       ee("scala-ee-ui-browser-viewport"),
       ee("scala-ee-ui-browser-webauthn"),
       ee("scala-ee-ui-rest"),
-      "com.anjunar"   %% "scalajs-ember-control"           % ember,
-      "com.anjunar"   %% "scalajs-ember-markdown"          % ember,
-      "com.anjunar"   %% "scalajs-ember-code-highlighting" % ember,
-      "org.scalameta" %% "munit"                           % "1.2.0" % Test
+      "com.anjunar"   %% "scala-ee-ui-ember-control"           % ember,
+      "com.anjunar"   %% "scala-ee-ui-ember-markdown"          % ember,
+      "com.anjunar"   %% "scala-ee-ui-ember-code-highlighting" % ember,
+      "org.scalameta" %% "munit"                               % "1.2.0" % Test
     ),
     Compile / sourceGenerators += Def.task {
       val log     = streams.value.log
@@ -76,7 +80,7 @@ lazy val site = project
       val missing = result.problems.filter(p => p.message.startsWith("no file") || p.message.contains("a snippet needs two"))
       missing.foreach(problem => log.error(problem.toString))
       if (missing.nonEmpty) sys.error("The pages name code that examples/ does not have.")
-      IO.write(out, DocsContent.generate(result, version.value, "com.anjunar.scalaee.docs.content"))
+      IO.write(out, DocsContent.generate(result, scalaEe, "com.anjunar.scalaee.docs.content"))
       Seq(out)
     }.taskValue
   )

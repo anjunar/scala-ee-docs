@@ -140,7 +140,7 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 | `scala-ee-ui-testkit`, `scala-ee-ui-browser-testkit` | JVM, Scala.js | trees and nodes without a DOM, for tests |
 | `scala-ee-ui-rules` | Scalafix | the rules that move scalajs-ui 1.1 code |
 
-The rich text editor scalajs-ember 2.0 builds on UI; its modules are listed in
+The rich text editor Ember builds on UI; its modules are listed in
 [its guide](../guides/ui/ember.md#the-build).
 
 <!-- pages: written by docsSync -->

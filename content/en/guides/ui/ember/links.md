@@ -165,7 +165,7 @@ private def askLink(): Either[EditorError, Unit] =
   ) { (place, address, title) => service.setLink(place, address, title) }
 ```
 
-`scalajs-ember-toolbar` also has a finished `LinkDialog`, a modal window that uses the same service.
+`scala-ee-ui-ember-toolbar` also has a finished `LinkDialog`, a modal window that uses the same service.
 
 ## In the HTML
 

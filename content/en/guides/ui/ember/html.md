@@ -103,7 +103,7 @@ assert(HtmlAttribute.parse("style", "position: fixed").isEmpty)
 
 ```scala src=guides/ember/src/test/scala/guides/ember/FormatSuite.scala#html-import
 val bench = Workbench("")
-val page  = """<h2 style="color:red">News</h2>Loose <b>text</b><script>steal()</script>
+val page  = """<h2 onclick="steal()">News</h2>Loose <b>text</b><script>steal()</script>
               |<a href="javascript:steal()">More</a> <blink>now</blink>""".stripMargin
 val rules = StandardHtmlImport.everything(bench.links, bench.media)
 val read  = HtmlImport.imported(
@@ -122,6 +122,7 @@ assertEquals(read.diagnostics.map(_.kind).toSet, Set(
 | `script`, `style`, `iframe`, `svg`, a form | left out, with its content | `DroppedElement` |
 | an element nobody knows | its content stays | `UnwrappedElement` |
 | an event handler, an unknown attribute | left out | `DroppedAttribute` |
+| a `style` | a closed list of properties is read for rules that want it, the others are left out | `DroppedAttribute` for those |
 | an address the policy refuses | the words stay, the link goes | `RefusedUrl` |
 | too long, too deep | no document | `LimitExceeded` |
 

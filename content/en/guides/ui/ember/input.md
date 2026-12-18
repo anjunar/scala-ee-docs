@@ -19,8 +19,9 @@ import com.anjunar.scalaee.ui.html.Div.div
 import com.anjunar.scalaee.ui.html.ElementComponent
 import com.anjunar.scalaee.ui.html.EventDsl.onClick
 import com.anjunar.scalaee.ui.html.TextComponent.text
-import ember.editor.browser.{InputIntent, InputOutcome}
+import ember.editor.browser.InputOutcome
 import ember.editor.core.*
+import ember.editor.input.InputIntent
 import ember.editor.richtext.{RichText, StandardMarks}
 import ember.editor.table.TableSelection
 ```
@@ -93,6 +94,7 @@ import ember.editor.browser.*
 import ember.editor.browsersupport.{EditorBindings, HistoryBindings, TableBindings, TableSelectionView}
 import ember.editor.clipboard.BrowserClipboardController
 import ember.editor.codehighlighting.CodeDecorations
+import ember.editor.input.{BusyPolicy, ControllerState, EditorMode, TabPolicy, WriteIntent}
 import ember.editor.toolbar.{EditorDialogService, EditorToolbar, ToolbarGroup}
 import ember.editor.ui.DocumentView
 import org.scalajs.dom
@@ -217,7 +219,7 @@ who do not ask.
 
 ## A toolbar
 
-`EditorToolbar` from `scalajs-ember-toolbar` is a bar of buttons with one stop for Tab. The arrow keys go from button to button, Home and End to
+`EditorToolbar` from `scala-ee-ui-ember-toolbar` is a bar of buttons with one stop for Tab. The arrow keys go from button to button, Home and End to
 the first and the last. A button is an action: a command with its payload, and a function that says whether it is offered and pressed now.
 
 <details><summary>Imports</summary>

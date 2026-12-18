@@ -18,6 +18,7 @@ import ember.editor.browser.*
 import ember.editor.browsersupport.{EditorBindings, HistoryBindings, TableBindings, TableSelectionView}
 import ember.editor.clipboard.BrowserClipboardController
 import ember.editor.codehighlighting.CodeDecorations
+import ember.editor.input.{BusyPolicy, ControllerState, EditorMode, TabPolicy, WriteIntent}
 import ember.editor.toolbar.{EditorDialogService, EditorToolbar, ToolbarGroup}
 import ember.editor.ui.DocumentView
 import org.scalajs.dom
@@ -132,7 +133,7 @@ Somebody may type in the text area before the script has run. Four things make s
 | a word an input method is composing | is waited for |
 | HTML that does not fit the document | is built anew; the text area stays until that is done |
 
-The [control](control.md) does all this. `EditorActivation` and `EditorHydration` in `scalajs-ember-browser` are for those who do it themselves.
+The [control](control.md) does all this. `EditorActivation` and `EditorHydration` in `scala-ee-ui-ember-browser` are for those who do it themselves.
 
 ## A value for the rest of the page
 

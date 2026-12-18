@@ -14,8 +14,9 @@ import com.anjunar.scalaee.ui.html.Div.div
 import com.anjunar.scalaee.ui.html.ElementComponent
 import com.anjunar.scalaee.ui.html.EventDsl.onClick
 import com.anjunar.scalaee.ui.html.TextComponent.text
-import ember.editor.browser.{InputIntent, InputOutcome}
+import ember.editor.browser.InputOutcome
 import ember.editor.core.*
+import ember.editor.input.InputIntent
 import ember.editor.richtext.{RichText, StandardMarks}
 import ember.editor.table.TableSelection
 ```

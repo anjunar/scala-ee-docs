@@ -74,7 +74,7 @@ A table, its rows and its cells are three types of node. The table knows whether
 hands it down to the cells. Pasted HTML is rarely that tidy. It gets its missing cells when it enters the session, and is not
 refused.
 
-There are no merged cells.
+A cell may span several columns and rows (`ColumnSpan`, `RowSpan`). Markdown has no word for that.
 
 ## In your own editor
 

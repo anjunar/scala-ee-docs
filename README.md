@@ -87,7 +87,7 @@ From those 13 lines:
 | Library | Repository | Role |
 |---|---|---|
 | **[UI](content/en/guides/ui/index.md)** | [scala-ee-ui](https://github.com/anjunar/scala-ee-ui) | 30 pages: fine-grained Property UI kernel for Browser, Node.js SSR, and JavaFX |
-| **[Rich text](content/en/guides/ui/ember.md)** | [scala-ee-ui-ember](https://github.com/anjunar/scala-ee-ui-ember)| 21 pages with live editors for `scalajs-ember 2.0` |
+| **[Rich text](content/en/guides/ui/ember.md)** | [scala-ee-ui-ember](https://github.com/anjunar/scala-ee-ui-ember)| 21 pages with live editors for `Ember 3.5` |
 
 ### Complete example application
 

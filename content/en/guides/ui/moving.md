@@ -13,7 +13,7 @@ those.
 | the router's routes, links and errors | the cursor is gone: `compose()` has no parameter |
 | the class names and the stylesheets | checks of a form are constraints of Scala EE Validation |
 | a page's HTML, so a page still hydrates | the JSON mapper is the one of the server |
-| | the editor lives in [scalajs-ember 2.0](ember.md) |
+| | the editor lives in [Ember](ember.md) |
 
 ## Before
 
@@ -107,4 +107,4 @@ The [JavaFX](javafx.md) modules are scala-jfx on the same kernel.
 
 ---
 
-[← JavaFX](javafx.md) · [Contents](../../SUMMARY.md) · [Rich text with scalajs-ember 2.0 →](ember.md)
+[← JavaFX](javafx.md) · [Contents](../../SUMMARY.md) · [Rich text with Ember 3.5 →](ember.md)

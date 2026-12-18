@@ -166,4 +166,4 @@ built that way.
 
 ---
 
-[← Rich text with scalajs-ember 2.0](../ember.md) · [Contents](../../../SUMMARY.md) · [The editor in a form →](form-field.md)
+[← Rich text with Ember 3.5](../ember.md) · [Contents](../../../SUMMARY.md) · [The editor in a form →](form-field.md)

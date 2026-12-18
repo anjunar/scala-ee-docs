@@ -103,7 +103,7 @@ An application rarely calls operations itself. It works with a [session](session
 
 ## A document without an editor
 
-A server that reads, checks or converts texts needs nothing but the headless modules, `scalajs-ember-core`, `-rich-text`
+A server that reads, checks or converts texts needs nothing but the headless modules, `scala-ee-ui-ember-core`, `-rich-text`
 and the formats. They do not know a DOM and run in a plain Node.js process.
 
 ```scala src=guides/ember/src/main/scala/guides/ember/Headless.scala#session

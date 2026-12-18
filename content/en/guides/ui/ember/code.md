@@ -58,7 +58,7 @@ language stays in `meta` and is not lost.
 
 ## Colours
 
-The document knows nothing of colours. `CodeDecorations.attach(session, view)` from `scalajs-ember-code-highlighting` colours the
+The document knows nothing of colours. `CodeDecorations.attach(session, view)` from `scala-ee-ui-ember-code-highlighting` colours the
 text that stands there, with the browser's [CSS Custom Highlight API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Custom_Highlight_API):
 no elements around the words, nothing that could disturb the caret. The [control](control.md) does it by itself, and the example
 above too. The page says which colour a kind of word has:

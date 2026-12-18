@@ -13,6 +13,7 @@ import ember.editor.browser.*
 import ember.editor.browsersupport.{EditorBindings, HistoryBindings, TableBindings, TableSelectionView}
 import ember.editor.clipboard.BrowserClipboardController
 import ember.editor.codehighlighting.CodeDecorations
+import ember.editor.input.{BusyPolicy, ControllerState, EditorMode, TabPolicy, WriteIntent}
 import ember.editor.toolbar.{EditorDialogService, EditorToolbar, ToolbarGroup}
 import ember.editor.ui.DocumentView
 import org.scalajs.dom

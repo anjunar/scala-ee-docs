@@ -1,6 +1,6 @@
-# Rich text with scalajs-ember 2.0
+# Rich text with Ember 3.5
 
-`scalajs-ember` is a structured rich-text editor built on an immutable document engine — ready to drop into any Scala
+Ember (`scala-ee-ui-ember`) is a structured rich-text editor built on an immutable document engine — ready to drop into any Scala
 EE UI form as a Markdown field, or composed headlessly on Node.js for server-side document processing.
 
 [▶ Live example](https://docs.anjunar.com/en/guides/ui/ember "component: ember/overview")
@@ -125,7 +125,7 @@ lazy val ember = project
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     libraryDependencies ++= Seq(
-      "com.anjunar" %% "scalajs-ember-control" % "2.0.0", // the editor as a form control, with every module
+      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.5.0", // the editor as a form control, with every module
       munit
     ),
     // the Markdown codec's regular expressions need ES2018
@@ -133,11 +133,11 @@ lazy val ember = project
   )
 ```
 
-`scalajs-ember-control` brings all the modules. A program that only works on texts, on a server for instance, takes the headless ones.
+`scala-ee-ui-ember-control` brings all the modules of this guide. A program that only works on texts, on a server for instance, takes the headless ones.
 
 | Module | What it holds |
 |---|---|
-| `scalajs-ember-core` | [the document](ember/document.md), [the session](ember/session.md), [extensions](ember/extensions.md) |
+| `scala-ee-ui-ember-core` | [the document](ember/document.md), [the session](ember/session.md), [extensions](ember/extensions.md) |
 | `-rich-text` | [paragraphs, headings, quotes, marks](ember/rich-text.md) |
 | `-list`, `-link`, `-code`, `-image`, `-table` | [lists](ember/lists.md), [links](ember/links.md), [code](ember/code.md), [images](ember/images.md), [tables](ember/tables.md) |
 | `-history` | [undo and redo](ember/history.md) |
@@ -169,6 +169,15 @@ Everything up to `-standard` is headless and runs in a plain Node.js process.
 how it works: [document](ember/document.md), [session](ember/session.md), [extensions](ember/extensions.md). Then there is a page for each kind of
 content, three for what people do with it, and [Nodes of your own](ember/custom-nodes.md), which builds one from the beginning to the end.
 
+## Coming from 2.0
+
+* **The artifacts** are called `scala-ee-ui-ember-…`, where they were `scalajs-ember-…`. The packages are the same.
+* **The input types**, as `EditorMode`, `InputIntent` and `TabPolicy`, moved from `ember.editor.browser` to `ember.editor.input`.
+* **The node types** have more fields. A pattern that takes a node apart by position needs a wildcard for each.
+
+The repository has a guide for every release, the first is
+[Migration to 3.0](https://github.com/anjunar/scala-ee-ui-ember/blob/master/docs/MIGRATION-3.0.md).
+
 ## Coming from 1.x
 
 The engine is the same. New is the layer below the view.
@@ -182,9 +191,9 @@ The engine is the same. New is the layer below the view.
 
 ## Limits
 
-* Scala.js only. The headless modules run on Node.js, the view in a browser and in the server rendering of Scala EE UI on Node.js.
+* The view of this guide runs in a browser and in the server rendering of Scala EE UI on Node.js. The headless modules run on the JVM as well.
 * The Markdown parser needs ES2018 for its regular expressions, as the build above sets it.
-* There are no merged cells in tables and no editing by several people at once.
+* There is no editing by several people at once.
 * Some messages of the engine are in German, the reason why an address was refused for instance. The control has its own words in
   [`EditorMessages`](ember/control.md#words-in-the-interface).
 

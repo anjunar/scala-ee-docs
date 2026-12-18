@@ -249,7 +249,7 @@ whole blog.
 ## Move from scalajs-ui 1.1
 
 The components and the DSL are the same, the packages and the state are new, and a Scalafix rule changes most of it.
-[Moving from scalajs-ui 1.1](moving.md) has the steps. The editor moved to [scalajs-ember 2.0](ember.md#coming-from-1x).
+[Moving from scalajs-ui 1.1](moving.md) has the steps. The editor moved to [Ember](ember.md#coming-from-1x).
 
 ## What differs from Jakarta EE
 

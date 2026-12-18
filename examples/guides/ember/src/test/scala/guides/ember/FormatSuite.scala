@@ -146,7 +146,7 @@ class FormatSuite extends munit.FunSuite:
   test("HTML from somewhere else") {
     // #html-import
     val bench = Workbench("")
-    val page  = """<h2 style="color:red">News</h2>Loose <b>text</b><script>steal()</script>
+    val page  = """<h2 onclick="steal()">News</h2>Loose <b>text</b><script>steal()</script>
                   |<a href="javascript:steal()">More</a> <blink>now</blink>""".stripMargin
     val rules = StandardHtmlImport.everything(bench.links, bench.media)
     val read  = HtmlImport.imported(
