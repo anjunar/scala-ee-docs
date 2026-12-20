@@ -9,6 +9,7 @@
 // `sbt docsCheck` checks the pages against the examples; `sbt docsSync` writes the examples' code into the pages;
 // `sbt assets` links the site (target/site); `npm run serve` shows it on http://localhost:8140/.
 
+import com.jsuereth.sbtpgp.PgpKeys.gpgCommand
 import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
@@ -16,12 +17,21 @@ val scalaEe = "1.1.0"
 val ember   = "3.5.0"
 
 /** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
-val docsSite = "1.1.1-SNAPSHOT"
+val docsSite = "1.1.1"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
 ThisBuild / scalaVersion := scala3
 ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
+
+// Signing with the owner's GnuPG: GPG_COMMAND, else the Windows default installation, else gpg on the PATH.
+Global / gpgCommand := {
+  val windowsDefault = file("C:/Program Files/GnuPG/bin/gpg.exe")
+  sys.env
+    .get("GPG_COMMAND")
+    .orElse(if (windowsDefault.exists()) Some(windowsDefault.getAbsolutePath) else None)
+    .getOrElse("gpg")
+}
 
 def ee(name: String): ModuleID = "com.anjunar" %% name % scalaEe
 
@@ -56,6 +66,22 @@ lazy val site = project
   .settings(
     name            := "scala-ee-docs-site",
     version         := docsSite,
+    // Maven Central, as in the family's members: `site/publishSigned` stages into target/sona-staging, and the owner's
+    // release uploads it (scripts/publish-central.ps1).
+    description          := "Scala EE Docs: the documentation of the Scala EE family as a Scala EE UI library, with its catalogue, Markdown view, navigation and routes.",
+    organizationName     := "Anjunar",
+    organizationHomepage := Some(uri("https://github.com/anjunar")),
+    homepage             := Some(uri("https://github.com/anjunar/scala-ee-docs")),
+    scmInfo              := Some(ScmInfo(uri("https://github.com/anjunar/scala-ee-docs"), "scm:git:https://github.com/anjunar/scala-ee-docs.git")),
+    developers           := List(Developer("anjunar", "Patrick Bittner", "", uri("https://github.com/anjunar"))),
+    licenses             := List(License.MIT),
+    versionScheme        := Some("early-semver"),
+    pomIncludeRepository := { _ => false },
+    publishMavenStyle    := true,
+    publishTo            := {
+      if (docsSite.endsWith("-SNAPSHOT")) Some("central-snapshots" at "https://central.sonatype.com/repository/maven-snapshots/")
+      else localStaging.value
+    },
     reflectionScope := ReflectionScope.Annotated,
     Compile / unmanagedSourceDirectories ++= Seq("ui", "ember").map { guide =>
       examplesDirectory.value / "guides" / guide / "src" / "main" / "scala" / "guides" / guide / "demo"

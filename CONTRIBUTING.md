@@ -36,6 +36,7 @@ npm run serve        # http://localhost:8140/ ; a reload shows a new "sbt assets
 npm run check        # Chromium: every page hydrates, tabs, navigation, search, headings, module map, the narrow layout
 npm run export       # target/static: every page as a file, for a host without Node.js (DOCS_BASE=/path)
 sbt site/publishLocal  # the library for an application that mounts the pages (the stack's docs tenant)
+sbt site/publishSigned # a release of the library, staged and signed for scripts/publish-central.ps1 (owner only)
 ```
 
 `npm run check` takes Playwright from `SCALA_EE_PLAYWRIGHT_HOME` or `../scala-ee-ui`.
