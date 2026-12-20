@@ -17,7 +17,7 @@ val scalaEe = "1.1.0"
 val ember   = "3.5.0"
 
 /** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
-val docsSite = "1.1.1"
+val docsSite = "1.1.2-SNAPSHOT"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
