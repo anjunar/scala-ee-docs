@@ -13,7 +13,7 @@ val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
 lazy val root = project
   .in(file("."))
-  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, uiServices, uiJavafx, ember, security, websocket, mail)
+  .aggregate(reflection, property, cdi, validation, jsonMapper, servlet, jaxRs, orm, ui, uiServices, uiJavafx, ember, security, websocket, mail, transaction)
   .settings(publish / skip := true)
 
 // #reflection
@@ -253,3 +253,29 @@ lazy val mail = project
     )
   )
 // #mail
+
+// #transaction
+val scalaEeTransaction = "1.2.0"
+
+lazy val transaction = project
+  .in(file("transaction"))
+  .enablePlugins(ScalaEeReflectionPlugin)
+  .settings(
+    reflectionScope := ReflectionScope.Annotated, // the entities and the beans
+    libraryDependencies ++= Seq(
+      "com.anjunar" %% "scala-ee-transaction-orm"  % scalaEeTransaction,
+      "com.anjunar" %% "scala-ee-transaction-mail" % scalaEeTransaction,
+      ee("scala-ee-orm-sqlite-jdbc"),
+      ee("scala-ee-orm-jdbc"),            // PostgreSQL, for the second database
+      ee("scala-ee-orm-ddl"),             // creates the tables, the log's too
+      ee("scala-ee-orm-cdi"),             // @Transactional
+      ee("scala-ee-cdi-testkit")  % Test,
+      ee("scala-ee-mail-testkit") % Test, // a relay in memory, with faults
+      munit
+    )
+  )
+// #transaction
+
+// A JVM looks for JDBC drivers once, for the first class loader that asks: a second suite on SQLite in sbt's own JVM
+// (the orm module's is the first) would not find its driver.
+transaction / Test / fork := true

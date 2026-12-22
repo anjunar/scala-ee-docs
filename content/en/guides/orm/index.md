@@ -336,6 +336,9 @@ In a transaction, `s.get[Account](id, LockWait.Wait)` locks the root's row befor
 `skipLocked` takes the next free job. A failed statement marks the transaction rollback-only. On SQLite a writing
 transaction holds the database's write lock.
 
+A transaction ends at the database. What has to happen with it elsewhere, a mail or a change in a second database, is
+the subject of [Transaction](../transaction/index.md).
+
 ## Live queries
 
 > [!IMPORTANT]

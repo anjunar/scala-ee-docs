@@ -23,6 +23,7 @@ candid comparisons against Jakarta EE.
 | **[Security](security/index.md)** | Pluggable `HttpAuthenticationMechanism`, identity stores, session rotation, and JAX-RS `SecurityContext` |
 | **[WebSocket](websocket/index.md)** | Annotated RFC 6455 endpoints, handshake configurators, backpressure limits, and security integration |
 | **[Mail](mail/index.md)** | Immutable MIME composition, TLS-first SMTP submission, explicit retry outcomes, and fault-injecting tests |
+| **[Transaction](transaction/index.md)** | One transaction over the database, mail and a second database, with a log and recovery after a crash |
 
 ## User interface
 

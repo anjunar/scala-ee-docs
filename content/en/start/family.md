@@ -76,9 +76,10 @@ is at 1.1.1 and Servlet at 1.1.2 since December 2026; both work with the others 
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
-**1.2** arrives library by library. Released are UI 1.2.0 and a thirteenth member, an sbt plug-in for development and for the
-browser's bundle ([Dev](../reference/build.md#dev)); both work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
-what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview at 0.9.0.
+**1.2** arrives library by library. Released are UI 1.2.0 and two new members, which all work with the others at 1.1: an sbt
+plug-in for development and for the browser's bundle ([Dev](../reference/build.md#dev)), and
+[Transaction](../guides/transaction/index.md), one transaction over the ORM's database, mail and a second database, in the
+role of Jakarta Transactions. [What 1.2 brings](next.md) lists what is new and what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview at 0.9.0.
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
 artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a

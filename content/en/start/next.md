@@ -1,7 +1,7 @@
 # What 1.2 brings
 
-Scala EE 1.2 arrives library by library. **UI 1.2.0** and **Dev 1.2.0** are on Maven Central and work with the other libraries at
-1.1. ORM, JAX-RS, WebSocket, Servlet and CDI have theirs on the `master` branch, not on Maven Central. This page lists what is new,
+Scala EE 1.2 arrives library by library. **UI 1.2.0**, **Dev 1.2.0** and **Transaction 1.2.0** are on Maven Central and work with
+the other libraries at 1.1. ORM, JAX-RS, WebSocket, Servlet and CDI have theirs on the `master` branch, not on Maven Central. This page lists what is new,
 says which page describes it, and how to try now what is not released. Everything else in this documentation is 1.1.
 
 A section about something that is not released begins with this note:
@@ -17,6 +17,7 @@ A section about something that is not released begins with this note:
 | Pages that live on the server, without a program of your own in the browser | Remote 0.9, a new library on UI 1.2 | [Scala EE Remote](../guides/ui/remote.md) |
 | `sbt dev`: one command builds, starts, watches and reloads the page | Dev, a new sbt plug-in | [Build plug-ins](../reference/build.md#dev) |
 | `sbt client/bundle`: the browser's program minified and compressed, with a limit for its size | Dev | [Build plug-ins](../reference/build.md#dev) |
+| One transaction over the database, mail and a second database, with recovery after a crash | Transaction, a new library | [Transaction](../guides/transaction/index.md) |
 | Pages rendered by a server on the JVM or in a native image | UI | [Rendering on the server](../guides/ui/rendering.md#on-the-jvm) |
 | Pages as a trait, links as calls that the compiler checks | UI | [Router](../guides/ui/router.md#pages-as-a-contract) |
 | The answers of a server render travel with the page | UI | [Calling the server](../guides/ui/server-calls.md#the-answers-travel-with-the-page) |
