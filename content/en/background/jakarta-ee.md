@@ -56,12 +56,12 @@ still `@NotBlank` and `@Size`. An engineer experienced with WildFly or Quarkus w
 | **CDI** | `@New`, `@Specializes`, passivation, Expression Language, `@Interceptors`, `@ConversationScoped`, abstract decorators, build-compatible extensions |
 | **Validation** | Method validation, class-level constraints, Expression Language in messages, `payload`, `@ConvertGroup`, `@GroupSequenceProvider`, `@ScriptAssert` |
 | **Servlet** | HTTP/2, AJP, session replication, `web.xml`, declarative security constraints |
-| **JAX-RS** | `ContextResolver`, `RuntimeDelegate`, XML / JAXB, EJB, `@RolesAllowed` (sub-resource locators and SSE are not implemented yet) |
+| **JAX-RS** | `ContextResolver`, `RuntimeDelegate`, XML / JAXB, EJB, `@RolesAllowed` (sub-resource locators are not implemented yet; server-sent events come with [1.2](../start/next.md)) |
 | **ORM** | Second-level cache, JPQL, joined and table-per-class inheritance (single-table inheritance is supported), databases beyond PostgreSQL and SQLite |
 | **Security** | Built-in auth mechanisms (Basic, Form, OIDC), database/LDAP stores, remember-me, `@RolesAllowed`, JASPIC |
 | **Mail** | IMAP, POP3, folders/stores, S/MIME, and DKIM signing |
 | **WebSocket** | Client API, binary/partial frames, encoders/decoders, subprotocols, extensions |
-| **UI** | Server-resident component trees posting every UI event back over HTTP |
+| **UI** | Server-resident component trees posting every UI event back over HTTP. From 1.2 on, [UI Remote](../guides/ui/remote.md) is a server-resident tree over a WebSocket, as a choice |
 
 In most cases, the omitted mechanism lives somewhere cleaner: route authorization is a JAX-RS filter, field visibility
 is the Property Policy, and DKIM signing belongs on the mail relay. For member-by-member details, see:

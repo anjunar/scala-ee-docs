@@ -291,6 +291,44 @@ parameter of the filter names other headers.
 
 Without CDI, implement the trait `RenderRequest` and make a client for each render.
 
+## The answers travel with the page
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+The browser builds the page that the server rendered once more, to take it over, and so makes the same calls again.
+`PageAnswers` spares them. It is a filter of the client, and the pages' code does not know of it. Both sides build the client of
+a page the same way:
+
+```scala src=next/server/src/main/scala/next/Answers.scala#answers-client
+/** The client of one page, on the server and in the browser alike. */
+def client(address: String, answers: PageAnswers): WebTarget =
+  ClientBuilder.newBuilder.register(JsonMapperFeature(mapper)).register(answers).build().target(address)
+```
+
+On the server it records what the calls were answered, and `embedIn` puts that into the document:
+
+```scala src=next/server/src/main/scala/next/Answers.scala#answers-server
+val answers = PageAnswers.recording("http://127.0.0.1:8080")   // where its client calls its own server
+val api     = client("http://127.0.0.1:8080/api", answers)
+UiServer.renderToStringAsync()(document(api)).map(answers.embedIn)
+```
+
+In the browser it answers the same calls from there, and `finish` ends that once the page is live:
+
+```scala src=next/client/src/main/scala/next/Boot.scala#answers-browser
+val answers = PageAnswers.inPage()                             // what the server's calls were answered
+val api     = client("/api", answers)
+UiBrowser
+  .boot(dom.document)(document(api))(Future(dom.window.location.reload()))
+  .onComplete(_ => answers.finish())                           // from here on every call goes out
+```
+
+It keeps the GETs whose answers are JSON or text, and each answers one call. The document shows its reader all of them, also
+what no component shows. A call that the server makes with a right of its own belongs to a client without the filter.
+
+In 1.1 the page's loaders have to find the data in the document themselves.
+
 ## Sending what a form changed
 
 `FormSession` is for a form that stays open and saves often, such as a page of settings. It keeps the document that the model was
@@ -338,4 +376,4 @@ private def page(): TestRoot =
 
 ---
 
-[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [CDI in the tree →](cdi.md)
+[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [UI Remote →](remote.md)

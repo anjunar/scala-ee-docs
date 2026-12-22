@@ -105,7 +105,7 @@ warnings about Scala's differences from Java.
 | C208 | error | An invoker that cannot call its target. |
 | C209 | error | More than one `TransactionServices` bean where an observer is transactional. |
 | C299 | error | A deployment problem an extension added (Security's SE101 among them). |
-| C301 | warning | A CDI annotation on a trait, which CDI does not inherit; a JAX-RS contract trait with `@Path` shows it too. |
+| C301 | warning | A CDI annotation on a trait, which CDI does not inherit; a JAX-RS contract trait with `@Path` shows it too, up to 1.1. |
 | C302 | warning | A class that would be a bean only through a trait's annotation. |
 | C303 | warning | An `object` bound to an `@AroundInvoke` interceptor: the JVM constructs objects, so only the container's own calls are intercepted. |
 | C304 | warning | A decorator that matches an `object`, which is not decorated. |

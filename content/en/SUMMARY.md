@@ -6,6 +6,7 @@
 
 - [Quickstart](start/quickstart.md)
 - [The family](start/family.md)
+- [What 1.2 brings](start/next.md)
 
 ## Tutorial
 
@@ -67,6 +68,7 @@
       - [Virtual list](guides/ui/virtual-list.md)
     - The application around it
       - [Calling the server](guides/ui/server-calls.md)
+      - [UI Remote](guides/ui/remote.md)
       - [CDI in the tree](guides/ui/cdi.md)
       - [Passkeys](guides/ui/webauthn.md)
       - [JavaFX](guides/ui/javafx.md)

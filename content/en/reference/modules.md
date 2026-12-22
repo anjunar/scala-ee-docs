@@ -2,7 +2,8 @@
 
 Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
 publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
-[Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted.
+[Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. What says "from 1.2 on" is
+[not released yet](../start/next.md).
 
 ## Reflection
 
@@ -81,6 +82,7 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 | `scala-ee-jax-rs-client` | the client: targets, invocations, calls over traits |
 | `scala-ee-jax-rs-json` | the JSON tree as an entity, problem documents |
 | `scala-ee-jax-rs-json-mapper` | objects as JSON through the mapper: views, entities by identity |
+| `scala-ee-jax-rs-json-mapper-cdi` | from 1.2 on: `cdiValidate` finds a type the mapper cannot map |
 | `scala-ee-jax-rs-validation` | `@Valid` on parameters, violations as problem documents |
 | `scala-ee-jax-rs-time` | `java.time` values as parameters |
 | `scala-ee-jax-rs-servlet` | the application behind a servlet |
@@ -125,6 +127,14 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 |---|---|
 | `scala-ee-websocket-api` | the annotations, `Session`, `CloseReason`, the handshake hook |
 | `scala-ee-websocket` | the protocol and the deployment on Servlet |
+| `scala-ee-websocket-live` | from 1.2 on: the contract of live models and their client; the client also in the browser |
+| `scala-ee-websocket-live-server` | from 1.2 on: the sources of live models and their endpoint |
+
+## Dev
+
+| Module | What it holds |
+|---|---|
+| `sbt-scala-ee-dev` | from 1.2 on: the sbt plug-in with `dev` and `bundle` |
 
 ## UI
 
@@ -139,6 +149,13 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 | `scala-ee-ui-javafx`, `-javafx-controls`, `-javafx-richtext`, `-javafx-terminal` | JVM, native image | JavaFX's nodes and controls on the same kernel |
 | `scala-ee-ui-testkit`, `scala-ee-ui-browser-testkit` | JVM, Scala.js | trees and nodes without a DOM, for tests |
 | `scala-ee-ui-rules` | Scalafix | the rules that move scalajs-ui 1.1 code |
+
+From 1.2 on `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-viewport`, `-controls`, `-webauthn` and
+`-browser-testkit` are built for the JVM too, where a server renders the pages, and there is one more:
+
+| Module | Platforms | What it holds |
+|---|---|---|
+| `scala-ee-ui-remote` | JVM, Node.js | pages that live on the server, with the browser's program that shows them |
 
 The rich text editor Ember builds on UI; its modules are listed in
 [its guide](../guides/ui/ember.md#the-build).

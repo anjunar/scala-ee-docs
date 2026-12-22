@@ -102,6 +102,16 @@ A block that is shown closed, such as the imports of a page's examples, stands i
 An example is a complete sbt build under `examples/<name>/` with a `check.sbt-commands` file, the commands
 `examplesCheck` runs in it. A guide's examples can share one build with a module per topic.
 
+### What is not released yet
+
+The pages describe the released versions. A section about a feature that waits for a release begins with the note that
+[What 1.2 brings](content/en/start/next.md) shows, and its code comes from `examples/next` or `examples/ui-remote`. These two
+need snapshots of the members in the local Ivy repository, so `examplesCheck` leaves out a build with a file `unreleased`;
+`sbt --server -Ddocs.unreleased=true examplesCheck` includes it.
+
+With the release: delete the two `unreleased` files, name the released versions in both builds, remove the notes
+(`grep -rn "not released yet" content`), look through `reference/` and `start/family.md`, and take `start/next.md` out.
+
 ## Live examples
 
 The pages of the UI part run their examples on the site. On GitHub such an example is a link there; the link's title

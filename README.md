@@ -54,6 +54,7 @@ From those 13 lines:
 | **[Overview](content/en/index.md)** | The core thesis, verified numbers, and interactive architecture map |
 | **[Quickstart](content/en/start/quickstart.md)** | Empty directory to full-stack REST server, browser UI, and contract test (~15 min) |
 | **[The family](content/en/start/family.md)** | All 12 libraries, their Jakarta EE counterparts, and the platform support matrix |
+| **[What 1.2 brings](content/en/start/next.md)** | What is written and not released yet, page by page, and how to try it now |
 | **[Tutorial](content/en/tutorial/index.md)** | A real multi-language blog in nine chapters — from aggregates to three server runtimes |
 | **[Background](content/en/background/index.md)** | [Architectural decisions](content/en/background/decisions.md), [measured benchmarks](content/en/background/platforms.md), and [Scala EE beside Jakarta EE](content/en/background/jakarta-ee.md) |
 | **[Reference](content/en/reference/index.md)** | [Annotations](content/en/reference/annotations.md), [build plug-ins](content/en/reference/build.md), [diagnostic codes](content/en/reference/diagnostics.md), and [modules](content/en/reference/modules.md) |
@@ -87,7 +88,7 @@ From those 13 lines:
 
 | Library | Repository | Role |
 |---|---|---|
-| **[UI](content/en/guides/ui/index.md)** | [scala-ee-ui](https://github.com/anjunar/scala-ee-ui) | 30 pages: fine-grained Property UI kernel for Browser, Node.js SSR, and JavaFX |
+| **[UI](content/en/guides/ui/index.md)** | [scala-ee-ui](https://github.com/anjunar/scala-ee-ui) | 31 pages: fine-grained Property UI kernel for Browser, Node.js SSR, and JavaFX |
 | **[Rich text](content/en/guides/ui/ember.md)** | [scala-ee-ui-ember](https://github.com/anjunar/scala-ee-ui-ember)| 21 pages with live editors for `Ember 3.5` |
 
 ### Complete example application
@@ -105,6 +106,8 @@ compiled and tested on every check — no page can drift out of sync with the li
 * [`examples/quickstart`](examples/quickstart) — the quickstart's shared model/contract, server, browser app, and tests
 * [`examples/guides`](examples/guides) — dedicated compiled modules and test suites for every guide
 * [`examples/blog`](examples/blog) — the complete nine-chapter tutorial application
+* [`examples/next`](examples/next) and [`examples/ui-remote`](examples/ui-remote) — what the pages show of 1.2, against
+  snapshots of the libraries until it is released
 
 ## Working on the docs
 

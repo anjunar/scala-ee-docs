@@ -149,6 +149,81 @@ Without JavaScript the link works as well, since the server renders the page it 
 The link carries the class `active` while its page, or a page below it, is shown; `activeClass` names another. The link to
 `/` is active on the start page only. `href` follows the base path and the current language.
 
+## Pages as a contract
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+The pages of an application can be a trait, as a REST service is one: a method per page, with what its address carries as
+parameters.
+
+```scala src=next/server/src/main/scala/next/Pages.scala#pages-imports
+import com.anjunar.scalaee.ui.router.{At, Page, PageContract, QueryValue, RouteFailure, RouterConfig}
+```
+
+```scala src=next/server/src/main/scala/next/Pages.scala#pages-contract
+final case class Filter(q: String = "", page: Int = 1) derives QueryValue
+
+trait Pages:
+  @At("/")
+  def tasks(filter: Filter = Filter()): Page
+
+  @At("/tasks/:id")
+  def task(id: UUID): Page
+
+  @At("/not-found", status = 404)
+  def notFound: Page
+
+object Pages extends PageContract[Pages]
+```
+
+One class makes the pages. A method answers the component once its data is there; it finds the `RouteContext` as a `using`
+value when it needs one:
+
+```scala src=next/server/src/main/scala/next/Pages.scala#pages-implementation
+final class TaskPages(store: Store)(using ExecutionContext) extends Pages:
+  def tasks(filter: Filter): Page = store.search(filter.q, filter.page).map(new TaskListPage(_, filter))
+  def task(id: UUID): Page        = store.read(id).map(new TaskPage(_))
+  def notFound: Page              = Future.successful(new NotFoundPage)
+```
+
+The router's table comes from it, and an error page is named by its method as well:
+
+```scala src=next/server/src/main/scala/next/Pages.scala#pages-router
+val config = RouterConfig(
+  renderErrorsOnServer = true,
+  onFailure =
+    case RouteFailure.NotMatched(_) => Some(Pages(_.notFound).path)
+    case _                          => None
+)
+
+def router(store: Store, url: String)(using ExecutionContext): Router =
+  new Router(Pages.routes(new TaskPages(store)), url, config)
+```
+
+A link is a call of its page. So are `Router.navigate`, `Router.replace`, `hrefFor` and `localizedPath`:
+
+```scala src=next/server/src/main/scala/next/Pages.scala#pages-links
+tasks.foreach { task =>
+  li { routerLink(Pages(_.task(task.id.get))) { text(task.title) {} } }               // /tasks/0193…
+}
+routerLink(Pages(_.tasks(filter.copy(page = filter.page + 1)))) { text("Next") {} }  // /?q=tea&page=2
+```
+
+Take a page out of the trait, or change what it needs, and every link to it is a compile error. An address whose values cannot
+be read, `/tasks/abc` where a `UUID` belongs, is answered as "not found" before a page loads anything.
+
+| Parameter | Stands in the address as |
+|---|---|
+| named in the path, `:id` | a segment; `*path` at the end is the rest of the path |
+| any other | a parameter of the query. An `Option` may be missing, a `Seq` repeats, and a default that a link leaves out stays out |
+| `String`, `Int`, `Long`, `Boolean`, `UUID` | what it says |
+| an enum that `derives PathValue`, a case class that `derives QueryValue` | its case; its members, each a parameter of the query |
+| of any other type | what a given `PathValue.of(write)(read)` makes of it |
+
+`@At("/tasks/:id", inside = "tasks")` puts a page into the outlet of another, see [below](#pages-inside-pages). Routes and links
+with a path as text stay.
+
 ## Pages inside pages
 
 ```scala src=guides/ui/src/main/scala/guides/ui/demo/Routing.scala#pages

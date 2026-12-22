@@ -80,6 +80,26 @@ ones of [Scala EE Validation](../../validation/index.md), so the server checks t
 `@Size` counts the characters of the Markdown, not those a reader sees. A limit on the words belongs into
 [a rule of the editor](extensions.md#a-rule).
 
+## Name the member by a selector
+
+> [!IMPORTANT]
+> New in Ember 3.8, which is not released yet.
+
+In a form over a model the editor takes a selector, as `input` does:
+
+```scala src=next/server/src/main/scala/next/PostForm.scala#editor
+form(post) {
+  input(_.title) {}
+  editor(_.body) { basePlugin() }       // post.body, as input(_.title) is post.title
+}
+```
+
+A member that the model does not have is a compile error, and so is one that holds no text; `editor("body")` finds that out when
+the page is shown. The braces have to be there, also when they are empty. The name stays for a form whose fields are not known at
+compile time, and for an editor without a form.
+
+With Scala EE UI 1.2 a server [on the JVM](../rendering.md#on-the-jvm) renders the editor as well.
+
 ## Without JavaScript
 
 The server renders a `textarea` with the name of the property and the Markdown in it. It can be filled in and sent before any

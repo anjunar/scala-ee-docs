@@ -55,7 +55,11 @@ lazy val orm = project
 ```
 
 The ORM's plugin adds `ormValidate`, which checks the mapping at build time without a database, and `ormVerify` and
-`ormMigrationPreview`, which compare it with one (`ormVerifyUrl`).
+`ormMigrationPreview`, which compare it with one (`ormVerifyUrl`). From [1.2](../../start/next.md) on `ormValidate` runs
+before the tests, `run` and `package` by itself; in 1.1 a build asks for it with
+`ormValidateOn := Set("test", "package")`.
+
+On PostgreSQL 1.1.0 needs version 19. From 1.2 on, which is not released yet, 15 and later are enough.
 
 | Artifact | What it adds |
 |---|---|
@@ -331,6 +335,51 @@ assertEquals(db.session(Session.current.find[Product](coffee.id.get)), None) // 
 In a transaction, `s.get[Account](id, LockWait.Wait)` locks the root's row before it loads; `query.forUpdate` with
 `skipLocked` takes the next free job. A failed statement marks the transaction rollback-only. On SQLite a writing
 transaction holds the database's write lock.
+
+## Live queries
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+`live` runs its body now, and again after each commit that changed something of what the body read, until its answer, a
+`LiveQuery`, is closed:
+
+```scala src=next/server/src/main/scala/next/LiveQueries.scala#live
+val open = database.live:                    // runs now, and after each commit that changed what it read
+  val tasks = Session.current.query[Task].orderBy(_.id.asc).list
+  show(tasks.map(_.title.get))
+```
+
+Nothing in the body says what it depends on. It is an ordinary piece of code in a read-only session of its own, and the
+session notes what it reads: an aggregate read by its id counts by that id, every other query by the tables it names. So a
+page that shows one order sleeps through the changes of all others, and a list runs again for each change of its table. It
+makes no difference who committed, a `save`, a bulk statement, `execute` or a cascade, as long as it was this process.
+
+* The body never runs on the caller's thread and never twice at the same time. The last run always began after the last
+  commit.
+* After a run the query rests for 50 ms, so a hundred commits in a row are a few runs. A body is told how things are, not
+  what happened.
+* Four live queries of a database run at a time and the others wait, so that they leave connections for the requests.
+  `db.liveSettings` has both numbers.
+* It only reads: `save` and the bulk statements are refused in it. One that throws is reported and runs again later.
+* `db.liveIn(SessionScope(tenant = Some(t)))` does the same for a tenant, which changes of the others do not wake.
+
+What it is for is a page that shows the result: a [live model](../websocket/index.md#a-model-from-the-database) or a page of
+[UI Remote](../ui/remote.md#a-page-that-follows-the-database). `Database.onChange` tells of each commit as a `DataChange`, for a
+cache for instance.
+
+### Several servers
+
+A process hears its own commits only. On PostgreSQL a relay tells the other servers of the application, with `LISTEN` and
+`NOTIFY`:
+
+```scala src=next/server/src/main/scala/next/LiveQueries.scala#relay
+ChangeRelay(database, source)                // on each server, for as long as it runs
+```
+
+It sends the names of tables and ids, no values, after the commit. It needs a connection of its own that reaches the server
+itself: PgBouncer's transaction mode does not carry a `LISTEN`. For anything else that changes the data, `db.changed(…)` puts
+in what it did.
 
 ## Texts in several languages
 

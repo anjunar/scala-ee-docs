@@ -114,6 +114,29 @@ The handler gets a `UiEvent`:
 `onWindowKeyDown` listens on the whole window while the component lives, for shortcuts such as Escape. Handlers are only
 registered in a browser; a server render passes over them.
 
+## Keys and prevented defaults
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+Which keys a handler wants, and whether the browser should do nothing with an event, can be said where the handler is:
+
+```scala src=next/server/src/main/scala/next/Keys.scala#keys
+onKey("ArrowDown", "Ctrl+s") { event =>            // only these keys arrive, and the browser does nothing with them
+  last.set(event.details.key)
+}
+on("contextmenu", preventDefault = true) { event =>
+  last.set(s"at ${event.details.x}, ${event.details.y}")
+}
+```
+
+`onKey` takes the names of `KeyboardEvent.key`, with what is held before them: `Ctrl+s`, `Shift+Enter`. Any other key stays the
+browser's. `event.details` is what the event says, without the browser's own type: `key`, `code`, `x`, `y`, `button`, and
+`alt`, `ctrl`, `meta`, `shift`.
+
+In a page of [UI Remote](remote.md) this is the only way to prevent a default: its handlers run on the server, when the browser
+has long acted.
+
 ## An action that takes time
 
 A click that calls the server shows that it is under way, refuses a second click, and reports the end:

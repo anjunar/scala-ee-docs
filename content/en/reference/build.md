@@ -2,7 +2,7 @@
 
 Four libraries provide sbt plug-ins that shift reflection and deployment checks into the build: **Reflection** emits
 static class descriptors, **CDI** validates the dependency graph, **Validation** verifies constraints and message keys,
-and **ORM** checks entity mappings and previews schema migrations. Add them in `project/plugins.sbt` and enable them
+and **ORM** checks entity mappings and previews schema migrations. A fifth, **Dev**, comes with 1.2. Add them in `project/plugins.sbt` and enable them
 explicitly per module.
 
 | Plug-in | Coordinates | Enable with | Needs |
@@ -11,6 +11,7 @@ explicitly per module.
 | `ScalaEeCdiPlugin` | `"com.anjunar" % "sbt-scala-ee-cdi"` | `.enablePlugins(ScalaEeCdiPlugin)` | Reflection's, which it enables |
 | `ScalaEeValidationPlugin` | `"com.anjunar" % "sbt-scala-ee-validation"` | `.enablePlugins(ScalaEeValidationPlugin)` | Reflection's, which it enables |
 | `ScalaEeOrmPlugin` | `"com.anjunar" % "sbt-scala-ee-orm"` | `.enablePlugins(ScalaEeOrmPlugin)` | Reflection's, enabled beside it |
+| `ScalaEeDevPlugin`, `ScalaEeBundlePlugin` | `"com.anjunar" % "sbt-scala-ee-dev"`, from 1.2 on | `.enablePlugins(ScalaEeDevPlugin)`, `.enablePlugins(ScalaEeBundlePlugin)` | |
 
 The plug-ins of Reflection, CDI and Validation add their member's library modules to `libraryDependencies`, in the
 plug-in's own version; the `…ManagedDependencies` and `…Version` keys change that. The ORM's plug-in resolves only its
@@ -70,7 +71,7 @@ build.
 | Key | Kind | Default | What it does |
 |---|---|---|---|
 | `ormValidate` | task | | Checks the mapping of every root in a forked JVM, without a database; fails on any finding (ORM001 to ORM009). |
-| `ormValidateOn` | setting | empty | The tasks that run `ormValidate` first: `test`, `package`. |
+| `ormValidateOn` | setting | empty; from 1.2 on `Set("test", "package", "run")` | The tasks that run `ormValidate` first. In 1.1 `test` and `package` can be named, and `test` means that task alone, not `testFull`. |
 | `ormRoots` | setting | empty (every concrete `Root`) | The root classes to check, by full name. |
 | `ormVerify` | task | | `ormValidate`, then every statement of every root prepared against `ormVerifyUrl` and the schema compared (ORM101, ORM102). |
 | `ormVerifyUrl` | setting | `SCALA_EE_ORM_URL` | The JDBC URL of `ormVerify` and `ormMigrationPreview`. |
@@ -79,7 +80,75 @@ build.
 | `ormVersion` | setting | the plug-in's | The version of `scala-ee-orm-validator`. |
 | `ormManagedDependencies` | setting | `true` | Resolves the validator. |
 
-The codes these checks report are listed under [diagnostics](diagnostics.md).
+## Dev
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../start/next.md) says how to try it.
+
+One plug-in with two parts. `ScalaEeDevPlugin` belongs to the module of the server:
+
+```sbt src=next/project/plugins.sbt#dev-plugin
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0-SNAPSHOT")
+```
+
+```sbt src=next/build.sbt#dev
+lazy val server = project
+  .in(file("server"))
+  .enablePlugins(ScalaEeReflectionPlugin, ScalaEeDevPlugin)
+  .settings(
+    // What the browser loads: built before the server starts, and again after a change of it.
+    devPage  := Def.uncached { val _ = (client / Compile / fastLinkJS).value },
+    // Files to watch that are not sources of the build.
+    devFiles += (ThisBuild / baseDirectory).value.toGlob / "public" / "*.html"
+  )
+```
+
+`sbt dev` builds the application, starts its server and watches the sources. After a change it builds what the change touches,
+starts the server again if the server is part of that, and reloads the pages that are open. When the build fails, the
+compiler's message stands over the page, and the version before goes on running. The server has to read its port from the
+environment variable `PORT`; the browser talks to a proxy on `devPort` that waits while the server starts.
+
+| Key | Kind | Default | What it does |
+|---|---|---|---|
+| `dev` | command | | Builds, starts, watches; Enter or Ctrl+C ends it with the server. `sbt "dev server"` names the module where several have one. |
+| `devPage` | task | nothing | Builds what the browser loads. |
+| `devServer` | task | the module's main class, with the options and variables of `run` | How the server is started: any process, such as Node.js. |
+| `devCheck` | task | nothing | Checks nobody should wait for. They run once the pages were reloaded, and a failure is shown over them. |
+| `devFiles` | setting | none | Files to watch beside the sources. |
+| `devPort`, `devHost` | setting | `8080`, `127.0.0.1` | Where `sbt dev` listens. |
+| `devPortVariable` | setting | `PORT` | The variable that tells the server its port. |
+| `devJavaOptions` | setting | for a fast start | Options of the server's JVM, before those of `run`. |
+
+`ScalaEeBundlePlugin` belongs to the module of the browser's program:
+
+```sbt src=next/build.sbt#bundle
+lazy val client = project
+  .in(file("client"))
+  .enablePlugins(ScalaJSPlugin, ScalaEeBundlePlugin)
+  .settings(
+    scalaJSUseMainModuleInitializer := true,
+    scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.ESModule)),
+    bundleAssets += (ThisBuild / baseDirectory).value / "public", // index.html, style sheets, pictures
+    bundlePath   := "js",                                         // where index.html looks for the program
+    bundleLimit  := Some(100_000)                                 // bytes, compressed with Brotli
+  )
+```
+
+`sbt client/bundle` links the program in full, minifies it with esbuild and compresses every file with Brotli and gzip, for a
+server that [sends them so](../guides/servlet/index.md#send-files-compressed). It prints the sizes and fails above the limit.
+npm is not needed.
+
+| Key | Kind | Default | What it does |
+|---|---|---|---|
+| `bundle` | task | | Writes the bundle and gives its directory. |
+| `bundleProgram` | task | what `fullLinkJS` writes | The directory of the program. |
+| `bundlePath` | setting | the top | Where the program lies in the bundle. |
+| `bundleAssets` | setting | none | Directories whose files go into the bundle as they are. |
+| `bundleDirectory` | setting | `target/bundle` of the module | Where the bundle is written. |
+| `bundleMinify` | setting | `true` | Whether esbuild minifies the program. |
+| `bundleLimit` | setting | none | The bytes the program may have, compressed with Brotli. |
+
+The codes that the checks of Reflection, CDI, Validation and the ORM report are listed under [diagnostics](diagnostics.md).
 
 <!-- pages: written by docsSync -->
 

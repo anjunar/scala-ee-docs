@@ -256,6 +256,11 @@ for the client:
 * A client's mapper declares no version. A declared version is never read from a document, so the client would keep
   its own and every save would be stale.
 
+A type that the mapper cannot write or read is found when it is used, in 1.1 with a 500. From
+[1.2](../../start/next.md) on, which is not released yet, the deployment fails for it and names the method, the member and
+its type. With the module `scala-ee-jax-rs-json-mapper-cdi` beside `scala-ee-jax-rs-cdi`, `cdiValidate` finds it in the
+build.
+
 ## Errors
 
 An exception a method throws goes to the nearest `ExceptionMapper` by the exception's class. A problem document of
@@ -404,6 +409,68 @@ The other forms of Jakarta's client are there too:
   `Future`s, as RESTEasy's proxies do.
 * `ClientBuilder` sets `connectTimeout`, `proxy(host, port)` and `maxResponseBytes`; `client.close()` ends a client.
 
+## Streams of events
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+A method that returns an `EventStream[T]` tells its clients what happens, as server-sent events (`text/event-stream`), for as
+long as they listen. It is a method of the contract like any other:
+
+```scala src=next/server/src/main/scala/next/Events.scala#events-imports
+import com.anjunar.scalaee.rs.sse.{EventHub, EventReader, EventStream, SseEvent}
+```
+
+```scala src=next/server/src/main/scala/next/Events.scala#events-contract
+@Path("/notices") @Produces("application/json")
+trait NoticesApi:
+  @GET @Path("/new")
+  def added(): EventStream[Notice]
+```
+
+The server publishes through an `EventHub`, from wherever it happens, and every open stream gets it:
+
+```scala src=next/server/src/main/scala/next/Events.scala#events-server
+class NoticesResource extends NoticesApi:
+  def added(): EventStream[Notice] = Notices.hub.events
+
+object Notices:
+  val hub = new EventHub[Notice]                 // publish from anywhere: every open stream gets it
+
+  def publish(notice: Notice): Unit = hub.publish(notice)
+```
+
+A client opens the stream and is told of each event, in a browser as on the JVM. `open.close()` ends it:
+
+```scala src=next/server/src/main/scala/next/Events.scala#events-client
+val open = notices.events(_.added()).foreach(notice => list.add(notice.text.get))
+```
+
+A connection that is lost is made again by itself, after a second at first and at most every half minute. An `EventReader` is
+told of that too, so that a page can show it:
+
+```scala src=next/server/src/main/scala/next/Events.scala#events-reader
+notices.events(_.added()).open(new EventReader[Notice]:
+  def onEvent(event: SseEvent[Notice]): Unit    = list.add(event.data.text.get)
+  override def onOpen(): Unit                   = status.set("live")         // at first, and after each loss
+  override def onLost(cause: Throwable): Unit   = status.set("connecting")   // it comes back by itself
+  override def onError(cause: Throwable): Unit  = status.set("refused")      // a 401, a 404: it does not
+)
+```
+
+* The data is JSON through the mapper, under the method's `@UseView`; a `String` goes as text.
+* **Nothing is missed** when the hub keeps some events and the method gives them: `new EventHub[Notice](keep = 100)`, and
+  `hub.eventsAfter(last, missed = Some(…))` with `@HeaderParam("Last-Event-ID") last: Option[String]`. The client sends that
+  header by itself when it comes back; `missed` goes to one that was away for too long.
+* `EventStream { sink => … }` makes a stream of your own. What the function answers runs once when the stream is over.
+* **Publish after the commit.** Inside a transaction of the ORM, `Session.current.afterCommit(…)` does that.
+* **One stream per page.** A browser keeps six connections to one origin with HTTP/1.1, for all its tabs together, and a
+  stream holds one of them.
+* Who may listen is decided when the stream is opened. The hub belongs to one process: an application on several servers
+  publishes on each.
+
+Jakarta's `Sse`, `SseEventSink` and `SseBroadcaster` are not there. They could not stand in a contract that both sides use.
+
 ## Testing
 
 The test kit serves the application on an in-memory floor. Its client calls it in the same process, on every
@@ -534,7 +601,7 @@ A client sends a `/` inside a path parameter as `%2F`. Servlet's server refuses 
   `FiniteDuration` replaces timeout longs, and Reflection's `Type` replaces `Class` / `java.lang.reflect.Type`.
 * **Intentionally omitted:** `ContextResolver`, `RuntimeDelegate`, SPI service lookups, XML / JAXB, Jackson / JSON-B,
   EJB, and `@RolesAllowed` (authorization lives cleanly in request filters). Sub-resource locators, `ResourceContext`,
-  SSE, and `EntityPart` are not implemented yet.
+  and `EntityPart` are not implemented yet; server-sent events come with 1.2, as [`EventStream`](#streams-of-events).
 * **Additions:** public inspectable resource model, typed parameter binders, deployment reports, RFC 9457 problem
   details, JSON Mapper views and prepared merges, in-memory `RestTestKit`, compiler-checked `Links.to`, and out-of-HTTP
   method invocation.

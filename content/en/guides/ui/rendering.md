@@ -1,6 +1,6 @@
 # Rendering on the server
 
-The same tree renders twice: on Node.js as HTML, so that the page is there before any script has run, and in the browser,
+The same tree renders twice: on the server as HTML, so that the page is there before any script has run, and in the browser,
 which takes the HTML over instead of building it again.
 
 <details><summary>Imports</summary>
@@ -31,7 +31,8 @@ import org.scalajs.dom
 | `UiServer.renderToStringAsync(environment, timeoutMs)(component)` | Node.js | the same, after every loader and `fetch` has answered; fails after ten seconds |
 | `UiBrowser.boot(document, environment)(component)(fallback)` | browser | claims the server's HTML, then the page is live |
 
-An application without a server uses the first and needs nothing else of this page.
+An application without a server uses the first and needs nothing else of this page. `UiServer` runs on Node.js, and from 1.2 on
+also [on the JVM](#on-the-jvm).
 
 ## The whole document
 
@@ -113,6 +114,35 @@ difference is found.
 
 The host around it is yours: a few lines of Node.js with `node:http`, a servlet on the JVM, or, in a native image, the
 engine inside the process. [The blog tutorial](../../tutorial/index.md) builds one.
+
+## On the JVM
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+A server on the JVM, or in its native image, renders the pages itself, without a JavaScript engine. The browser's modules are
+built for the JVM too, so the pages compile as they are, event handlers included. The project of the pages gets a JVM row beside
+the one for Scala.js, and the server depends on that.
+
+```scala src=next/server/src/main/scala/next/Pages.scala#jvm-render
+/** The page at `url` as HTML, on the JVM or in its native image: any number at a time. */
+def html(url: String, store: Store): Future[String] =
+  val environment        = UiServer.environment()
+  given ExecutionContext = environment.executionContext          // the page's futures continue in its own turns
+  UiServer.renderToStringAsync(environment)(new Document(url, store))
+```
+
+Many pages render at once, each in turns of its own. `environment.executionContext`, given to the page, keeps its futures in
+them; on Node.js it makes no difference. The markup is the one Node.js writes, and the browser takes it over the same way.
+
+* While it renders, the page must not call the browser (`dom.window`, `js.JSON`), as on Node.js. In place of
+  `encodeURIComponent` there is `UriComponent.encode`.
+* A mutable value in an `object` is shared by all pages that render at the time.
+* A whole `Double` is written `1.0` on the JVM and `1` in JavaScript. A page that shows one formats it.
+* A native image has only the languages it is built with. For the calendar's names in German and English:
+  `-H:+UnlockExperimentalVMOptions -H:IncludeLocales=de,en`.
+
+A page can also stay on the server, for as long as somebody looks at it: [UI Remote](remote.md).
 
 ## What only the browser knows
 

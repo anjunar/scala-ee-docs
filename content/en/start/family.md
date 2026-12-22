@@ -44,7 +44,7 @@ Every library runs on the JVM. **Native image** denotes GraalVM `native-image` w
 | Security | yes | yes | yes | – |
 | Mail | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
-| UI | JavaFX | JavaFX | SSR | yes |
+| UI | JavaFX; SSR from 1.2 on | JavaFX; SSR from 1.2 on | SSR | yes |
 
 A dash (`–`) marks a platform the library does not target or has not been verified on; Security inside a GraalVM native
 image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection and CDI also publish
@@ -75,12 +75,15 @@ and UI are at 1.1.1 since December 2026 and work with the others at 1.1.0.
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
-This documentation covers **1.1**; every snippet and example build is compiled and tested against the released 1.1.0
-artifacts on every build of the site. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
+**1.2** is written and not released yet; [what it brings](next.md) lists what is new and how to try it. It adds a thirteenth
+member, an sbt plug-in for development and for the browser's bundle ([Dev](../reference/build.md#dev)).
+
+This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against the released 1.1.0
+artifacts; the ones marked as 1.2 are compiled against its snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
 version of its own and is on Maven Central as 3.5.0.
 
 <!-- pages: written by docsSync -->
 
 ---
 
-[← Quickstart](quickstart.md) · [Contents](../SUMMARY.md) · [A blog, step by step →](../tutorial/index.md)
+[← Quickstart](quickstart.md) · [Contents](../SUMMARY.md) · [What 1.2 brings →](next.md)

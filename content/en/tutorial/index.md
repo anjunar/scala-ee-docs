@@ -47,4 +47,4 @@ recipes on a single library? Jump into the [guides](../guides/index.md).
 
 ---
 
-[← The family](../start/family.md) · [Contents](../SUMMARY.md) · [1. The model →](model.md)
+[← What 1.2 brings](../start/next.md) · [Contents](../SUMMARY.md) · [1. The model →](model.md)

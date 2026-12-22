@@ -292,7 +292,7 @@ and violated constraint:
 > [!NOTE]
 > Before launching the server, `cdiValidate` verifies the whole deployment in a forked JVM. Its warning `C301` about
 > `@Path` on the trait `TasksApi` is harmless: CDI notes that it ignores annotations on traits, whereas JAX-RS
-> intentionally reads `@Path` from the shared contract trait.
+> intentionally reads `@Path` from the shared contract trait. From 1.2 on it is no longer given.
 
 ## 4. The page
 

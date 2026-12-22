@@ -1,0 +1,9 @@
+target/
+.bsp/
+.idea/
+.sbt/
+public/js/
+dist/
+*.db
+*.db-shm
+*.db-wal

@@ -145,7 +145,12 @@ docsSync := Def.uncached {
 examplesCheck / aggregate := false
 examplesCheck := Def.uncached {
   val log    = streams.value.log
-  val builds = Option(examplesDirectory.value.listFiles()).toSeq.flatten.filter(dir => (dir / "build.sbt").isFile).sortBy(_.getName)
+  // A build of code that waits for a release, `examples/<name>/unreleased`, needs snapshots of the members.
+  val (waiting, builds) = Option(examplesDirectory.value.listFiles()).toSeq.flatten
+    .filter(dir => (dir / "build.sbt").isFile)
+    .sortBy(_.getName)
+    .partition(dir => (dir / "unreleased").exists && !sys.props.get("docs.unreleased").contains("true"))
+  waiting.foreach(dir => log.warn(s"examplesCheck: ${dir.getName} waits for a release; -Ddocs.unreleased=true checks it against local snapshots"))
   builds.foreach { dir =>
     val commands = IO.readLines(dir / "check.sbt-commands").map(_.trim).filter(line => line.nonEmpty && !line.startsWith("#"))
     log.info(s"examplesCheck: ${dir.getName}: sbt ${commands.mkString("; ")}")

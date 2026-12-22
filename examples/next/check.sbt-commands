@@ -1,0 +1,3 @@
+# What examplesCheck runs in this build, one sbt command per line.
+server/testFull
+client/fastLinkJS

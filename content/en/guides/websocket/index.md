@@ -136,6 +136,84 @@ describe. `discover("package")` finds the endpoints of a package in place of `ad
 | A quiet connection | none of its own; Servlet's `ServerOptions.UpgradeIdleTimeout` | `setIdleTimeout`, which says goodbye with 1001 |
 | A client that takes nothing | Servlet's `ServerOptions.WriteTimeout`, 30 s | the server's options |
 
+## Live models
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+A live model is an object of [properties](../property/index.md) that the server holds. A page has a copy of its own, whose
+properties are set as the server's are, so whatever the page binds to them follows. The page writes no code for messages.
+
+The contract is a trait for both sides:
+
+```scala src=next/server/src/main/scala/next/Boards.scala#live-contract
+final class Board:
+  val title = Property("")
+  val tasks = ListProperty[Task]()
+
+@Live
+trait Boards:
+  def board: LiveModel[Board]
+
+object Boards extends LiveContract[Boards]
+```
+
+On the server a `LiveSource` holds the model. `update` hands it out, from any thread, and sends what differs afterwards to
+everybody who follows:
+
+```scala src=next/server/src/main/scala/next/Boards.scala#live-source
+val board = LiveSource(new Board, mapper)
+
+def rename(title: String): Unit = board.update(_.title.set(title))   // everybody who follows the board sees it
+```
+
+The endpoint says what a connection may follow. A method that throws a `LiveRefusedException` tells the client why it may not:
+
+```scala src=next/server/src/main/scala/next/Boards.scala#live-endpoint
+@ServerEndpoint("/live")
+class BoardsEndpoint extends LiveEndpoint(Boards, LiveBoards.mapper):
+  def models(session: Connection): Boards = new Boards:                // who may follow what is decided here
+    def board: LiveModel[Board] = LiveBoards.board
+```
+
+The client is the same in a browser, on Node.js and on the JVM:
+
+```scala src=next/server/src/main/scala/next/Boards.scala#live-client
+val live      = new LiveClient[Boards](address, LiveBoards.mapper)
+val following = live.follow(_.board, board)                        // board.title follows the server's from now on
+```
+
+`_.board` is a call that the compiler checks, with its parameters where it has some: `_.board(id)`. `LiveSources` holds a source
+for each such key while somebody follows it.
+
+* **It goes one way.** A page that wants a change calls the [REST contract](../jax-rs/index.md), and the model that changes is
+  the answer to everybody.
+* **Only the difference is sent**, as JSON, once for each `update`. A slow client sees fewer steps, not a growing queue.
+* **A lost connection** is made again by itself, and the client then gets the whole state. `following.state` says how it is.
+* Everybody who follows a source sees the same. What only some may see is another source, with a view of its own.
+* On a page that the server rendered, `follow` belongs [after the hydration](../ui/rendering.md#what-only-the-browser-knows).
+
+| Artifact | What it adds |
+|---|---|
+| `scala-ee-websocket-live` | the contract and the client |
+| `scala-ee-websocket-live-server` | the sources and the endpoint |
+
+### A model from the database
+
+A source that is fed takes its model from something that runs while somebody looks at it. A
+[live query](../orm/index.md#live-queries) of the ORM is that:
+
+```scala src=next/server/src/main/scala/next/Boards.scala#live-fed
+def ofDatabase(database: Database): LiveSource[Board] =
+  LiveSource.fed(new Board, mapper): board =>
+    database.live:                                                   // runs while somebody looks at the board
+      val tasks = Session.current.query[Task].orderBy(_.id.asc).list
+      board.update(_.tasks.setAll(tasks))
+```
+
+The first follower starts the query, and the last one who leaves ends it. A REST resource that saves a task has no line about
+the board, and still everybody sees it.
+
 ## Testing
 
 A test talks to the endpoint over a real socket, with the JDK's own client:
@@ -194,7 +272,7 @@ asynchronous.
 
 ## What differs from Jakarta EE
 
-* **Server endpoints only, text only.** There is no client API (`@ClientEndpoint`, `ContainerProvider`), no binary
+* **Server endpoints only, text only.** Apart from the client of [live models](#live-models), there is no client API (`@ClientEndpoint`, `ContainerProvider`), no binary
   messages, no encoders and decoders, no partial messages and no programmatic endpoints. A binary message from a client
   is answered with 1003.
 * **No subprotocols and no extensions.** The 101 names none, so clients send plain frames.

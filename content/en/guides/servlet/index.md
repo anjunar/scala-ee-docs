@@ -276,6 +276,23 @@ def logged(builder: HttpServer.Builder, log: String => Unit): HttpServer.Builder
 The format is Apache's `combined` by default; `common` or a pattern of Undertow's tokens (`%h %u %t "%r" %s %b %D`)
 choose another. `%t` is in UTC, and `%u` comes from the function `user`, since the core knows no user.
 
+### Send files compressed
+
+> [!IMPORTANT]
+> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+
+A build can compress the browser's files once, and better than a server could for each request. `precompressed` sends what
+it left beside each file, `main.js.br` (Brotli) or `main.js.gz`, to a client that accepts it:
+
+```scala src=next/server/src/main/scala/next/Files.scala#precompressed
+Servlets.deployment.setResourceManager(ResourceManager.directory(bundle).precompressed)
+```
+
+`ResourceHandler` takes such a `ResourceManager` too. Each form has an `ETag` of its own, and the answer says
+`Vary: Accept-Encoding`. [`sbt client/bundle`](../../reference/build.md#dev) writes such files. A compressed file that is
+more than two seconds older than its file is taken for an earlier version's and not sent, so copy both with their times. Do
+not call it for a directory that users write to: whoever stores `report.txt.gz` there decides what is sent for `report.txt`.
+
 ### Run behind a reverse proxy
 
 `ProxyPeerAddressHandler` takes the client's address from `Forwarded` or `X-Forwarded-*`, but only from the peers its

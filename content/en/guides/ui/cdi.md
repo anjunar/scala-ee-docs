@@ -221,4 +221,4 @@ place of a bean, for example a client that calls a [server in memory](server-cal
 
 ---
 
-[← Calling the server](server-calls.md) · [Contents](../../SUMMARY.md) · [Passkeys →](webauthn.md)
+[← UI Remote](remote.md) · [Contents](../../SUMMARY.md) · [Passkeys →](webauthn.md)
