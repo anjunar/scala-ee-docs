@@ -72,12 +72,15 @@ All twelve libraries are on Maven Central under `com.anjunar` with the MIT licen
 **1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
 and UI are at 1.1.1 since December 2026 and work with the others at 1.1.0.
 
+A thirteenth, [Transaction](../guides/transaction/index.md), is written for 1.2 and not released yet: one transaction over
+the ORM's database, mail and a second database, in the role of Jakarta Transactions.
+
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
 This documentation covers **1.1**; every snippet and example build is compiled and tested against the released 1.1.0
-artifacts on every build of the site. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
-version of its own and is on Maven Central as 3.5.0.
+artifacts on every build of the site; Transaction's against its snapshot. The [rich text](../guides/ui/ember.md) pages
+describe Ember, which has a version of its own and is on Maven Central as 3.5.0.
 
 <!-- pages: written by docsSync -->
 
