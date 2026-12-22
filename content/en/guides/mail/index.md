@@ -19,6 +19,9 @@ result in place of ambiguous exceptions.
 | Scala.js | yes | yes | the application's, on Node.js's `net` and `tls`, or the test kit's |
 | Scala Native | yes | yes, without SCRAM by default | the application's, or the test kit's |
 
+Maven Central has the artifacts for the JVM and Scala.js. Those for Scala Native are built and checked in the repository,
+but not published.
+
 ## The build
 
 ```sbt src=guides/build.sbt#mail

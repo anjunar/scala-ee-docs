@@ -7,7 +7,8 @@ JSPI), and the **browser** (Scala.js).
 
 Read the live site at **[docs.anjunar.com](https://docs.anjunar.com/en)** (with interactive examples, live rich-text
 editors, dependency explorer, and benchmarks), or browse every page directly here on GitHub via
-**[Contents](content/en/SUMMARY.md)**.
+**[Contents](content/en/SUMMARY.md)**. The family's entry on GitHub, with a link to every library, is
+**[anjunar/scala-ee](https://github.com/anjunar/scala-ee)**.
 
 ---
 

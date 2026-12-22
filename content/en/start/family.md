@@ -47,8 +47,8 @@ Every library runs on the JVM. **Native image** denotes GraalVM `native-image` w
 | UI | JavaFX | JavaFX | SSR | yes |
 
 A dash (`–`) marks a platform the library does not target or has not been verified on; Security inside a GraalVM native
-image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection, CDI, and Mail also publish
-artifacts for Scala Native.
+image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection and CDI also publish
+artifacts for Scala Native; Mail builds for it too, but is not published for it.
 
 ## How the members fit together
 
@@ -68,8 +68,12 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 ## Releases
 
-All twelve libraries are published together as **1.1.0** on Maven Central under `com.anjunar` with the MIT licence. One
-version number covers the entire family — every module and sbt plug-in shares it.
+All twelve libraries are on Maven Central under `com.anjunar` with the MIT licence. They share the minor version,
+**1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
+and UI are at 1.1.1 since December 2026 and work with the others at 1.1.0.
+
+The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
+library's own repository, and its discussions are the place for questions.
 
 This documentation covers **1.1**; every snippet and example build is compiled and tested against the released 1.1.0
 artifacts on every build of the site. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
