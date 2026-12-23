@@ -267,4 +267,4 @@ The components and the DSL are the same, the packages and the state are new, and
 
 ---
 
-[← Mail](../mail/index.md) · [Contents](../../SUMMARY.md) · [State →](state.md)
+[← Transaction](../transaction/index.md) · [Contents](../../SUMMARY.md) · [State →](state.md)

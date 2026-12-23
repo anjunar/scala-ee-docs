@@ -38,6 +38,7 @@
   - [Security](guides/security/index.md)
   - [WebSocket](guides/websocket/index.md)
   - [Mail](guides/mail/index.md)
+  - [Transaction](guides/transaction/index.md)
 - User interface
   - [UI](guides/ui/index.md)
     - The basics

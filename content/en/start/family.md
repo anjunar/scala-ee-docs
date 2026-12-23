@@ -73,6 +73,9 @@ All twelve libraries are on Maven Central under `com.anjunar` with the MIT licen
 **1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
 is at 1.1.1 and Servlet at 1.1.2 since December 2026; both work with the others at 1.1.0.
 
+A thirteenth, [Transaction](../guides/transaction/index.md), is written for 1.2 and not released yet: one transaction over
+the ORM's database, mail and a second database, in the role of Jakarta Transactions.
+
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 

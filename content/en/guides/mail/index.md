@@ -192,6 +192,10 @@ ends a row, `RetryLater` schedules it again with a growing pause, `Failed` stops
 stops it too, because sending again could deliver twice. The prepared mail's `Message-ID` lets a recipient's program
 recognize a duplicate if it is sent again by hand.
 
+The mail and the change it reports should also stand or fall together: an order saved without its confirmation is as
+wrong as a confirmation without its order. [Transaction](../transaction/index.md) is that table and that worker ready
+made, over the ORM.
+
 ### Several recipients, some refused
 
 By default one refused recipient sends nothing (`RecipientsRejected`). With `sendPartial = true` in the settings the
@@ -214,4 +218,4 @@ message goes to the others, and `Accepted.rejected` lists the refused ones.
 
 ---
 
-[← WebSocket](../websocket/index.md) · [Contents](../../SUMMARY.md) · [UI →](../ui/index.md)
+[← WebSocket](../websocket/index.md) · [Contents](../../SUMMARY.md) · [Transaction →](../transaction/index.md)
