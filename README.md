@@ -106,8 +106,8 @@ compiled and tested on every check — no page can drift out of sync with the li
 * [`examples/quickstart`](examples/quickstart) — the quickstart's shared model/contract, server, browser app, and tests
 * [`examples/guides`](examples/guides) — dedicated compiled modules and test suites for every guide
 * [`examples/blog`](examples/blog) — the complete nine-chapter tutorial application
-* [`examples/next`](examples/next) and [`examples/ui-remote`](examples/ui-remote) — what the pages show of 1.2, against
-  snapshots of the libraries until it is released
+* [`examples/ui-remote`](examples/ui-remote) — an application whose pages live on the server, on Scala EE Remote
+* [`examples/next`](examples/next) — what the pages show of 1.2, against snapshots of the libraries that are not released yet
 
 ## Working on the docs
 

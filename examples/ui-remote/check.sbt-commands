@@ -1,3 +1,5 @@
 compile
 cdiValidate
 ormValidate
+remoteCheck
+testFull

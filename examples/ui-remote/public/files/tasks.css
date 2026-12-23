@@ -1,5 +1,5 @@
 body { max-width: 34rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #1d1b20; }
-header a { color: inherit; font-weight: 600; text-decoration: none; }
+header a { margin-right: 1rem; color: inherit; font-weight: 600; text-decoration: none; }
 h1 { font-size: 1.6rem; overflow-wrap: anywhere; }
 ul { margin: 1.5rem 0; padding: 0; list-style: none; }
 li form { display: flex; gap: .6rem; align-items: baseline; padding: .4rem 0; border-top: 1px solid #ddd; }
@@ -9,3 +9,4 @@ textarea { min-height: 6rem; }
 button { margin: .6rem .6rem 0 0; padding: .4rem .9rem; font: inherit; }
 li :checked ~ a { color: #777; text-decoration: line-through; }
 .problem { display: block; margin: .2rem 0 0; color: #b3261e; }
+.table { display: flex; height: 30rem; }

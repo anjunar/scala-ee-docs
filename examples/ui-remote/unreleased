@@ -1,2 +1,0 @@
-This build needs versions that are not on Maven Central yet. `examplesCheck` leaves it out while this file is here, unless
-sbt runs with -Ddocs.unreleased=true.

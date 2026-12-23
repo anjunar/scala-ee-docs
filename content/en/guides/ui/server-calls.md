@@ -293,8 +293,8 @@ Without CDI, implement the trait `RenderRequest` and make a client for each rend
 
 ## The answers travel with the page
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> [!NOTE]
+> New in Scala EE UI 1.2.
 
 The browser builds the page that the server rendered once more, to take it over, and so makes the same calls again.
 `PageAnswers` spares them. It is a filter of the client, and the pages' code does not know of it. Both sides build the client of
@@ -376,4 +376,4 @@ private def page(): TestRoot =
 
 ---
 
-[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [UI Remote →](remote.md)
+[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [Scala EE Remote →](remote.md)

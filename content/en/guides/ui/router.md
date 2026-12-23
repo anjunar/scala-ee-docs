@@ -151,8 +151,8 @@ The link carries the class `active` while its page, or a page below it, is shown
 
 ## Pages as a contract
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> [!NOTE]
+> New in Scala EE UI 1.2.
 
 The pages of an application can be a trait, as a REST service is one: a method per page, with what its address carries as
 parameters.

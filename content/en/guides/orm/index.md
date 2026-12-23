@@ -365,7 +365,7 @@ makes no difference who committed, a `save`, a bulk statement, `execute` or a ca
 * `db.liveIn(SessionScope(tenant = Some(t)))` does the same for a tenant, which changes of the others do not wake.
 
 What it is for is a page that shows the result: a [live model](../websocket/index.md#a-model-from-the-database) or a page of
-[UI Remote](../ui/remote.md#a-page-that-follows-the-database). `Database.onChange` tells of each commit as a `DataChange`, for a
+[Scala EE Remote](../ui/remote.md#a-page-that-hears-of-changes). `Database.onChange` tells of each commit as a `DataChange`, for a
 cache for instance.
 
 ### Several servers

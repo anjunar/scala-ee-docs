@@ -2,7 +2,7 @@
 
 Four libraries provide sbt plug-ins that shift reflection and deployment checks into the build: **Reflection** emits
 static class descriptors, **CDI** validates the dependency graph, **Validation** verifies constraints and message keys,
-and **ORM** checks entity mappings and previews schema migrations. A fifth, **Dev**, comes with 1.2. Add them in `project/plugins.sbt` and enable them
+and **ORM** checks entity mappings and previews schema migrations. A fifth, **Dev**, builds, starts and reloads an application while it is written. Add them in `project/plugins.sbt` and enable them
 explicitly per module.
 
 | Plug-in | Coordinates | Enable with | Needs |
@@ -11,7 +11,7 @@ explicitly per module.
 | `ScalaEeCdiPlugin` | `"com.anjunar" % "sbt-scala-ee-cdi"` | `.enablePlugins(ScalaEeCdiPlugin)` | Reflection's, which it enables |
 | `ScalaEeValidationPlugin` | `"com.anjunar" % "sbt-scala-ee-validation"` | `.enablePlugins(ScalaEeValidationPlugin)` | Reflection's, which it enables |
 | `ScalaEeOrmPlugin` | `"com.anjunar" % "sbt-scala-ee-orm"` | `.enablePlugins(ScalaEeOrmPlugin)` | Reflection's, enabled beside it |
-| `ScalaEeDevPlugin`, `ScalaEeBundlePlugin` | `"com.anjunar" % "sbt-scala-ee-dev"`, from 1.2 on | `.enablePlugins(ScalaEeDevPlugin)`, `.enablePlugins(ScalaEeBundlePlugin)` | |
+| `ScalaEeDevPlugin`, `ScalaEeBundlePlugin` | `"com.anjunar" % "sbt-scala-ee-dev"` | `.enablePlugins(ScalaEeDevPlugin)`, `.enablePlugins(ScalaEeBundlePlugin)` | |
 
 The plug-ins of Reflection, CDI and Validation add their member's library modules to `libraryDependencies`, in the
 plug-in's own version; the `…ManagedDependencies` and `…Version` keys change that. The ORM's plug-in resolves only its
@@ -82,13 +82,10 @@ build.
 
 ## Dev
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../start/next.md) says how to try it.
-
-One plug-in with two parts. `ScalaEeDevPlugin` belongs to the module of the server:
+One plug-in with two parts, on Maven Central as 1.2.0. It works with applications on Scala EE 1.1. `ScalaEeDevPlugin` belongs to the module of the server:
 
 ```sbt src=next/project/plugins.sbt#dev-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0-SNAPSHOT")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0")
 ```
 
 ```sbt src=next/build.sbt#dev
@@ -137,6 +134,18 @@ lazy val client = project
 `sbt client/bundle` links the program in full, minifies it with esbuild and compresses every file with Brotli and gzip, for a
 server that [sends them so](../guides/servlet/index.md#send-files-compressed). It prints the sizes and fails above the limit.
 npm is not needed.
+
+## Remote
+
+`ScalaEeRemotePlugin` belongs to an application whose [pages live on the server](../guides/ui/remote.md): `"com.anjunar" % "sbt-scala-ee-remote"`, on
+Maven Central as 0.9.0. `remoteCheck` finds what compiles and cannot run there: calls into the browser, and variables that all users
+would share.
+
+| Key | Kind | Default | What it does |
+|---|---|---|---|
+| `remoteCheck` | task | | Reads the compiled pages and fails with what it found. |
+| `remoteCheckOn` | setting | `test`, `package`, `run` | The tasks that run it first. |
+| `remoteCheckAllowed` | setting | none | `RemoteAllowed("shop.Rates", "cache", because = "…")`: a finding that is right as it is. |
 
 | Key | Kind | Default | What it does |
 |---|---|---|---|

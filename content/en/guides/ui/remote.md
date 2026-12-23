@@ -1,11 +1,12 @@
-# UI Remote
+# Scala EE Remote
 
 A page can live on the server. Its components, its handlers and its data are there, next to the database, and the browser
 shows the page and tells what its user does. The application is one project for the JVM: no Scala.js, no REST interface for
 its own pages, no JSON.
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md#try-it-before-the-release) says how to try it.
+> [!NOTE]
+> [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own, on Maven Central as 0.9.0, and builds on
+> Scala EE UI 1.2. 0.9 is a preview: a later version may still change what an application calls.
 
 The examples are from one application, a list of tasks in a database:
 [`examples/ui-remote`](https://github.com/anjunar/scala-ee-docs/tree/master/examples/ui-remote) has it in full.
@@ -15,18 +16,17 @@ The examples are from one application, a list of tasks in a database:
 The components, the [router](router.md) and the [forms](forms.md) are the ones of a page in the browser. What differs is where
 they run:
 
-| | In the browser | UI Remote |
+| | In the browser | Remote |
 |---|---|---|
 | The page's code runs | in the browser, compiled by Scala.js | on the server |
 | It gets its data | through a REST contract | from the database, in the handler |
-| The browser loads | your program | one ready-made program of 7 KB |
+| The browser loads | your program | one ready-made program of 33 KB |
 | Each click | is answered at once | goes to the server and back |
 | An open page costs the server | nothing | memory, and a connection |
-| Without a connection | goes on, as far as you write it | waits until it is back |
+| Without a connection | goes on, as far as you write it | what is typed stays, the rest waits until it is back |
 
-It fits what is used signed in and online, an administration, a tool for a team. A public site with many readers, a page that
-draws or drags, or one that has to work offline belongs into the browser. Both can stand in one application, page by page of
-the server's addresses.
+It fits what is used signed in and online: an administration, a tool for a team, long lists and many forms. A public site with
+many readers, or a page that has to work offline, belongs into the browser. Both can stand in one application.
 
 ## The build
 
@@ -34,34 +34,99 @@ the server's addresses.
 /** The whole application: the model, the pages and the server. The browser gets nothing of it but what the pages show. */
 lazy val tasks = project
   .in(file("."))
-  .enablePlugins(ScalaEeCdiPlugin, ScalaEeOrmPlugin, ScalaEeDevPlugin)
+  .enablePlugins(ScalaEeCdiPlugin, ScalaEeOrmPlugin, ScalaEeDevPlugin, ScalaEeRemotePlugin)
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     cdiApplication  := true,
     libraryDependencies ++= Seq(
-      ee("scala-ee-ui-browser-forms"),
-      ee("scala-ee-ui-browser-router"),
-      ee("scala-ee-ui-remote"),
-      ee("scala-ee-servlet-cdi"),
-      ee("scala-ee-websocket"),
-      ee("scala-ee-validation-property"),
-      ee("scala-ee-orm-sqlite-jdbc"),
-      ee("scala-ee-orm-ddl"),
-      ee("scala-ee-orm-cdi")
+      "com.anjunar"   %% "scala-ee-remote"              % remote,
+      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.1", // the server, started by CDI
+      "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
+      "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
+      "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table
+      "com.anjunar"   %% "scala-ee-orm-sqlite-jdbc"     % scalaEe,
+      "com.anjunar"   %% "scala-ee-orm-ddl"             % scalaEe,
+      "com.anjunar"   %% "scala-ee-orm-json-mapper"     % scalaEe, // forms over entities outlive a restart
+      "com.anjunar"   %% "scala-ee-validation-property" % scalaEe,
+      "com.anjunar"   %% "scala-ee-remote-testkit"      % remote  % Test,
+      "org.scalameta" %% "munit"                        % "1.2.0" % Test
     ),
-    Compile / run / fork        := true,
     // SQLite is a native library, which Java asks to be allowed.
-    Compile / run / javaOptions += "--enable-native-access=ALL-UNNAMED",
-    devFiles += (ThisBuild / baseDirectory).value.toGlob / "public" / "*.css"
+    run / fork         := true,
+    run / javaOptions  += "--enable-native-access=ALL-UNNAMED",
+    Test / fork        := true,
+    Test / javaOptions += "--enable-native-access=ALL-UNNAMED",
+    // `sbt dev` reloads the browser for these too, and shows what cannot run on a server over the page.
+    devFiles += (ThisBuild / baseDirectory).value.toGlob / "public" / "files" / "*.css",
+    devCheck := remoteCheck.value
   )
 ```
 
-`scala-ee-ui-remote` brings the pages' side and carries the browser's program; the server is
-[Servlet](../servlet/index.md) with [WebSocket](../websocket/index.md).
+The server is [Servlet](../servlet/index.md), started by [CDI](../cdi/index.md). Two sbt plug-ins belong to it:
+
+```sbt src=ui-remote/project/plugins.sbt#plugins
+// `sbt dev`: starts the server, and shows a change in the browser some seconds after it was saved.
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0")
+// `sbt remoteCheck`: finds what compiles and cannot run on a server.
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-remote" % "0.9.0")
+```
+
+## Installing it
+
+`Remote.install` adds the pages to a servlet deployment: the document, the program that shows the pages, and the WebSocket. Its
+last argument makes the component of a page that a browser opens.
+
+```scala src=ui-remote/src/main/scala/com/example/tasks/Server.scala#deployment
+/** Adds the pages to the server, which CDI starts. */
+@Singleton
+class Deployment(tasks: Tasks):
+  @Produces
+  def pages: DeploymentCustomizer = info =>
+    val settings = RemoteSettings()
+      .setTitle("Tasks")
+      .addStyles("/files/tasks.css")
+      .setAnonymous(true)                                       // this application has no login
+      .setSecretFile(Path.of("data", "remote.key"))             // what is typed outlives a restart; the first start makes the file
+      .setFormMapper(Deployment.forms)
+    val _ = Remote.install(info.setResourceManager(ResourceManager.directory("public")), settings)(page => new Office(page, tasks))
+
+object Deployment:
+  /** Writes what is in a form and not saved yet: everything of an entity, its id and its version too. */
+  val forms: JsonMapper = OrmJson.configureClient(JsonMapper.builder.access(AccessControl.permitAll)).build()
+
+/** The files in `public/files/`, by the server itself. Every other address is a page. */
+@WebServlet(urlPatterns = Array("/files/*"))
+class Files extends HttpServlet:
+  override protected def doGet(request: HttpServletRequest, response: HttpServletResponse): Unit =
+    request.servletContext.getNamedDispatcher("default").get.forward(request, response)
+```
+
+By default a page opens only for somebody who is signed in, with whatever authenticates the deployment's requests;
+`setAnonymous(true)` opens it for anybody. The document has a strict content security policy by itself, so scripts and styles
+come from files of this server.
 
 ## The pages
 
-They are written as every other page. Here they are a [contract](router.md#pages-as-a-contract):
+Around every page stands one component with the router. Each browser window has one of its own, for as long as it is open:
+
+```scala src=ui-remote/src/main/scala/com/example/tasks/Office.scala#office
+/** What every page has around it. Each browser window has one of its own, for as long as it is open. */
+final class Office(page: PageRequest, tasks: Tasks) extends ElementComponent:
+  val tagName = "div"
+
+  override def compose(): Unit =
+    val router = new Router(Pages.routes(new TaskPages(tasks)), page.address, Pages.config)(using environment.executionContext)
+    Router.provide(router)(using this)
+    render(this) {
+      header {
+        routerLink(Pages(_.tasks)) { text("Tasks") {} }
+        routerLink(Pages(_.table)) { text("All of them") {} }
+      }
+      main { child(router) {} }
+    }
+```
+
+The pages are written as every other page. Here they are a [contract](router.md#pages-as-a-contract):
 
 ```scala src=ui-remote/src/main/scala/com/example/tasks/Pages.scala#pages
 /** The pages and their addresses. A link is a call of its page, `routerLink(Pages(_.task(id)))`, so one to a page that is
@@ -74,6 +139,9 @@ trait Pages:
   @At("/tasks/:id")
   def task(id: UUID): Page
 
+  @At("/table")
+  def table: Page
+
   @At("/not-found", status = 404)
   def notFound: Page
 ```
@@ -82,106 +150,16 @@ A page is made with what it shows. Loading it is a `Future`, on a thread of the 
 
 ```scala src=ui-remote/src/main/scala/com/example/tasks/Pages.scala#loading
 /** Each page with what it needs of the database, which is read on a thread of its own. */
-final class TaskPages(database: Database) extends Pages:
-  import TaskPages.given
+final class TaskPages(service: Tasks) extends Pages:
+  private given ExecutionContext = TaskPages.reading
 
-  def tasks: Page = Future(new TaskList(database, database.readOnlySession(TaskPages.all)))
-
-  /** The page has a session of its own, as long as somebody looks at it: it knows what the user changed. */
-  def task(id: UUID): Page = Future:
-    val session = database.openSession()
-    new TaskEditor(session.find[Task](id).getOrElse(throw new NoSuchElementException), session)
-
-  def notFound: Page = Future.successful(new NotFound)
+  def tasks: Page          = Future(new TaskList(service, service.all))
+  def task(id: UUID): Page = Future(new TaskEditor(service.open(id).getOrElse(throw new NoSuchElementException)))
+  def table: Page          = Future.successful(new TaskTable(service))
+  def notFound: Page       = Future.successful(new NotFound)
 
 object TaskPages:
-  private given reading: ExecutionContext = ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
-
-  /** What is still to do first, then in the order the tasks were made in. */
-  def all(using Session): Seq[Task] = Session.current.query[Task].orderBy(_.done.asc).orderBy(_.id.asc).list
-```
-
-The document is the root, as in [rendering on the server](rendering.md#the-whole-document). One entry of its head names the
-program that shows the page, and where it connects:
-
-```scala src=ui-remote/src/main/scala/com/example/tasks/Document.scala#document
-/** The whole document, `<html>` included, at `url`: once for the server's first answer, then for the browser that shows it. */
-final class Document(url: String, database: Database)(using ExecutionContext) extends Html:
-  private val router = new Router(Pages.routes(new TaskPages(database)), url, Pages.config)
-  private val top    = new DocumentHead
-
-  /** The page's HTTP status. */
-  def status: Int = router.responseStatus.get
-
-  override def compose(): Unit =
-    DocumentHead.provide(top)(using this)
-    Router.provide(router)(using this)
-    top.bind(
-      HeadEntry.charset(),
-      HeadEntry.meta("viewport", "width=device-width, initial-scale=1"),
-      HeadEntry.title("Tasks"),
-      HeadEntry.link("icon", "data:,"),
-      HeadEntry.link("stylesheet", "/style.css"),
-      RemoteClient.script(src = s"/${RemoteClient.fileName}", socket = "/ui")
-    )(using this)
-    render(this) {
-      lang = "en"
-      head {}
-      body {
-        header { routerLink(Pages(_.tasks)) { text("Tasks") {} } }
-        main { child(router) {} }
-      }
-    }
-```
-
-## The server
-
-Three things make it run. `RemoteUi` holds the pages that are open and says how one is made. An endpoint connects each browser
-window to its page:
-
-```scala src=ui-remote/src/main/scala/com/example/tasks/Site.scala#ui
-/** The pages that are open, one for each browser window. */
-@Singleton
-class Ui(database: Database):
-  val pages = new RemoteUi(visit => new Document(visit.url, database)(using visit.environment.executionContext))
-
-/** Where the windows are connected to their pages. */
-@ServerEndpoint("/ui")
-class UiEndpoint(ui: Ui) extends RemoteEndpoint(ui.pages)
-
-@Singleton
-class Deployment:
-  @Produces
-  def deployment: DeploymentCustomizer = info =>
-    WebSocketDeploymentInfo().addEndpoint(Reflection.of[UiEndpoint]).install(info.setResourceManager(Site.files))
-```
-
-And the first answer to every address is an ordinary page, rendered with the same document. It is there before any script
-has run, and stays readable without one. The same servlet sends the program, `RemoteClient.source`; its file name changes with
-its content, so the browser may keep it:
-
-```scala src=ui-remote/src/main/scala/com/example/tasks/Site.scala#site
-/** Every address: the file of that name in `public/`, the program that shows the pages, or a page's first answer. */
-@WebServlet(urlPatterns = Array("/"))
-class Site(database: Database) extends HttpServlet:
-  override protected def doGet(request: HttpServletRequest, response: HttpServletResponse): Unit =
-    val path = request.requestURI
-    if path == s"/${RemoteClient.fileName}" then
-      response.contentType = "text/javascript; charset=utf-8"
-      // The name changes with the program.
-      response.setHeader("Cache-Control", "public, max-age=31536000, immutable")
-      response.writer.write(RemoteClient.source)
-    else if Site.files.getResource(path).exists(!_.isDirectory) then
-      request.servletContext.getNamedDispatcher("default").get.forward(request, response)
-    else
-      val environment        = UiServer.environment()
-      given ExecutionContext = environment.executionContext
-      val document           = new Document(path + request.queryString.fold("")("?" + _), database)
-      val html               = Await.result(UiServer.renderToStringAsync(environment)(document), 15.seconds)
-      response.status = document.status
-      response.contentType = "text/html; charset=utf-8"
-      response.setHeader("Cache-Control", "no-cache")
-      response.writer.write("<!doctype html>" + html)
+  val reading: ExecutionContext = ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
 ```
 
 ## A handler works on the database
@@ -192,39 +170,65 @@ form(new Task) { fresh ?=>
   button("Add") { buttonType("submit") }
   Messages.of(title)
 
-  on("submit") { _ =>
+  on("submit", EventRule.prevent) { _ =>
     if fresh.validate() then
-      later:
-        database.session(Session.current.save(fresh.value.get))
+      Remote.later:
+        tasks.add(fresh.value.get)
         fresh.setModel(new Task)
         fresh.resetInteractionState()
   }
 }
 ```
 
-`later` is `RemoteUi.later`. A handler runs in a batch, in which nothing may wait, and the ORM refuses to load there. What is
-inside `later` runs right after the handler, when the browser has been told what the handler changed, and may wait for the
-database. The page's next events wait for it; no other page does.
+`tasks` is a service of the application, a bean like any other. There is nothing between the page and it:
 
-A handler is the server's interface now. Check in it what the user may do, as a REST resource would. A validated form checks
-the model's constraints on the server; the attribute `required` is checked by the browser only.
+```scala src=ui-remote/src/main/scala/com/example/tasks/Tasks.scala#service
+/** What the pages can do with tasks. Each call is a session of its own, whose changes are in the database when it returns. */
+@Singleton
+class Tasks(database: Database):
+  private val listeners = ConcurrentHashMap.newKeySet[() => Unit]()
 
-## A page that follows the database
+  /** What is still to do first, then in the order the tasks were made in. */
+  def all: Seq[Task] = database.readOnlySession(Session.current.query[Task].orderBy(_.done.asc).orderBy(_.id.asc).list)
 
-```scala src=ui-remote/src/main/scala/com/example/tasks/TaskList.scala#live
-// Runs again after every commit that changed a task, wherever in the application that was.
-if Rendering.isLive(using this) then
-  val query = database.live:
-    val now = TaskPages.all
-    later(shown.set(now))(using this)
-  own(Subscription.onClose(query.close()))
+  def find(id: UUID): Option[Task] = database.session(Session.current.find[Task](id))
+
+  def add(task: Task): Unit = changing(Session.current.save(task))
+
+  def tick(id: UUID, done: Boolean): Unit = changing:
+    Session.current.find[Task](id).foreach { task =>
+      task.done.set(done)
+      Session.current.save(task)
+    }
+
+  /** Calls `listener` after every change, wherever in the application that was, on the thread that made it. */
+  def onChange(listener: () => Unit): Subscription =
+    listeners.add(listener)
+    Subscription.onClose { val _ = listeners.remove(listener) }
+
+  private def changing(work: Session ?=> Unit): Unit =
+    database.session(work)
+    changed()
+
+  private def changed(): Unit = listeners.forEach(_())
 ```
 
-A [live query](../orm/index.md#live-queries) runs again after each commit that changed what it read, and `later` brings the
-result into this page. What one user adds, the others see, and no handler has to know who is looking. `Rendering.isLive` is
-`false` for the first answer, which is rendered once and thrown away.
+**`Remote.later` is for what waits.** A handler is a batch of changes, in which nothing should wait and the ORM refuses to load.
+What is inside `Remote.later` runs right after the handler, when the browser has been told what the handler changed, and may
+wait. The page's next events wait for it; no other page does.
 
-A `Property` belongs to one page. What several pages show together, each of them reads for itself.
+**A handler is the server's interface now.** Check in it what the user may do, as a REST resource would: a page stays open for
+long. A validated form checks the model's constraints on the server; the attribute `required` is checked by the browser only.
+
+## A page that hears of changes
+
+```scala src=ui-remote/src/main/scala/com/example/tasks/TaskList.scala#live
+// Whoever changes a task, in this window or another one: this page reads them again, on its own thread.
+own(tasks.onChange(() => Remote.later(shown.set(tasks.all))(using this)))
+```
+
+`Remote.later` may be called from any thread, by whoever has news for a page. What one user adds, the others see. A `Property`
+belongs to one page: what several pages show together, each of them reads for itself.
 
 ## A form over an entity
 
@@ -232,23 +236,23 @@ A page may keep a session of the ORM for as long as it is open, and bind a form 
 
 ```scala src=ui-remote/src/main/scala/com/example/tasks/TaskEditor.scala#save
 /** Back to the list, unless somebody else changed the task since this page read it. */
-def finish(change: => Unit): Unit = later:
+def finish(change: => Unit): Unit = Remote.later:
   try
     change
-    Router.navigate(Pages(_.tasks))
+    Router.back(Pages(_.tasks).path)
   catch case _: StaleAggregate => problem.set("Somebody changed this task in the meantime. Please reload the page.")
 
 button("Save") { buttonType("submit") }
 button("Delete") {
   buttonType("button")
-  onClick(_ => finish(session.delete(task)))
+  onClick(_ => finish(editing.delete()))
 }
 
-on("submit")(_ => if edited.validate() then finish(session.save(task)))
+on("submit", EventRule.prevent) { _ => if edited.validate() then finish(editing.save()) }
 ```
 
 The entity knows the version it was loaded with. When somebody else has saved it since, `save` fails with `StaleAggregate`, and
-the page says so.
+the page says so. `Router.back` leads to the list as it was left, scrolled and searched.
 
 ## Long lists
 
@@ -256,100 +260,117 @@ the page says so.
 of them on either side, whether there are fifty or a hundred thousand. With a [remote list](remote-data.md) the page reads no
 more than these from the database:
 
-```scala src=next/server/src/main/scala/next/TaskTable.scala#table
+```scala src=ui-remote/src/main/scala/com/example/tasks/TaskTable.scala#table
 final case class Rows(from: Int, count: Int, sorting: Seq[RemoteSort] = Nil)
 
 /** Every task there is, a hundred thousand as well as ten: the page has the rows that are seen and a few around them. */
-final class TaskTable(database: Database, reading: ExecutionContext)(using page: ExecutionContext) extends ElementComponent:
+final class TaskTable(tasks: Tasks) extends ElementComponent:
   val tagName = "section"
 
   private def read(rows: Rows): Future[RemotePage[Task, Rows]] = Future {
-    database.readOnlySession {
-      val query  = Session.current.query[Task]
-      val sorted = rows.sorting.headOption match
-        case Some(sort) if sort.ascending => query.orderBy(_.title.asc)
-        case Some(_)                      => query.orderBy(_.title.desc)
-        case None                         => query.orderBy(_.id.asc)
-      RemotePage(sorted.offset(rows.from).limit(rows.count).list, offset = Some(rows.from), totalCount = Some(query.count.toInt))
-    }
-  }(using reading)                                                  // threads of the application's, not the page's
-
-  private val tasks = new RemoteListProperty[Task, Rows](
-    RemoteLoader(read),
-    Rows(from = 0, count = 50),
-    executionContext = page,
-    sortUpdater = Some((rows, sorting) => rows.copy(sorting = sorting)),
-    rangeQueryUpdater = Some((rows, from, count) => rows.copy(from = from, count = count))
-  )
+    val (found, total) = tasks.part(rows.from, rows.count, byTitle = rows.sorting.headOption.map(_.ascending))
+    RemotePage(found, offset = Some(rows.from), totalCount = Some(total))
+  }(using TaskPages.reading)                                        // not the page's thread, on which this would be a handler
 
   override def compose(): Unit =
+    val rows = new RemoteListProperty[Task, Rows](
+      RemoteLoader(read),
+      Rows(from = 0, count = 50),
+      executionContext = environment.executionContext,              // the page's thread, for what has been read
+      sortUpdater = Some((rows, sorting) => rows.copy(sorting = sorting)),
+      rangeQueryUpdater = Some((rows, from, count) => rows.copy(from = from, count = count))
+    )
     render(this) {
+      heading(1) { text("All tasks") {} }
       div {
-        style { height = "480px"; display = "flex" }                // without a height it would grow with its rows
-        tableView(tasks) {
-          column[Task, String]("Title") { prefWidth = 400; sortable = true; sortKey = "title"; cellValueFactory = _.value.title }
+        classes = "table"                                           // it has a height: without one the table would grow with its rows
+        tableView(rows) {
+          column[Task, String]("Title") { prefWidth = 380; sortable = true; sortKey = "title"; cellValueFactory = _.value.title }
           column[Task, Boolean]("Done") { prefWidth = 100; cellValueFactory = _.value.done }
         }
       }
     }
 ```
 
-* The loader reads on a pool of the application's, `reading`; the list gets the page's execution context, which is
-  `visit.environment.executionContext` where the document is made.
-* Give the list a height, of its own or of what is around it. Without one it grows with its rows.
-* `crawlable = true` with a `crawlId` keeps position and order over a reload, and over a restart of the server.
+* The loader reads on a pool of the application's; the list gets the page's execution context.
+* Give the table a height, of its own or of what is around it. Without one it grows with its rows.
 
-Scrolling, sorting, selecting, [editing](table-editing.md), the menu of the columns and `scrollTo` work as in the browser.
+Scrolling, sorting, selecting, [editing](table-editing.md), dragging a column and `scrollTo` work as in the browser. In a table over
+100,000 rows of SQLite a jump into the middle takes about 60 ms on one machine, and the page 0.8 MB of the server's memory. Firefox
+shows about 550,000 rows of the usual height in one table, since it makes no element higher; Chromium shows a million.
 
-## When the connection is lost
+## What a page can rely on
 
-* **For 30 seconds** the page lives on without its browser. One that comes back in time finds everything as it was, and what
-  happened meanwhile. Nothing is lost and nothing is done twice.
-* **After that, or after a restart of the server,** the page is made again at the address the browser shows. What the user typed
-  and had not saved is put back into the controls, by their `name`, where it is unique in the page.
-* Other state is gone. What has to survive a restart belongs into the address or into the database.
+* **It is alone.** Its handlers run one after the other, on a thread of its own that may wait.
+* **An interruption loses nothing.** The browser connects again by itself. What the user typed meanwhile is there, with the
+  cursor where it was, and nothing is done twice. A page waits a minute for its browser.
+* **It comes back.** After a restart of the server, a new release, a reload, or five minutes in a hidden tab the page is built
+  again at its address. What the user had entered in a form and not saved is there again, and passwords are not: they never
+  leave the page.
+* **It ends** with the window and with the login.
 
-The browser's program connects again by itself.
+For the restart the browser keeps the entries, encrypted: `setSecretFile` names the key. Forms over entities need
+`setFormMapper`. Everything else that should come back gets a name, `remembered("tasks.search", "")`, which is a `Property` like any
+other. If somebody else has saved the record in the meantime, the form shows theirs and offers what was entered.
 
-## Who is asking
+## Services, files, and what runs in the browser
 
-`RemoteEndpoint.caller(session)` says who a connection belongs to, from its [handshake](../websocket/index.md#the-handshake).
-Override it where people sign in: a page is given back only to the caller who opened it. Which origins may connect is the
-WebSocket deployment's to say, by default the server's own.
+* **CDI:** with `scala-ee-remote-cdi` and `setScopes(RemoteCdi(container))` a component [injects](cdi.md) as elsewhere, `inject[Tasks]`.
+  Request-scoped beans live as long as the page, session-scoped ones are those of the browser's session.
+* **Files:** `RemoteFiles.current.download(name, type, bytes)` gives the user a file, and `fileUpload(file => …)` takes one. Both go
+  over HTTP beside the page.
+* **Ember:** `scala-ee-remote-ember` has the [document editor](ember.md) as a field of a form, `emberInput(_.text)`. The editor runs in the
+  browser, and the page has the document.
+* **An island** is any other part that has to run in the browser, a map or a chart, with a program of the application's.
 
 ## What stays the browser's
 
-When a handler on the server runs, the browser has long acted. So a default that has to be prevented is
-[declared where the handler is](events.md#keys-and-prevented-defaults), `onKey("Enter")` or
-`on("contextmenu", preventDefault = true)`; `event.preventDefault()` inside the handler comes too late. `event.details` says
-which key and where the pointer was, on both sides; `event.raw` is the browser's event only in the browser.
+When a handler on the server runs, the browser has long acted. So what it is to do with an event is
+[declared where the handler is](events.md#keys-and-prevented-defaults): `on("submit", EventRule.prevent)`. `event.preventDefault()` inside
+the handler comes too late.
 
-What needs the browser's own objects is not there:
+What needs the browser's own objects is not there: `dom.window`, a canvas, the clipboard, [passkeys](webauthn.md). It compiles all the
+same, because Scala EE UI knows the browser, and a `var` in an `object`, harmless in a browser, belongs to all users at once on
+a server. `sbt remoteCheck` finds both in the build, and runs before `test`, `package` and `run`.
 
-| Does not work | Instead |
-|---|---|
-| dragging: a table's column, a window; fitting a column to its content | a table's columns move with Alt+Shift+Arrow and change their width with the arrow keys at the edge; CSS for windows |
-| `dom.window`, canvas, the clipboard, [passkeys](webauthn.md) | a page in the browser |
-| the content of a chosen file: the page only hears that one was chosen | an ordinary upload by HTTP |
+## Testing a page
+
+`scala-ee-remote-testkit` uses a page as its user does, without a browser and in milliseconds:
+
+```scala src=ui-remote/src/test/scala/com/example/tasks/TasksSuite.scala#test
+test("what one window adds and ticks, the other shows"):
+  running { open =>
+    val (mine, theirs) = (open("/"), open("/"))
+    mine.field("Title").enter("Water the plants")
+    mine.button("Add").click()
+    assertEquals(titles(mine), Seq("Water the plants"))
+    theirs.await(titles(theirs) == Seq("Water the plants"))
+    theirs.field("Done").check()
+    mine.await(mine.field("Done").isChecked)
+  }
+```
+
+`page.resume()` is a restart of the server. The test kit has no layout and no style sheets: how a page looks is for a few tests in
+browsers.
 
 ## Settings and cost
 
-`new RemoteUi(page, RemoteSettings.default.withKeepFor(1.minute))` changes them:
-
 | Setting | Default | |
 |---|---|---|
-| `keepFor` | 30 seconds | how long a page lives on without its browser |
-| `maxPages` | 10,000 | pages at once. A browser beyond it keeps the first answer and asks again later |
-| `loadFor` | 5 seconds | how long a new page may load before it is shown as it is by then |
-| `environment` | `UiServer.environment()` | the environment of each page: its language, its error handler |
+| `setGrace` | 1 minute | how long a page waits for its browser |
+| `setHiddenFor`, `setIdleFor` | 5 minutes, 30 minutes | how long a page runs in a hidden tab, and without anything done in it |
+| `setMaxPagesPerSession`, `setMaxPages` | 20, 10,000 | pages at once |
+| `setName`, `setPath` | `app`, `/` | several applications in one deployment |
+| `setUser` | the request's user | who is signed in |
+| `setLatency` | none | for development: as on a slow connection |
 
-Measured with the application above on SQLite (December 2026, JDK 25): a page is about 90 KB of memory on the server, and 10 KB
-more for each row of a plain list; one with a table over 100,000 rows is 1.7 to 2.8 MB. A change in one window is in another
-after 2 to 42 ms on one machine, and in all of 2,000 open pages after about 0.4 s. As a native image the application is 45 MB
-and needs no configuration.
+Measured in December 2026 on JDK 25 with a page on which people are searched, edited and saved: an open page takes 156 KB of memory.
+With 5000 users at work at once the server used one and a half processors, and half of the answers were ready within 0.3 ms.
 
-Several servers need no shared state. A browser has to come back to its own server only within the 30 seconds; elsewhere it gets
-a new page. A `ChangeRelay` tells the [live queries of the others](../orm/index.md#several-servers) about each commit.
+Several servers need no shared state, only the same secret and a proxy that keeps a browser with one of them.
+
+The library's [README](https://github.com/anjunar/scala-ee-remote#readme) has the details, and its
+[architecture](https://github.com/anjunar/scala-ee-remote/blob/master/docs/ARCHITECTURE.md) the reasons.
 
 <!-- pages: written by docsSync -->
 

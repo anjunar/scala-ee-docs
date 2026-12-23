@@ -116,26 +116,36 @@ registered in a browser; a server render passes over them.
 
 ## Keys and prevented defaults
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> [!NOTE]
+> New in Scala EE UI 1.2.
 
 Which keys a handler wants, and whether the browser should do nothing with an event, can be said where the handler is:
 
-```scala src=next/server/src/main/scala/next/Keys.scala#keys
-onKey("ArrowDown", "Ctrl+s") { event =>            // only these keys arrive, and the browser does nothing with them
-  last.set(event.details.key)
+```scala src=next/server/src/main/scala/next/Shortcuts.scala#keys
+on("keydown", Keys("ArrowDown", "ArrowUp").plain.prevent) { event =>   // these two, and the browser does not scroll
+  last.set(event.key)
 }
-on("contextmenu", preventDefault = true) { event =>
-  last.set(s"at ${event.details.x}, ${event.details.y}")
+on("contextmenu", EventRule.prevent) { event =>                        // a menu of one's own in place of the browser's
+  last.set(s"at ${event.x}, ${event.y}")
 }
 ```
 
-`onKey` takes the names of `KeyboardEvent.key`, with what is held before them: `Ctrl+s`, `Shift+Enter`. Any other key stays the
-browser's. `event.details` is what the event says, without the browser's own type: `key`, `code`, `x`, `y`, `button`, and
-`alt`, `ctrl`, `meta`, `shift`.
+An `EventRule` is a value, and each of its methods returns another one:
 
-In a page of [UI Remote](remote.md) this is the only way to prevent a default: its handlers run on the server, when the browser
-has long acted.
+| Rule | The handler gets |
+|---|---|
+| `Keys("Enter", " ")` | these keys only, by the names of `KeyboardEvent.key`. Any other key stays the browser's |
+| `PrimaryClick` | a click with the main button and without a modifier, which would ask for a new tab |
+| `.plain` | nothing with Ctrl, Alt or Meta, and nothing that a listener further inside has prevented |
+| `.ignoreInside(EventRule.Fields)` | nothing from a text field inside the element |
+| `.debounce(300.millis)`, `.throttle(100.millis)` | the last of a run once it pauses, or one in each interval |
+| `.prevent`, `.stop` | the same events; the browser does not do its default, the elements around do not hear of them |
+
+`UiEvent` says what happened without the browser's own type: `key`, `x`, `y`, `button`, `shift`, `ctrl`, `alt`, `meta`, `value`,
+`checked`.
+
+In a page of [Scala EE Remote](remote.md) this is the only way to prevent a default: its handlers run on the server, when the
+browser has long acted.
 
 ## An action that takes time
 

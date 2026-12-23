@@ -44,7 +44,8 @@ Every library runs on the JVM. **Native image** denotes GraalVM `native-image` w
 | Security | yes | yes | yes | – |
 | Mail | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
-| UI | JavaFX; SSR from 1.2 on | JavaFX; SSR from 1.2 on | SSR | yes |
+| UI | JavaFX; SSR with 1.2 | JavaFX; SSR with 1.2 | SSR | yes |
+| Remote | yes | yes | – | shows the pages |
 
 A dash (`–`) marks a platform the library does not target or has not been verified on; Security inside a GraalVM native
 image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection and CDI also publish
@@ -70,16 +71,17 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 All twelve libraries are on Maven Central under `com.anjunar` with the MIT licence. They share the minor version,
 **1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
-and UI are at 1.1.1 since December 2026 and work with the others at 1.1.0.
+and Servlet are at 1.1.1 since December 2026 and work with the others at 1.1.0.
 
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
-**1.2** is written and not released yet; [what it brings](next.md) lists what is new and how to try it. It adds a thirteenth
-member, an sbt plug-in for development and for the browser's bundle ([Dev](../reference/build.md#dev)).
+**1.2** arrives library by library. Released are UI 1.2.0 and a thirteenth member, an sbt plug-in for development and for the
+browser's bundle ([Dev](../reference/build.md#dev)); both work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
+what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview at 0.9.0.
 
-This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against the released 1.1.0
-artifacts; the ones marked as 1.2 are compiled against its snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
+This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
+artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
 version of its own and is on Maven Central as 3.5.0.
 
 <!-- pages: written by docsSync -->

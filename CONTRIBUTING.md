@@ -105,11 +105,11 @@ An example is a complete sbt build under `examples/<name>/` with a `check.sbt-co
 ### What is not released yet
 
 The pages describe the released versions. A section about a feature that waits for a release begins with the note that
-[What 1.2 brings](content/en/start/next.md) shows, and its code comes from `examples/next` or `examples/ui-remote`. These two
-need snapshots of the members in the local Ivy repository, so `examplesCheck` leaves out a build with a file `unreleased`;
+[What 1.2 brings](content/en/start/next.md) shows, and its code comes from `examples/next`. That build
+needs snapshots of members in the local Ivy repository, and `examplesCheck` leaves out a build with a file `unreleased`;
 `sbt --server -Ddocs.unreleased=true examplesCheck` includes it.
 
-With the release: delete the two `unreleased` files, name the released versions in both builds, remove the notes
+With the last release: delete the file `unreleased`, name the released versions in the build, remove the notes
 (`grep -rn "not released yet" content`), look through `reference/` and `start/family.md`, and take `start/next.md` out.
 
 ## Live examples

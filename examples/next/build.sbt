@@ -3,12 +3,13 @@ import org.scalajs.linker.interface.ModuleKind
 
 val scala3 = "3.9.0"
 val next   = "1.2.0-SNAPSHOT"
+val ui     = "1.2.0"
 val ember  = "3.8.0-SNAPSHOT"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
 
-def ee(name: String) = "com.anjunar" %% name % next
+def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) ui else next)
 
 val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 

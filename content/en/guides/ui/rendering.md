@@ -31,8 +31,8 @@ import org.scalajs.dom
 | `UiServer.renderToStringAsync(environment, timeoutMs)(component)` | Node.js | the same, after every loader and `fetch` has answered; fails after ten seconds |
 | `UiBrowser.boot(document, environment)(component)(fallback)` | browser | claims the server's HTML, then the page is live |
 
-An application without a server uses the first and needs nothing else of this page. `UiServer` runs on Node.js, and from 1.2 on
-also [on the JVM](#on-the-jvm).
+An application without a server uses the first and needs nothing else of this page. `UiServer` runs on Node.js and,
+from Scala EE UI 1.2 on, also [on the JVM](#on-the-jvm).
 
 ## The whole document
 
@@ -117,8 +117,8 @@ engine inside the process. [The blog tutorial](../../tutorial/index.md) builds o
 
 ## On the JVM
 
-> [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> [!NOTE]
+> New in Scala EE UI 1.2.
 
 A server on the JVM, or in its native image, renders the pages itself, without a JavaScript engine. The browser's modules are
 built for the JVM too, so the pages compile as they are, event handlers included. The project of the pages gets a JVM row beside
@@ -142,7 +142,7 @@ them; on Node.js it makes no difference. The markup is the one Node.js writes, a
 * A native image has only the languages it is built with. For the calendar's names in German and English:
   `-H:+UnlockExperimentalVMOptions -H:IncludeLocales=de,en`.
 
-A page can also stay on the server, for as long as somebody looks at it: [UI Remote](remote.md).
+A page can also stay on the server, for as long as somebody looks at it: [Scala EE Remote](remote.md).
 
 ## What only the browser knows
 

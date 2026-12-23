@@ -3,7 +3,7 @@
 Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
 publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
 [Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. What says "from 1.2 on" is
-[not released yet](../start/next.md).
+[not released yet](../start/next.md), except for UI and Dev, which are at 1.2.0.
 
 ## Reflection
 
@@ -134,7 +134,7 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 
 | Module | What it holds |
 |---|---|
-| `sbt-scala-ee-dev` | from 1.2 on: the sbt plug-in with `dev` and `bundle` |
+| `sbt-scala-ee-dev` | the sbt plug-in with `dev` and `bundle` |
 
 ## UI
 
@@ -150,12 +150,25 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 | `scala-ee-ui-testkit`, `scala-ee-ui-browser-testkit` | JVM, Scala.js | trees and nodes without a DOM, for tests |
 | `scala-ee-ui-rules` | Scalafix | the rules that move scalajs-ui 1.1 code |
 
-From 1.2 on `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-viewport`, `-controls`, `-webauthn` and
-`-browser-testkit` are built for the JVM too, where a server renders the pages, and there is one more:
+In 1.2 `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-viewport`, `-controls`, `-webauthn` and
+`-browser-testkit` are built for the JVM too, where a server renders the pages, and there are two more:
 
 | Module | Platforms | What it holds |
 |---|---|---|
-| `scala-ee-ui-remote` | JVM, Node.js | pages that live on the server, with the browser's program that shows them |
+| `scala-ee-ui-remote`, `scala-ee-ui-remote-testkit` | JVM | what Remote is built on: a page's tree on the server and the program that shows it |
+
+## Remote
+
+A library of its own on UI 1.2, on Maven Central as 0.9.0.
+
+| Module | Platforms | What it holds |
+|---|---|---|
+| `scala-ee-remote` | JVM | [pages that live on the server](../guides/ui/remote.md), in a servlet deployment |
+| `scala-ee-remote-cdi` | JVM | CDI's beans and scopes in such a page |
+| `scala-ee-remote-ember` | JVM | the editor Ember as a field of a form |
+| `scala-ee-remote-testkit` | JVM | a page used as its user does, without a browser |
+| `scala-ee-remote-player` | Scala.js | a remote page as a component of an application's own client |
+| `sbt-scala-ee-remote` | sbt | `remoteCheck` |
 
 The rich text editor Ember builds on UI; its modules are listed in
 [its guide](../guides/ui/ember.md#the-build).

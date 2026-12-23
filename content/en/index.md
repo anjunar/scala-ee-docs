@@ -51,8 +51,8 @@ pair ORM with Property in a background worker, or combine the full stack for a s
   an in-process contract test in ~15 minutes.
 - **[The family](start/family.md)** — All twelve libraries side by side: what each replaces, how they compose, and where
   each one runs.
-- **[What 1.2 brings](start/next.md)** — What is written and not released yet: `sbt dev`, live data, pages as a
-  contract, UI Remote.
+- **[What 1.2 brings](start/next.md)** — What is new and what is still to come: `sbt dev`, live data, pages as a
+  contract, pages that live on the server.
 - **[Tutorial](tutorial/index.md)** — Build a complete multi-language blog across nine chapters: aggregates, migrations,
   permissions, SSR, and three server runtimes.
 - **[Guides](guides/index.md)** — Deep, task-focused documentation and verified recipes for every library, plus 52

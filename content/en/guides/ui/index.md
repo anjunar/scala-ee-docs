@@ -239,7 +239,7 @@ component that made it.
 | Page | What you learn there |
 |---|---|
 | [Calling the server](server-calls.md) | calls, what is shown meanwhile, what happens if they fail |
-| [UI Remote](remote.md) | pages that live on the server and are only shown by the browser; from 1.2 on |
+| [Scala EE Remote](remote.md) | pages that live on the server and are only shown by the browser |
 | [CDI in the tree](cdi.md) | beans in a component |
 | [Passkeys](webauthn.md) | signing in without a password |
 | [JavaFX](javafx.md) | the same kernel, a desktop application |
@@ -255,8 +255,8 @@ The components and the DSL are the same, the packages and the state are new, and
 ## What differs from Jakarta EE
 
 * **The page runs in the browser.** Jakarta Faces keeps the component tree on the server and posts every event back; here the server renders
-  the first HTML, and the browser takes it over and runs the components itself. From 1.2 on an application can choose the other way for
-  its pages, over a WebSocket and with the same components: [UI Remote](remote.md).
+  the first HTML, and the browser takes it over and runs the components itself. An application can choose the other way for
+  its pages, over a WebSocket and with the same components: [Scala EE Remote](remote.md).
 * **State is Property.** A component's state is held in Property values, and the DOM follows them; there is no expression language, no
   managed bean scope for a view, and no view state to send back and forth.
 * **One model on both sides.** The form's model is the class the JSON mapper sends and the server validates, with the same constraints and

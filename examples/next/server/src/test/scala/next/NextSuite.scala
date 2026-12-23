@@ -97,7 +97,7 @@ class NextSuite extends munit.FunSuite:
     assert(html.contains("Write **here**.</textarea>"), html)
 
   test("keys are declared where their handler is"):
-    assert(done(UiServer.renderToStringAsync()(new Keys)).startsWith("<div>"))
+    assert(done(UiServer.renderToStringAsync()(new Shortcuts)).startsWith("<div>"))
 
   database.test("the JVM renders a page"): database =>
     val task  = save(database, "Tea")
@@ -105,9 +105,3 @@ class NextSuite extends munit.FunSuite:
     assert(done(Rendered.html("/", store)).contains(s"""href="/tasks/${task.id.get}""""))
     assert(done(Rendered.html(s"/tasks/${task.id.get}", store)).contains("<h1>Tea</h1>"))
     assert(done(Rendered.html("/nowhere", store)).contains("There is no such page"))
-
-  database.test("a table over the database"): database =>
-    val environment        = UiServer.environment()
-    given ExecutionContext = environment.executionContext
-    val html = done(UiServer.renderToStringAsync(environment)(new TaskTable(database, ExecutionContext.global)))
-    assert(html.contains("role=\"grid\"") && html.contains("Title"), html)
