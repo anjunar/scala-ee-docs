@@ -1,4 +1,4 @@
-# Rich text with Ember 3.5
+# Rich text with Ember 3.7
 
 Ember (`scala-ee-ui-ember`) is a structured rich-text editor built on an immutable document engine — ready to drop into any Scala
 EE UI form as a Markdown field, or composed headlessly on Node.js for server-side document processing.
@@ -125,7 +125,7 @@ lazy val ember = project
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     libraryDependencies ++= Seq(
-      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.5.0", // the editor as a form control, with every module
+      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.7.0", // the editor as a form control, with every module
       munit
     ),
     // the Markdown codec's regular expressions need ES2018

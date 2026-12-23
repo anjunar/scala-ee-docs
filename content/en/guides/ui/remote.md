@@ -40,7 +40,7 @@ lazy val tasks = project
     cdiApplication  := true,
     libraryDependencies ++= Seq(
       "com.anjunar"   %% "scala-ee-remote"              % remote,
-      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.1", // the server, started by CDI
+      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.2", // the server, started by CDI
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table

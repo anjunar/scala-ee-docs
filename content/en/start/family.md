@@ -71,7 +71,7 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 All twelve libraries are on Maven Central under `com.anjunar` with the MIT licence. They share the minor version,
 **1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
-and Servlet are at 1.1.1 since December 2026 and work with the others at 1.1.0.
+is at 1.1.1 and Servlet at 1.1.2 since December 2026; both work with the others at 1.1.0.
 
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
@@ -82,7 +82,7 @@ what is still to come. **Remote**, for [pages that live on the server](../guides
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
 artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
-version of its own and is on Maven Central as 3.5.0.
+version of its own and is on Maven Central as 3.7.0.
 
 <!-- pages: written by docsSync -->
 

@@ -107,4 +107,4 @@ The [JavaFX](javafx.md) modules are scala-jfx on the same kernel.
 
 ---
 
-[← JavaFX](javafx.md) · [Contents](../../SUMMARY.md) · [Rich text with Ember 3.5 →](ember.md)
+[← JavaFX](javafx.md) · [Contents](../../SUMMARY.md) · [Rich text with Ember 3.7 →](ember.md)

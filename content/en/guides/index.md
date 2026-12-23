@@ -29,7 +29,7 @@ candid comparisons against Jakarta EE.
 | Library | Focus |
 |---|---|
 | **[UI](ui/index.md)** | 31 pages covering the Property component kernel, forms, tables, router, SSR, i18n, passkeys, and JavaFX |
-| **[Rich text](ui/ember.md)** | 21 interactive pages on `Ember 3.5`: immutable documents, transactions, extensions, Markdown/JSON/HTML codecs, and live editors |
+| **[Rich text](ui/ember.md)** | 21 interactive pages on `Ember 3.7`: immutable documents, transactions, extensions, Markdown/JSON/HTML codecs, and live editors |
 
 ## How every guide is structured
 

@@ -205,7 +205,7 @@ lazy val ember = project
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     libraryDependencies ++= Seq(
-      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.5.0", // the editor as a form control, with every module
+      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.7.0", // the editor as a form control, with every module
       munit
     ),
     // the Markdown codec's regular expressions need ES2018
