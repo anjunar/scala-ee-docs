@@ -56,7 +56,9 @@ final class TaskList(tasks: Tasks, found: Seq[Task]) extends ElementComponent:
             done.own(task.observe(now => done.value.set(now.done.get)))
             routerLink(Pages(_.task(task.get.id.get))) { text(task.map(_.title.get)) {} }
 
+            // #tick
             on("change") { _ => Remote.later(tasks.tick(task.get.id.get, done.value.get)) }
+            // #tick
           }
         }
       }

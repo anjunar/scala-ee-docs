@@ -1,7 +1,7 @@
 // The browser check: every page of a running site (npm run serve, or a static host) is loaded in Chromium, hydrated
 // without a complaint, and reached again by a click on "Next"; the tabs, the navigation beside the page, the search and
 // the headings beside the text are tried; the live examples are there and two of them work; the home page's module map
-// and a code block's copy button too; on a narrow screen the navigation is a drawer.
+// and its two windows of Remote, and a code block's copy button too; on a narrow screen the navigation is a drawer.
 // Usage: node tools/check.mjs [origin] [screenshot directory]
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -155,6 +155,20 @@ if ((await page.locator(".doc-map").count()) === 1) {
   if (shots) await page.screenshot({ path: join(shots, "module-map.png") })
 } else fail(where, "the home page has no module map")
 
+// Remote on the same page: what is added in one window is shown in the other, and an empty title is refused.
+where = "remote"
+if ((await page.locator(".doc-spot").count()) === 1) {
+  const windows = page.locator(".doc-spot__window")
+  const add = windows.first().locator("button")
+  await windows.first().locator("form input").fill("Check the page")
+  await add.click()
+  await windows.last().locator("li", { hasText: "Check the page" }).waitFor()
+  await add.click()
+  await windows.first().locator(".doc-spot__problem", { hasText: "must not be blank" }).waitFor()
+  if ((await windows.last().locator("li").count()) !== 3) fail(where, "the other window does not show three tasks")
+  if (shots) await page.locator(".doc-spot").screenshot({ path: join(shots, "remote.png") })
+} else fail(where, "the home page does not show Remote")
+
 // 4. A code block's button copies its code.
 where = "copy"
 const withCode = paths.find((path) => path.includes("quickstart")) ?? paths[0]
@@ -232,4 +246,4 @@ if (failures.length) {
   failures.forEach((line) => console.error("FAIL " + line))
   process.exit(1)
 }
-console.log(`check: ${paths.length} pages, ${live} live examples, tabs, navigation, search, headings, module map, copy and menu passed on ${origin}${base}`)
+console.log(`check: ${paths.length} pages, ${live} live examples, tabs, navigation, search, headings, module map, Remote, copy and menu passed on ${origin}${base}`)

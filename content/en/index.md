@@ -4,6 +4,8 @@ Jakarta EE's architecture, re-engineered for Scala 3: dependency injection, vali
 and a reactive user interface in one composable family of twelve libraries — compiling unchanged for the JVM, GraalVM
 native images, Node.js, and the browser.
 
+[▶ New: Scala EE Remote, pages that live on the server](https://docs.anjunar.com/en "component: remote-spotlight")
+
 [▶ Verified architecture and benchmark metrics](https://docs.anjunar.com/en "component: home-metrics")
 
 ## One model, end to end
@@ -53,6 +55,8 @@ pair ORM with Property in a background worker, or combine the full stack for a s
   each one runs.
 - **[What 1.2 brings](start/next.md)** — What is new and what is still to come: `sbt dev`, live data, pages as a
   contract, pages that live on the server.
+- **[Scala EE Remote](guides/ui/remote.md)** — New, as a preview: components, handlers and data stay on the server, and the
+  browser only shows the page. One project for the JVM, without Scala.js and without a REST interface for its own pages.
 - **[Tutorial](tutorial/index.md)** — Build a complete multi-language blog across nine chapters: aggregates, migrations,
   permissions, SSR, and three server runtimes.
 - **[Guides](guides/index.md)** — Deep, task-focused documentation and verified recipes for every library, plus 52

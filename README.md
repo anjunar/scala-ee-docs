@@ -10,6 +10,10 @@ editors, dependency explorer, and benchmarks), or browse every page directly her
 **[Contents](content/en/SUMMARY.md)**. The family's entry on GitHub, with a link to every library, is
 **[anjunar/scala-ee](https://github.com/anjunar/scala-ee)**.
 
+> **New: [Scala EE Remote](content/en/guides/ui/remote.md), pages that live on the server.** Components, handlers and data
+> stay next to the database, and the browser only shows the page: one project for the JVM, without Scala.js and without a
+> REST interface for its own pages. A preview, [scala-ee-remote](https://github.com/anjunar/scala-ee-remote) 0.9.0.
+
 ---
 
 ## Why it feels different

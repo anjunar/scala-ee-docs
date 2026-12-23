@@ -180,6 +180,12 @@ form(new Task) { fresh ?=>
 }
 ```
 
+Every task in the list has a box to tick, with a handler of one line:
+
+```scala src=ui-remote/src/main/scala/com/example/tasks/TaskList.scala#tick
+on("change") { _ => Remote.later(tasks.tick(task.get.id.get, done.value.get)) }
+```
+
 `tasks` is a service of the application, a bean like any other. There is nothing between the page and it:
 
 ```scala src=ui-remote/src/main/scala/com/example/tasks/Tasks.scala#service

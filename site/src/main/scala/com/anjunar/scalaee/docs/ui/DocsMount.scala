@@ -48,6 +48,7 @@ object DocComponents {
         name -> ((mount: DocsMount) => new LiveExample(name, () => EmberDemos.make(name, mount.assets)))
       ) +
       ("module-map" -> (mount => new ModuleMap(mount))) +
+      ("remote-spotlight" -> (mount => new RemoteSpotlight(mount))) +
       ("home-metrics" -> (mount => new HomeMetrics(mount))) +
       ("architecture-flow" -> (mount => new ArchitectureFlow(mount))) +
       ("platform-benchmarks" -> (_ => new PlatformBenchmarks))
