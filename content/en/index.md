@@ -1,7 +1,7 @@
 # Scala EE
 
 Jakarta EE's architecture, re-engineered for Scala 3: dependency injection, validation, JSON binding, REST, persistence,
-and a reactive user interface in one composable family of twelve libraries — compiling unchanged for the JVM, GraalVM
+and a reactive user interface in one composable family of thirteen libraries — compiling unchanged for the JVM, GraalVM
 native images, Node.js, and the browser.
 
 [▶ New: Scala EE Remote, pages that live on the server](https://docs.anjunar.com/en "component: remote-spotlight")
@@ -51,7 +51,7 @@ pair ORM with Property in a background worker, or combine the full stack for a s
 
 - **[Quickstart](start/quickstart.md)** — Go from an empty directory to a validated REST server, a live browser UI, and
   an in-process contract test in ~15 minutes.
-- **[The family](start/family.md)** — All twelve libraries side by side: what each replaces, how they compose, and where
+- **[The family](start/family.md)** — All thirteen libraries side by side: what each replaces, how they compose, and where
   each one runs.
 - **[What 1.2 brings](start/next.md)** — What is new and what is still to come: `sbt dev`, live data, pages as a
   contract, pages that live on the server.

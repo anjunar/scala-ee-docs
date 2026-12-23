@@ -474,7 +474,7 @@ sbt server/test
 - **Zero manual wiring** — CDI, Servlet, and JAX-RS discovered the store, resource, and JSON feature from build-time
   TASTy descriptors and validated the graph before startup.
 
-Continue to [the family](family.md) to survey all twelve libraries, or jump into the [tutorial](../tutorial/index.md) to
+Continue to [the family](family.md) to survey all thirteen libraries, or jump into the [tutorial](../tutorial/index.md) to
 build a production-shaped blog with PostgreSQL, accounts, rich text, and server-side rendering.
 
 <!-- pages: written by docsSync -->

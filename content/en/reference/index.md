@@ -11,7 +11,7 @@ codes, and published Maven artifacts.
 | **[Modules](modules.md)** | Every artifact under `com.anjunar`, its target platforms, and what it brings onto the classpath |
 
 API-level Scaladoc is generated via `sbt doc` in each library's repository and is not hosted on this site yet. For a
-conceptual overview of how the twelve libraries compose, see [the family](../start/family.md).
+conceptual overview of how the libraries compose, see [the family](../start/family.md).
 
 <!-- pages: written by docsSync -->
 

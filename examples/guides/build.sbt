@@ -255,8 +255,7 @@ lazy val mail = project
 // #mail
 
 // #transaction
-// Not on Maven Central yet: `sbt publishAllLocal` in anjunar/scala-ee-transaction first.
-val scalaEeTransaction = "1.2.0-SNAPSHOT"
+val scalaEeTransaction = "1.2.0" // works with the others at 1.1.0
 
 lazy val transaction = project
   .in(file("transaction"))

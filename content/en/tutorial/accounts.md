@@ -197,7 +197,9 @@ def enqueue(relay: MailConfig, email: String, purpose: TokenPurpose, token: Stri
 ```
 
 A failure is logged without the address or the text, and the person asks for a new link. The
-[Mail guide](../guides/mail/index.md) has the outcomes and what a worker that retries does with each.
+[Mail guide](../guides/mail/index.md) has the outcomes and what a worker that retries does with each. Where a mail must
+not be lost, also when the process dies before it is sent, [Transaction](../guides/transaction/index.md) keeps it in the
+database until the relay has it.
 
 Next: [6. Who may do what](permissions.md).
 

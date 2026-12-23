@@ -1,8 +1,8 @@
 # What 1.2 brings
 
-Scala EE 1.2 arrives library by library. **UI 1.2.0** and **Dev 1.2.0** are on Maven Central and work with the other libraries at
-1.1. ORM, JAX-RS, WebSocket, Servlet and CDI have theirs on the `master` branch, not on Maven Central. This page lists what is new,
-says which page describes it, and how to try now what is not released. Everything else in this documentation is 1.1.
+Scala EE 1.2 arrives library by library. **UI 1.2.0**, **Transaction 1.2.0** and **Dev 1.2.0** are on Maven Central and work with
+the other libraries at 1.1. ORM, JAX-RS, WebSocket, Servlet and CDI have theirs on the `master` branch, not on Maven Central.
+This page lists what is new, says which page describes it, and how to try now what is not released. Everything else in this documentation is 1.1.
 
 A section about something that is not released begins with this note:
 
@@ -15,6 +15,7 @@ A section about something that is not released begins with this note:
 |---|---|---|
 | **On Maven Central** | | |
 | Pages that live on the server, without a program of your own in the browser | Remote 0.9, a new library on UI 1.2 | [Scala EE Remote](../guides/ui/remote.md) |
+| One transaction over the database, mail and a second database, finished after a crash | Transaction, a new library | [Transaction](../guides/transaction/index.md) |
 | `sbt dev`: one command builds, starts, watches and reloads the page | Dev, a new sbt plug-in | [Build plug-ins](../reference/build.md#dev) |
 | `sbt client/bundle`: the browser's program minified and compressed, with a limit for its size | Dev | [Build plug-ins](../reference/build.md#dev) |
 | Pages rendered by a server on the JVM or in a native image | UI | [Rendering on the server](../guides/ui/rendering.md#on-the-jvm) |

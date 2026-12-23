@@ -1312,6 +1312,10 @@ html:has(.doc-search.is-open) { overflow: hidden; scrollbar-gutter: stable; }
 .doc-map__members--1 { grid-template-columns: minmax(0, 1fr); }
 .doc-map__members--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .doc-map__members--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Five: three above two, since a fifth of the row is too narrow for the names. */
+.doc-map__members--5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.doc-map__members--5 > * { grid-column: span 2; }
+.doc-map__members--5 > :nth-child(n + 4) { grid-column: span 3; }
 .doc-map__member {
   display: flex;
   flex-direction: column;
@@ -1372,8 +1376,9 @@ a.doc-map__name:hover { color: var(--color-interactive, #8f1d18); text-decoratio
 @media (max-width: 640px) {
   .doc-map__hint { margin-left: 0; flex-basis: 100%; }
   .doc-map__row { grid-template-columns: minmax(0, 1fr); gap: .32rem; }
-  .doc-map__members, .doc-map__members--3, .doc-map__members--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc-map__members, .doc-map__members--3, .doc-map__members--4, .doc-map__members--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doc-map__members--1 { grid-template-columns: minmax(0, 1fr); }
+  .doc-map__members--5 > *, .doc-map__members--5 > :nth-child(n + 4) { grid-column: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

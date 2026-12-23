@@ -1,6 +1,6 @@
 # The family
 
-Twelve independently versioned libraries built around one coherent design. Adopt only what the job calls for — CDI alone
+Thirteen independently versioned libraries built around one coherent design. Adopt only what the job calls for — CDI alone
 in a command-line tool, ORM and Property in a worker, or the entire stack for a full-stack web application.
 
 ## The members
@@ -23,6 +23,7 @@ validates `Property` holders, and `scala-ee-jax-rs-servlet` mounts JAX-RS on Ser
 | **[ORM](../guides/orm/index.md)** | Aggregate persistence on PostgreSQL and SQLite with typed Scala queries, single-statement saves, built-in i18n, and DDL migrations. | Jakarta Persistence (Hibernate) |
 | **[Security](../guides/security/index.md)** | Pluggable HTTP authentication mechanisms and identity stores wired cleanly into Servlet requests and JAX-RS `SecurityContext`. | Jakarta Security (Soteria) |
 | **[Mail](../guides/mail/index.md)** | Immutable MIME messages and TLS-first SMTP submission returning explicit retryable outcomes instead of opaque exceptions. | Jakarta Mail (Angus Mail) |
+| **[Transaction](../guides/transaction/index.md)** | One transaction over the ORM's database, mail and a second database: two-phase commit, a log beside the application's tables, and recovery after a crash. | Jakarta Transactions (Narayana) |
 | **[WebSocket](../guides/websocket/index.md)** | Annotated RFC 6455 server endpoints layered directly over Servlet's protocol upgrade seam. | Jakarta WebSocket |
 | **[UI](../guides/ui/index.md)** | One fine-grained Property component kernel: render HTML on Node.js, hydrate in the browser, or build native JavaFX scenes. Powers this site. | Jakarta Faces, plus external JS frameworks |
 
@@ -43,6 +44,7 @@ Every library runs on the JVM. **Native image** denotes GraalVM `native-image` w
 | ORM | yes | yes | yes | via SQLite |
 | Security | yes | yes | yes | – |
 | Mail | yes | – | yes | – |
+| Transaction | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
 | UI | JavaFX; SSR with 1.2 | JavaFX; SSR with 1.2 | SSR | yes |
 | Remote | yes | yes | – | shows the pages |
@@ -53,7 +55,7 @@ artifacts for Scala Native; Mail builds for it too, but is not published for it.
 
 ## How the members fit together
 
-Because the twelve libraries share one data model and one build-time descriptor registry, domain classes pass through
+Because the libraries share one data model and one build-time descriptor registry, domain classes pass through
 every layer untouched:
 
 1. **The model** stores state in `Property` holders with validation constraints as annotations, described at compile
@@ -69,18 +71,16 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 ## Releases
 
-All twelve libraries are on Maven Central under `com.anjunar` with the MIT licence. They share the minor version,
-**1.1**: the modules and sbt plug-ins of every library exist as 1.1.0. A patch release belongs to one library, so JAX-RS
-is at 1.1.1 and Servlet at 1.1.2 since December 2026; both work with the others at 1.1.0.
-
-A thirteenth, [Transaction](../guides/transaction/index.md), is written for 1.2 and not released yet: one transaction over
-the ORM's database, mail and a second database, in the role of Jakarta Transactions.
+All thirteen libraries are on Maven Central under `com.anjunar` with the MIT licence. Twelve of them share the minor version
+**1.1**: their modules and sbt plug-ins exist as 1.1.0. A patch release belongs to one library, so JAX-RS is at 1.1.1 and
+Servlet at 1.1.2 since December 2026; both work with the others at 1.1.0. [Transaction](../guides/transaction/index.md) is new
+and begins with 1.2.0, which works with the others at 1.1.0.
 
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
-**1.2** arrives library by library. Released are UI 1.2.0 and a thirteenth member, an sbt plug-in for development and for the
-browser's bundle ([Dev](../reference/build.md#dev)); both work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
+**1.2** arrives library by library. Released are UI 1.2.0, Transaction 1.2.0 and an sbt plug-in for development and for the
+browser's bundle ([Dev](../reference/build.md#dev)); all three work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
 what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview at 0.9.0.
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released

@@ -22,6 +22,7 @@ still `@NotBlank` and `@Size`. An engineer experienced with WildFly or Quarkus w
 | **[ORM](../guides/orm/index.md)** | Jakarta Persistence | Hibernate |
 | **[Security](../guides/security/index.md)** | Jakarta Security | Soteria |
 | **[Mail](../guides/mail/index.md)** | Jakarta Mail | Angus Mail |
+| **[Transaction](../guides/transaction/index.md)** | Jakarta Transactions | Narayana |
 | **[WebSocket](../guides/websocket/index.md)** | Jakarta WebSocket | Undertow |
 | **[UI](../guides/ui/index.md)** | Jakarta Faces (plus separate JS front-ends) | — |
 
@@ -60,6 +61,7 @@ still `@NotBlank` and `@Size`. An engineer experienced with WildFly or Quarkus w
 | **ORM** | Second-level cache, JPQL, joined and table-per-class inheritance (single-table inheritance is supported), databases beyond PostgreSQL and SQLite |
 | **Security** | Built-in auth mechanisms (Basic, Form, OIDC), database/LDAP stores, remember-me, `@RolesAllowed`, JASPIC |
 | **Mail** | IMAP, POP3, folders/stores, S/MIME, and DKIM signing |
+| **Transaction** | XA drivers, `UserTransaction` and transactions bound to a thread, nested transactions, transactions across services, a log in files |
 | **WebSocket** | Client API, binary/partial frames, encoders/decoders, subprotocols, extensions |
 | **UI** | Server-resident component trees posting every UI event back over HTTP. [Scala EE Remote](../guides/ui/remote.md) is a server-resident tree over a WebSocket, as a choice |
 
@@ -73,6 +75,7 @@ is the Property Policy, and DKIM signing belongs on the mail relay. For member-b
 [ORM](../guides/orm/index.md#what-differs-from-jakarta-ee),
 [Security](../guides/security/index.md#what-differs-from-jakarta-ee),
 [Mail](../guides/mail/index.md#what-differs-from-jakarta-ee),
+[Transaction](../guides/transaction/index.md#what-differs-from-jakarta-ee),
 [WebSocket](../guides/websocket/index.md#what-differs-from-jakarta-ee), and
 [UI](../guides/ui/index.md#what-differs-from-jakarta-ee).
 

@@ -226,7 +226,7 @@ Package `com.anjunar.scalaee.websocket`, module `scala-ee-websocket-api`.
 | `@OnError` | | Called when the connection fails. |
 | `@PathParam` | `value` | A variable of the path template, as a `String` parameter. |
 
-Property, Security, Mail and UI have no annotations of their own.
+Property, Security, Mail, Transaction and UI have no annotations of their own.
 
 <!-- pages: written by docsSync -->
 

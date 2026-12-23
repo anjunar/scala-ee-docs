@@ -40,7 +40,7 @@ object HomeMetrics {
   private val items: Vector[Metric] = Vector(
     Metric("93 ms", "Native startup", "35 MB RSS, zero reachability JSON", "/background/platforms#what-was-measured"),
     Metric("36.6k/s", "JVM throughput", "JDK 25 virtual threads, 32 conn.", "/background/platforms#what-was-measured"),
-    Metric("12", "Composable libraries", "Adopt CDI alone or the whole stack", "/start/family#the-members"),
+    Metric("13", "Composable libraries", "Adopt CDI alone or the whole stack", "/start/family#the-members"),
     Metric("0", "Runtime reflection", "Closed-world TASTy build metadata", "/background/decisions#reflection-at-build-time")
   )
 }

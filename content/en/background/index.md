@@ -1,6 +1,6 @@
 # Background
 
-The engineering rationale behind Scala EE: which architectural bets shape all twelve libraries, how the three server
+The engineering rationale behind Scala EE: which architectural bets shape all thirteen libraries, how the three server
 runtimes actually perform under measurement, and where Scala EE intentionally diverges from Jakarta EE.
 
 | Page | Focus |

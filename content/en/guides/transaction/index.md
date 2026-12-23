@@ -4,9 +4,7 @@ Scala EE Transaction makes one transaction of a database's changes and what has 
 is saved and its mail goes out, or neither. What a crash leaves half done is finished after the restart.
 
 > [!NOTE]
-> Transaction is not released yet. It is built and tested as 1.2.0-SNAPSHOT and works with the family's 1.1.0; until the
-> release, `sbt publishAllLocal` in [its repository](https://github.com/anjunar/scala-ee-transaction) puts it into the
-> local Ivy repository.
+> Transaction is new. Its first release is 1.2.0, and it works with the other libraries at 1.1.0.
 
 ## What it is for
 
@@ -41,8 +39,7 @@ needs the same protection as the rest of the database.
 ## The build
 
 ```sbt src=guides/build.sbt#transaction
-// Not on Maven Central yet: `sbt publishAllLocal` in anjunar/scala-ee-transaction first.
-val scalaEeTransaction = "1.2.0-SNAPSHOT"
+val scalaEeTransaction = "1.2.0" // works with the others at 1.1.0
 
 lazy val transaction = project
   .in(file("transaction"))

@@ -3,7 +3,7 @@
 Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
 publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
 [Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. What says "from 1.2 on" is
-[not released yet](../start/next.md), except for UI and Dev, which are at 1.2.0.
+[not released yet](../start/next.md), except for UI, Transaction and Dev, which are at 1.2.0.
 
 ## Reflection
 
@@ -120,6 +120,16 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 | `scala-ee-mail` | `Mail`, `Body`, `Mailbox`; writing and reading MIME |
 | `scala-ee-mail-smtp` | `SmtpClient`; `JsseConnector` on the JVM |
 | `scala-ee-mail-testkit` | an SMTP server for tests, with faults on purpose |
+
+## Transaction
+
+At 1.2.0; it works with the ORM and Mail at 1.1.0.
+
+| Module | What it holds |
+|---|---|
+| `scala-ee-transaction` | `TransactionManager`, `Transaction`, `Participant`, `Resource`, the log's interface; `RecoveryWorker` on the JVM |
+| `scala-ee-transaction-orm` | `OrmTransactions` and the log's table; `PreparedSource` for a second PostgreSQL database |
+| `scala-ee-transaction-mail` | `TransactionalMailer` over Mail's `SmtpClient` |
 
 ## WebSocket
 

@@ -1,9 +1,9 @@
 # Scala EE Docs
 
 **Jakarta EE's architecture, re-engineered from first principles for Scala 3** — dependency injection, validation, JSON
-binding, REST, persistence, security, WebSockets, mail, and a reactive UI in one composable family of twelve libraries.
-One codebase compiles for the **JVM**, **GraalVM native images** (zero reachability metadata), **Node.js** (Wasm +
-JSPI), and the **browser** (Scala.js).
+binding, REST, persistence, transactions, security, WebSockets, mail, and a reactive UI in one composable family of
+thirteen libraries. One codebase compiles for the **JVM**, **GraalVM native images** (zero reachability metadata),
+**Node.js** (Wasm + JSPI), and the **browser** (Scala.js).
 
 Read the live site at **[docs.anjunar.com](https://docs.anjunar.com/en)** (with interactive examples, live rich-text
 editors, dependency explorer, and benchmarks), or browse every page directly here on GitHub via
@@ -57,7 +57,7 @@ From those 13 lines:
 |---|---|
 | **[Overview](content/en/index.md)** | The core thesis, verified numbers, and interactive architecture map |
 | **[Quickstart](content/en/start/quickstart.md)** | Empty directory to full-stack REST server, browser UI, and contract test (~15 min) |
-| **[The family](content/en/start/family.md)** | All 12 libraries, their Jakarta EE counterparts, and the platform support matrix |
+| **[The family](content/en/start/family.md)** | All 13 libraries, their Jakarta EE counterparts, and the platform support matrix |
 | **[What 1.2 brings](content/en/start/next.md)** | What is written and not released yet, page by page, and how to try it now |
 | **[Tutorial](content/en/tutorial/index.md)** | A real multi-language blog in nine chapters — from aggregates to three server runtimes |
 | **[Background](content/en/background/index.md)** | [Architectural decisions](content/en/background/decisions.md), [measured benchmarks](content/en/background/platforms.md), and [Scala EE beside Jakarta EE](content/en/background/jakarta-ee.md) |
@@ -65,7 +65,7 @@ From those 13 lines:
 
 ---
 
-## The twelve libraries
+## The thirteen libraries
 
 ### Foundation
 
@@ -87,6 +87,7 @@ From those 13 lines:
 | **[Security](content/en/guides/security/index.md)** | [scala-ee-security](https://github.com/anjunar/scala-ee-security) | HTTP authentication mechanisms and identity stores wired into Servlet and JAX-RS |
 | **[WebSocket](content/en/guides/websocket/index.md)** | [scala-ee-websocket](https://github.com/anjunar/scala-ee-websocket) | Annotated RFC 6455 server endpoints over Servlet upgrade |
 | **[Mail](content/en/guides/mail/index.md)** | [scala-ee-mail](https://github.com/anjunar/scala-ee-mail) | Pure-Scala MIME messages and TLS-first SMTP submission with explicit retry outcomes |
+| **[Transaction](content/en/guides/transaction/index.md)** | [scala-ee-transaction](https://github.com/anjunar/scala-ee-transaction) | One transaction over the database, mail and a second database, with a log and recovery after a crash |
 
 ### User interface
 

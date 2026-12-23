@@ -21,7 +21,7 @@ final case class FamilyMember(
   def guide: String = s"/guides/$id"
 }
 
-/** The family and its dependencies, read from the published artifacts' descriptors (1.1): a member builds on what its
+/** The family and its dependencies, read from the published artifacts' descriptors (1.1, Transaction's 1.2): a member builds on what its
   * core artifact depends on, and works with what one of its integration modules depends on.
   */
 object Family {
@@ -73,6 +73,15 @@ object Family {
       Nil,
       Nil,
       Seq("JVM", "Node.js", "Scala Native")
+    ),
+    FamilyMember(
+      "transaction",
+      "Transaction",
+      "Jakarta Transactions",
+      1,
+      Nil,
+      Seq("orm", "mail"),
+      Seq("JVM", "Node.js")
     ),
     FamilyMember(
       "orm",
