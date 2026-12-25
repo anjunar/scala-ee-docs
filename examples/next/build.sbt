@@ -3,7 +3,7 @@ import org.scalajs.linker.interface.ModuleKind
 
 val scala3 = "3.9.0"
 val next   = "1.2.0-SNAPSHOT"
-val ui     = "1.2.0"
+val ui     = "1.4.0"
 val ember  = "3.8.0"
 
 ThisBuild / scalaVersion := scala3

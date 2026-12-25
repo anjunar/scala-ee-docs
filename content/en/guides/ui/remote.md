@@ -5,8 +5,10 @@ shows the page and tells what its user does. The application is one project for 
 its own pages, no JSON.
 
 > [!NOTE]
-> [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own, on Maven Central as 0.9.0, and builds on
-> Scala EE UI 1.2. 0.9 is a preview: a later version may still change what an application calls.
+> [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own, and a preview: a later version may still
+> change what an application calls. This page describes 0.9.0, which builds on Scala EE UI 1.2 and stays with it. 0.10 is another
+> design, on Scala EE UI 1.4: an application of 0.9 does not run with it unchanged, and it has no `scala-ee-remote-ember` and no
+> `remoteCheck` yet. [Its README](https://github.com/anjunar/scala-ee-remote#readme) describes it.
 
 The examples are from one application, a list of tasks in a database:
 [`examples/ui-remote`](https://github.com/anjunar/scala-ee-docs/tree/master/examples/ui-remote) has it in full.
@@ -375,8 +377,8 @@ With 5000 users at work at once the server used one and a half processors, and h
 
 Several servers need no shared state, only the same secret and a proxy that keeps a browser with one of them.
 
-The library's [README](https://github.com/anjunar/scala-ee-remote#readme) has the details, and its
-[architecture](https://github.com/anjunar/scala-ee-remote/blob/master/docs/ARCHITECTURE.md) the reasons.
+The [README](https://github.com/anjunar/scala-ee-remote/blob/v0.9.0/README.md) of 0.9.0 has the details, and its
+[architecture](https://github.com/anjunar/scala-ee-remote/blob/v0.9.0/docs/ARCHITECTURE.md) the reasons.
 
 <!-- pages: written by docsSync -->
 

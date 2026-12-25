@@ -138,7 +138,7 @@ npm is not needed.
 ## Remote
 
 `ScalaEeRemotePlugin` belongs to an application whose [pages live on the server](../guides/ui/remote.md): `"com.anjunar" % "sbt-scala-ee-remote"`, on
-Maven Central as 0.9.0. `remoteCheck` finds what compiles and cannot run there: calls into the browser, and variables that all users
+Maven Central as 0.9.0, for Remote 0.9.0; Remote 0.10 has none. `remoteCheck` finds what compiles and cannot run there: calls into the browser, and variables that all users
 would share.
 
 | Key | Kind | Default | What it does |

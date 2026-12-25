@@ -1,6 +1,6 @@
 # What 1.2 brings
 
-Scala EE 1.2 arrives library by library. **UI 1.2.0**, **Transaction 1.2.0** and **Dev 1.2.0** are on Maven Central and work with
+Scala EE 1.2 arrives library by library. **UI**, by now at **1.4.0**, **Transaction 1.2.0** and **Dev 1.2.0** are on Maven Central and work with
 the other libraries at 1.1. The editor for them, **Ember 3.8.0**, is there too. ORM, JAX-RS, WebSocket, Servlet and CDI have theirs on
 the `master` branch, not on Maven Central.
 This page lists what is new, says which page describes it, and how to try now what is not released. Everything else in this documentation is 1.1.
@@ -24,6 +24,7 @@ A section about something that is not released begins with this note:
 | The answers of a server render travel with the page | UI | [Calling the server](../guides/ui/server-calls.md#the-answers-travel-with-the-page) |
 | Keys and prevented defaults declared where the handler is | UI | [Events and buttons](../guides/ui/events.md#keys-and-prevented-defaults) |
 | The editor names its member by a selector | Ember 3.8 | [The editor in a form](../guides/ui/ember/form-field.md#name-the-member-by-a-selector) |
+| Addresses that leave out the language | UI 1.4 | [Router](../guides/ui/router.md#languages-in-the-address) |
 | **Not released yet** | | |
 | Compressed files sent as the build left them | Servlet | [Servlet](../guides/servlet/index.md#send-files-compressed) |
 | Streams of events (server-sent events) in a REST contract | JAX-RS | [JAX-RS](../guides/jax-rs/index.md#streams-of-events) |
