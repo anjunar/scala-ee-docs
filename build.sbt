@@ -22,7 +22,7 @@ val ember   = "3.8.0"
 val remote  = "0.10.1" // for the site on a server of the JVM, and its tests
 
 /** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
-val docsSite = "1.2.1-SNAPSHOT"
+val docsSite = "1.2.1"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
