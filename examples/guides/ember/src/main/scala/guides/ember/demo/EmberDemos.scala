@@ -12,8 +12,8 @@ object EmberDemos:
     "code", "images", "tables", "history", "selection", "clipboard", "mention", "markdown", "json", "html", "input",
     "control", "form-field", "upload").map(name => s"ember/$name")
 
-  /** The example of that name. `assets` is the path the site serves the library's files under. */
-  def make(name: String, assets: String): AbstractComponent = name match
+  /** The example of that name. `picture` is the address of `harbour.svg` at the site. */
+  def make(name: String, picture: String): AbstractComponent = name match
     case "ember/overview" => play(Source.Markdown,
       """## Ember
         |
@@ -40,7 +40,7 @@ object EmberDemos:
       "A listing:\n\n```scala\nval message = \"Hello\"\nprintln(message)\n```\n\nA paragraph after it.\n")(tools =>
       Vector(tools.history, tools.code))
     case "ember/images" => play(Source.Markdown,
-      s"A drawing ![Boats in a harbour]($assets/harbour.svg) beside text.\n")(tools => Vector(tools.history, tools.images))
+      s"A drawing ![Boats in a harbour]($picture) beside text.\n")(tools => Vector(tools.history, tools.images))
     case "ember/tables" => play(Source.Markdown,
       "| Module | Purpose |\n| --- | --- |\n| Core | Document |\n| UI | View |\n\nA paragraph after the table.\n")(tools =>
       Vector(tools.history, tools.marks, tools.tables))
@@ -58,4 +58,4 @@ object EmberDemos:
     case "ember/input"      => new InputExample
     case "ember/control"    => new ControlExample
     case "ember/form-field" => new FormFieldExample
-    case "ember/upload"     => new UploadExample(s"$assets/harbour.svg")
+    case "ember/upload"     => new UploadExample(picture)

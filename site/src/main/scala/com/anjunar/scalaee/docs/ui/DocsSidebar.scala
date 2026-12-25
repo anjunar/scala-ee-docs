@@ -1,8 +1,8 @@
 package com.anjunar.scalaee.docs.ui
 
-import com.anjunar.scalaee.property.{Property, ReadOnlyProperty, Subscription}
-import com.anjunar.scalaee.ui.browser.{DomNodes, Rendering}
-import com.anjunar.scalaee.ui.component.{AbstractComponent, UiThread}
+import com.anjunar.scalaee.property.{Property, ReadOnlyProperty}
+import com.anjunar.scalaee.ui.browser.{EventRule, Keys}
+import com.anjunar.scalaee.ui.component.AbstractComponent
 import com.anjunar.scalaee.ui.dsl.DslLayer
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render, renderInto}
 import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaLabel, ariaLabel_=, id, id_=}
@@ -10,11 +10,9 @@ import com.anjunar.scalaee.ui.html.Button.{button, buttonType}
 import com.anjunar.scalaee.ui.html.ClassDsl.{classIf, classes, classes_=}
 import com.anjunar.scalaee.ui.html.{Div, ElementComponent}
 import com.anjunar.scalaee.ui.html.Div.div
-import com.anjunar.scalaee.ui.html.EventDsl.{onClick, onWindowKeyDown}
-import org.scalajs.dom
+import com.anjunar.scalaee.ui.html.EventDsl.{onClick, onWindow}
 
 import scala.compiletime.uninitialized
-import scala.scalajs.js
 
 /** The place of the navigation: a column beside the page, and on a narrow screen a drawer that slides over it while
   * `open` holds true. The application's menu button sets `open` and names the drawer with `DocsSidebar.Id`; a page
@@ -37,24 +35,16 @@ final class DocsSidebar(
   val tagName = "div"
 
   private var panel: Div = uninitialized
-  private var before     = Option.empty[dom.HTMLElement]
 
   private[ui] def slot: Div = panel
 
-  private def panelElement: Option[dom.HTMLElement] =
-    DomNodes.option(panel.host).collect { case element: dom.HTMLElement => element }
-
   override def compose(): Unit = {
+    BrowserAids.load(mount)(using this)
     own(currentPath.onChange((_, _) => open.set(false)))
     render(this) {
       classes = "doc-sidebar"
       classIf("is-open", open)
-      onWindowKeyDown { event =>
-        if (open.get) {
-          if (event.key == "Escape") open.set(false)
-          else panelElement.foreach(Focus.keepIn(_, event))
-        }
-      }
+      onWindow("keydown", open.map(if (_) Keys("Escape") else EventRule.never))(_ => open.set(false))
       div {
         classes = "doc-sidebar__scrim"
         onClick(_ => open.set(false))
@@ -62,6 +52,7 @@ final class DocsSidebar(
       panel = div {
         classes = "doc-sidebar__panel"
         id = DocsSidebar.Id
+        BrowserAids.focus(open, DocsSidebar.Narrow)(open.set(false)) // while the drawer covers the page
         button("") {
           buttonType("button")
           classes = "doc-sidebar__close"
@@ -72,24 +63,6 @@ final class DocsSidebar(
       }
     }
   }
-
-  override def afterCompose(): Unit =
-    if (Rendering.isBrowser(using this)) {
-      // The drawer takes the focus while it covers the page, and gives it back to what had it.
-      own(open.onChange { (_, shown) =>
-        if (shown) {
-          before = Option(dom.document.activeElement).collect { case focused: dom.HTMLElement => focused }
-          UiThread.runLater(panelElement.flatMap(Focus.reachable(_).headOption).foreach(_.focus()))(using this)
-        } else {
-          before.filter(element => element.isConnected && element.getClientRects().length > 0).foreach(_.focus())
-          before = None
-        }
-      })
-      val narrow                               = dom.window.matchMedia(DocsSidebar.Narrow)
-      val widened: js.Function1[dom.Event, Unit] = _ => if (!narrow.matches) open.set(false)
-      narrow.asInstanceOf[dom.EventTarget].addEventListener("change", widened)
-      own(Subscription.onClose(narrow.asInstanceOf[dom.EventTarget].removeEventListener("change", widened)))
-    }
 }
 
 object DocsSidebar {

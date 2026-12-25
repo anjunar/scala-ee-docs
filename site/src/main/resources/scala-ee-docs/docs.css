@@ -176,6 +176,14 @@
 }
 .doc-body blockquote > :last-child, .doc-note > :last-child { margin-bottom: 0; }
 .doc-body img:not(.doc-live__stage *) { max-width: 100%; height: auto; }
+
+/* Elements that a program in the browser fills or that serve the element around them. What is in them is laid out as if
+   they were not there; until it comes, an example has room for something. */
+doc-copy, doc-example-ui, doc-example-ember, doc-showpiece { display: contents; }
+doc-reading, doc-focus, doc-search-keys, doc-nav-place { display: none; }
+:is(doc-example-ui, doc-example-ember, doc-showpiece):empty { display: block; min-height: 7rem; }
+doc-showpiece:empty { min-height: 26rem; }
+
 .doc-missing { color: var(--color-error, #a40e26); }
 
 /* Home page "Where to start" entry cards: turns the clean Markdown bullet list into a 2-column architectural grid. */
@@ -243,7 +251,7 @@
 @supports (color: oklch(from red l c h)) {
   .doc-spot { --spot-ground: oklch(from var(--color-interactive, #8f1d18) .3 .115 h); }
 }
-.doc-body > .doc-spot { margin-bottom: 2rem; }
+.doc-body > doc-showpiece > .doc-spot { margin-bottom: 2rem; }
 .doc-spot :is(p, ul, h2) { margin: 0; }
 .doc-spot a { color: var(--spot-text); text-decoration: underline; text-decoration-color: #ffffff80; text-underline-offset: 3px; }
 .doc-spot a:hover { text-decoration-color: currentColor; }
@@ -1047,8 +1055,8 @@
 .doc-toc li { margin: 0; }
 .doc-toc a { display: block; padding: .32rem 0; color: var(--color-text-secondary, #424a53); text-decoration: none; transition: color .14s ease, border-color .14s ease; }
 .doc-toc__entry--3 a { padding-left: 1rem; font-size: .92em; }
-.doc-toc a:hover, .doc-toc a.is-reading { color: var(--color-interactive, #8f1d18); }
-.doc-toc a.is-reading { font-weight: 600; }
+.doc-toc a:hover, .doc-toc a[aria-current] { color: var(--color-interactive, #8f1d18); }
+.doc-toc a[aria-current] { font-weight: 600; }
 @media (min-width: 1200px) {
   .doc-toc { grid-area: 1 / 2; position: sticky; top: calc(var(--doc-sticky, 5rem) + 1.6rem); max-height: calc(100dvh - var(--doc-sticky, 5rem) - 3.2rem); margin: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; border: 0; border-radius: 0; background: transparent; font-size: .82rem; }
   .doc-toc__title { min-height: 0; padding: 0 0 .65rem; color: var(--color-text-muted, #656d76); font: 700 .66rem/1.4 var(--font-code, ui-monospace, monospace); letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
@@ -1056,7 +1064,7 @@
   .doc-toc ul { display: block; padding: 0; border-left: 1px solid var(--color-border, #d0d7de); }
   .doc-toc a { margin-left: -1px; padding: .27rem 0 .27rem .95rem; border-left: 2px solid transparent; }
   .doc-toc__entry--3 a { padding-left: 1.65rem; }
-  .doc-toc a.is-reading { border-left-color: var(--color-interactive, #8f1d18); }
+  .doc-toc a[aria-current] { border-left-color: var(--color-interactive, #8f1d18); }
 }
 
 /* ---- previous and next ----------------------------------------------------------------------------------------- */
@@ -1241,6 +1249,7 @@ html:has(.doc-search.is-open) { overflow: hidden; scrollbar-gutter: stable; }
 .doc-search__note { margin: 0; padding: 1.7rem 1.25rem; color: var(--color-text-secondary, #424a53); font-size: .92rem; }
 .doc-search__results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: .55rem; }
 .doc-search__hit { display: grid; gap: .22rem; padding: .7rem .85rem; border: 1px solid transparent; border-radius: var(--radius-control, 6px); color: inherit; text-decoration: none; scroll-margin: .5rem; }
+.doc-search__hit:hover:not(.is-chosen) { background: var(--color-surface, #f6f8fa); }
 .doc-search__hit.is-chosen {
   border-color: color-mix(in srgb, var(--color-interactive, #8f1d18) 28%, var(--color-border, #d0d7de));
   background: color-mix(in srgb, var(--color-interactive, #8f1d18) 6%, var(--color-surface, #f6f8fa));

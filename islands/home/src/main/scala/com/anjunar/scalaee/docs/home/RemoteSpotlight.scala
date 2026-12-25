@@ -1,5 +1,7 @@
-package com.anjunar.scalaee.docs.ui
+package com.anjunar.scalaee.docs.home
 
+import com.anjunar.scalaee.docs.content.RemoteFacts
+import com.anjunar.scalaee.docs.ui.CodeRuns
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.property.{Property, Subscription}
 import com.anjunar.scalaee.ui.component.AbstractComponent
@@ -29,7 +31,7 @@ import org.scalajs.dom
   * This page has no server, so the way is played here, and slowly. The code shown is the example application's
   * (`examples/ui-remote`), line by line as the guide has it, which `NavigationSuite` checks.
   */
-final class RemoteSpotlight(mount: DocsMount) extends ElementComponent {
+final class RemoteSpotlight(pages: String) extends ElementComponent {
   import RemoteSpotlight.*
 
   val tagName = "section"
@@ -65,7 +67,7 @@ final class RemoteSpotlight(mount: DocsMount) extends ElementComponent {
         }
         div {
           classes = "doc-spot__actions"
-          routerLink(mount.href("/guides/ui/remote"), activeClass = "is-within") {
+          routerLink(pages + "/guides/ui/remote", activeClass = "is-within") {
             classes = "doc-spot__action doc-spot__action--first"
             text("Read the guide →") {}
           }
@@ -93,7 +95,7 @@ final class RemoteSpotlight(mount: DocsMount) extends ElementComponent {
       }
       ul {
         classes = "doc-spot__facts"
-        Facts.foreach { (value, label) =>
+        RemoteFacts.Facts.foreach { (value, label) =>
           li {
             span { classes = "doc-spot__fact"; text(value) {} }
             span { text(label) {} }
@@ -105,7 +107,7 @@ final class RemoteSpotlight(mount: DocsMount) extends ElementComponent {
         text("Played in this page, and slower than it is. The code is from ") {}
         anchor("the example application") { href = "https://github.com/anjunar/scala-ee-docs/tree/master/examples/ui-remote" }
         text("; the guide says ") {}
-        routerLink(mount.href("/guides/ui/remote#settings-and-cost"), activeClass = "is-within") { text("how the numbers were measured") {} }
+        routerLink(pages + "/guides/ui/remote#settings-and-cost", activeClass = "is-within") { text("how the numbers were measured") {} }
         text(".") {}
       }
     }
@@ -158,11 +160,11 @@ final class RemoteSpotlight(mount: DocsMount) extends ElementComponent {
       tag("pre") {
         tag("code") {
           classes = "language-scala"
-          Code.zipWithIndex.foreach { (line, at) =>
+          RemoteFacts.Code.zipWithIndex.foreach { (line, at) =>
             span {
               classes = "doc-spot__line"
               classIf("is-running", step.map(_.lines.contains(at)))
-              CodeBlock.runs(line, "scala").foreach { (kind, value) =>
+              CodeRuns.of(line, "scala").foreach { (kind, value) =>
                 if (kind.isEmpty) text(value) {} else span { classes = kind; text(value) {} }
               }
               text("\n") {}
@@ -269,28 +271,9 @@ object RemoteSpotlight {
 
   private object Step { val idle: Step = Step("The server waits for an event.") }
 
-  /** The lines of `examples/ui-remote`, TaskList.scala, as the snippets of `guides/ui/remote.md` have them. */
-  private[docs] val Code: Vector[String] = Vector(
-    "on(\"submit\", EventRule.prevent) { _ =>",                                                  // 0
-    "  if fresh.validate() then",                                                                // 1
-    "    Remote.later:",                                                                         // 2
-    "      tasks.add(fresh.value.get)",                                                          // 3
-    "      fresh.setModel(new Task)",                                                            // 4
-    "      fresh.resetInteractionState()",                                                       // 5
-    "}",                                                                                         // 6
-    "on(\"change\") { _ => Remote.later(tasks.tick(task.get.id.get, done.value.get)) }",         // 7
-    "own(tasks.onChange(() => Remote.later(shown.set(tasks.all))(using this)))"                  // 8
-  )
-
+  // The lines of `RemoteFacts.Code` that a step runs.
   private val Checking = Set(0, 1)
   private val Adding   = Set(2, 3, 4, 5)
   private val Ticking  = Set(7)
   private val Hearing  = Set(8)
-
-  /** From `guides/ui/remote.md`, "What it is for" and "Settings and cost". */
-  private[docs] val Facts: Vector[(String, String)] = Vector(
-    "33 KB"  -> "is the browser's whole program, ready-made",
-    "156 KB" -> "of the server's memory for an open page",
-    "0.3 ms" -> "until half of the answers are ready, with 5,000 users at work"
-  )
 }

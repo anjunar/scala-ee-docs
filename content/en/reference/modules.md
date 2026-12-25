@@ -3,7 +3,7 @@
 Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
 publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
 [Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. What says "from 1.2 on" is
-[not released yet](../start/next.md), except for UI, Transaction and Dev, which are at 1.2.0.
+[not released yet](../start/next.md), except for UI, which is at 1.4.0, and Transaction and Dev, which are at 1.2.0.
 
 ## Reflection
 
@@ -165,11 +165,12 @@ In 1.2 `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-vie
 
 | Module | Platforms | What it holds |
 |---|---|---|
-| `scala-ee-ui-remote`, `scala-ee-ui-remote-testkit` | JVM | what Remote is built on: a page's tree on the server and the program that shows it |
+| `scala-ee-ui-remote`, `scala-ee-ui-remote-testkit` | JVM | what Remote 0.9.0 is built on: a page's tree on the server and the program that shows it; 1.2.0 is their only version |
 
 ## Remote
 
-A library of its own on UI 1.2, on Maven Central as 0.9.0.
+A library of its own on UI 1.2. These are the modules of 0.9.0, which [the guide](../guides/ui/remote.md) describes; 0.10 is another design
+with other modules.
 
 | Module | Platforms | What it holds |
 |---|---|---|

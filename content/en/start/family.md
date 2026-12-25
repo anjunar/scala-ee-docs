@@ -79,13 +79,13 @@ and begins with 1.2.0, which works with the others at 1.1.0.
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
 library's own repository, and its discussions are the place for questions.
 
-**1.2** arrives library by library. Released are UI 1.2.0, Transaction 1.2.0 and an sbt plug-in for development and for the
+**1.2** arrives library by library. Released are UI, by now at 1.4.0, Transaction 1.2.0 and an sbt plug-in for development and for the
 browser's bundle ([Dev](../reference/build.md#dev)); all three work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
-what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview at 0.9.0.
+what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview; its guide is for 0.9.0.
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
 artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
-version of its own and is on Maven Central as 3.7.0.
+version of its own and is on Maven Central as 3.8.0.
 
 <!-- pages: written by docsSync -->
 

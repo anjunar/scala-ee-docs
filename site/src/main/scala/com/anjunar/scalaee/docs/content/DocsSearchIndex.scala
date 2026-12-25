@@ -1,5 +1,6 @@
 package com.anjunar.scalaee.docs.content
 
+import java.util.concurrent.ConcurrentHashMap
 import scala.collection.mutable
 
 /** A part of a page the search answers with: the page's lead below its title (no anchor), or one of its sections.
@@ -56,13 +57,16 @@ final class DocsSearchIndex(pages: Vector[DocPage]) {
 
 object DocsSearchIndex {
 
-  private val indexes = mutable.Map.empty[String, DocsSearchIndex]
+  private val indexes = new ConcurrentHashMap[String, DocsSearchIndex]
 
   /** The index of a language's pages, made when it is first asked for. */
-  def of(locale: String): DocsSearchIndex = indexes.getOrElseUpdate(locale, new DocsSearchIndex(DocsCatalog.pages(locale)))
+  def of(locale: String): DocsSearchIndex =
+    indexes.computeIfAbsent(DocsCatalog.languageOf(locale), language => new DocsSearchIndex(DocsCatalog.pages(language)))
 
-  /** Lower case, character by character, so that a place in the result is the same place in the text. */
-  private[content] def lower(text: String): String = text.map(_.toLower)
+  /** Lower case, character by character, so that a place in the result is the same place in the text. Unlike `toLowerCase`
+    * it does not ask for the machine's language, in which an I may have another small letter.
+    */
+  private[docs] def lower(text: String): String = text.map(_.toLower)
 
   // ---- reading a page -------------------------------------------------------------------------------------------
 
@@ -120,7 +124,7 @@ object DocsSearchIndex {
     * a space, no other punctuation.
     */
   def slug(text: String): String =
-    text.toLowerCase.collect {
+    lower(text).collect {
       case ' '                                                     => '-'
       case char if char.isLetterOrDigit || char == '-' || char == '_' => char
     }

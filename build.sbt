@@ -2,8 +2,11 @@
 //
 //   content/    the pages, Markdown, one directory per language; SUMMARY.md names them in their order
 //   examples/   the code the pages show: complete sbt builds, compiled and tested (`examplesCheck`)
-//   site/       the pages as a Scala EE UI library: the catalogue, the Markdown view, the navigation, the routes
-//   app/        the site on its own: a document around the library, rendered on Node.js and hydrated in the browser
+//   site/       the pages as a Scala EE UI library, for Scala.js and for the JVM: the catalogue, the Markdown view, the
+//               navigation, the routes
+//   islands/    the browser's programs in that library: the live examples and the pieces of the home page
+//   app/        the site on its own, a document around the library: rendered on Node.js and hydrated in the browser, or on
+//               a server of the JVM, whose pages live there (Scala EE Remote)
 //   tools/      the development server and the static export (Node.js)
 //
 // `sbt docsCheck` checks the pages against the examples; `sbt docsSync` writes the examples' code into the pages;
@@ -13,11 +16,13 @@ import com.jsuereth.sbtpgp.PgpKeys.gpgCommand
 import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0"
-val ember   = "3.7.0"
+val scalaEe = "1.1.0" // the family's version, which the pages describe
+val ui      = "1.4.0"
+val ember   = "3.8.0"
+val remote  = "0.10.1" // for the site on a server of the JVM, and its tests
 
 /** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
-val docsSite = "1.1.4-SNAPSHOT"
+val docsSite = "1.2.0-SNAPSHOT"
 
 ThisBuild / organization := "com.anjunar"
 ThisBuild / version      := scalaEe
@@ -33,7 +38,7 @@ Global / gpgCommand := {
     .getOrElse("gpg")
 }
 
-def ee(name: String): ModuleID = "com.anjunar" %% name % scalaEe
+def eeUi(name: String): ModuleID = "com.anjunar" %% name % ui
 
 lazy val contentDirectory  = settingKey[File]("The pages: content/<locale>/*.md with SUMMARY.md.")
 lazy val examplesDirectory = settingKey[File]("The builds whose code the pages show.")
@@ -48,21 +53,128 @@ ThisBuild / examplesDirectory := (LocalRootProject / baseDirectory).value / "exa
 
 lazy val root = project
   .in(file("."))
-  .aggregate(site, app)
+  .aggregate((site.projectRefs ++ app.projectRefs ++ Seq("islandsUi", "islandsEmber", "islandsHome").map(LocalProject(_)))*)
   .settings(name := "scala-ee-docs", publish / skip := true)
 
 lazy val esModule = Seq(
   scalaJSLinkerConfig ~= (_.withModuleKind(ModuleKind.ESModule).withESFeatures(_.withESVersion(ESVersion.ES2021)))
 )
 
-/** The pages as a library: any Scala EE UI application mounts its routes (the site of `app/`, a tenant of the stack).
-  * The live examples on the pages are the components of `examples/guides/{ui,ember}/…/demo`, compiled here as well; the
-  * application that links them enables Reflection's plug-in and links the controls' styles.
+/** What the library and the home page's pieces share: the family, code in its colours. */
+lazy val sharedSources = Compile / unmanagedSourceDirectories +=
+  (LocalRootProject / baseDirectory).value / "site" / "src" / "shared" / "scala"
+
+/** A program of the library's for the browser, which fills elements of a page (Scala EE UI's `IslandElement`): one script,
+  * made small, in the library's JARs under the name of `DocsFiles`. None of them needs the library, whose JARs have them.
   */
-lazy val site = project
+def island(id: String, directory: String, dependencies: ModuleID*): Project =
+  Project(id, file("islands") / directory)
+    .enablePlugins(ScalaJSPlugin)
+    .settings(
+      name                            := s"scala-ee-docs-island-$directory",
+      publish / skip                  := true,
+      scalaJSUseMainModuleInitializer := true,
+      scalaJSLinkerConfig ~= (_.withESFeatures(_.withESVersion(ESVersion.ES2021)).withSourceMap(false)),
+      Compile / fullLinkJS / scalaJSLinkerConfig ~= (_.withClosureCompiler(true): @scala.annotation.nowarn),
+      libraryDependencies ++= dependencies
+    )
+
+/** The components of a guide's example build, whose code the pages show. */
+def examplesOf(guide: String) = Seq(
+  reflectionScope := ReflectionScope.Annotated, // the models that the examples' forms bind
+  Compile / unmanagedSourceDirectories ++= Seq(
+    examplesDirectory.value / "guides" / guide / "src" / "main" / "scala" / "guides" / guide / "demo",
+    (LocalRootProject / baseDirectory).value / "islands" / "shared" / "src" / "main" / "scala"
+  )
+)
+
+lazy val islandsUi = island(
+  "islandsUi",
+  "ui",
+  eeUi("scala-ee-ui-browser"),
+  eeUi("scala-ee-ui-browser-router"),
+  eeUi("scala-ee-ui-browser-controls"),
+  eeUi("scala-ee-ui-browser-forms"),
+  eeUi("scala-ee-ui-browser-viewport"),
+  eeUi("scala-ee-ui-browser-webauthn"),
+  eeUi("scala-ee-ui-rest")
+).enablePlugins(ScalaEeReflectionPlugin).settings(examplesOf("ui"))
+
+lazy val islandsEmber = island(
+  "islandsEmber",
+  "ember",
+  eeUi("scala-ee-ui-browser"),
+  eeUi("scala-ee-ui-browser-forms"),
+  eeUi("scala-ee-ui-browser-viewport"),
+  "com.anjunar" %% "scala-ee-ui-ember-control" % ember
+).enablePlugins(ScalaEeReflectionPlugin).settings(examplesOf("ember"))
+
+lazy val islandsHome = island(
+  "islandsHome",
+  "home",
+  eeUi("scala-ee-ui-browser"),
+  eeUi("scala-ee-ui-browser-router"),
+  eeUi("scala-ee-ui-browser-forms"),
+  "com.anjunar" %% "scala-ee-ui-ember-code-highlighting" % ember
+).settings(sharedSources)
+
+/** The programs in the library's JARs, and the notices of what is compiled into them. */
+lazy val islandPrograms = Compile / resourceGenerators += Def.task {
+  val _ = ((islandsUi / Compile / fullLinkJS).value, (islandsEmber / Compile / fullLinkJS).value, (islandsHome / Compile / fullLinkJS).value)
+  val linked = Seq(
+    (islandsUi / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value    -> "examples-ui.js",
+    (islandsEmber / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value -> "examples-ember.js",
+    (islandsHome / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value  -> "showpieces.js"
+  )
+  val managed   = (Compile / resourceManaged).value
+  val converter = fileConverter.value
+  val libraries = ((islandsUi / Compile / dependencyClasspath).value ++ (islandsEmber / Compile / dependencyClasspath).value ++
+    (islandsHome / Compile / dependencyClasspath).value).map(entry => converter.toPath(entry.data).toFile).filter(_.getName.endsWith(".jar")).distinct
+  val programs = linked.map { (directory, name) =>
+    val program = managed / "scala-ee-docs" / name
+    IO.copyFile(directory / "main.js", program)
+    program
+  }
+  val notices = libraries.flatMap { library =>
+    scala.util.Using.resource(new java.util.jar.JarFile(library)) { jar =>
+      Seq("NOTICE", "LICENSE-Apache-2.0.txt").flatMap(name => Option(jar.getEntry(name))).map { entry =>
+        val notice = managed / "META-INF" / "licenses" / library.getName.replaceFirst("_(?:sjs1_)?3-.*", "") / entry.getName
+        IO.write(notice, scala.util.Using.resource(jar.getInputStream(entry))(_.readAllBytes))
+        notice
+      }
+    }
+  }
+  programs ++ notices
+}.taskValue
+
+/** The library's pages run where there is no browser as well: nothing of theirs may name it. What only a browser can do
+  * is an island's, in `docs.js` or in `islands/`. Nor may they depend on the machine's language, as `toLowerCase` does.
+  */
+lazy val withoutBrowser = Compile / sourceGenerators += Def.task {
+  val base  = (LocalRootProject / baseDirectory).value / "site" / "src"
+  val names = """\b(?:org|scala)\.scalajs\b|\.raw\b|\.to(?:Lower|Upper)Case\b""".r
+  val found = for {
+    file         <- (((base / "main" / "scala") +++ (base / "shared" / "scala")) ** "*.scala").get().sorted
+    (line, index) <- IO.readLines(file).zipWithIndex
+    if names.findFirstIn(line).isDefined
+  } yield s"${IO.relativize(base, file).getOrElse(file.getName)}:${index + 1}: ${line.trim}"
+  found.foreach(place => streams.value.log.error(s"A page of the library cannot ask the browser, nor the machine's language: $place"))
+  if (found.nonEmpty) sys.error("The library's pages name the browser or the machine's language.")
+  Seq.empty[File]
+}.taskValue
+
+/** The pages as a library: any Scala EE UI application mounts its routes (the site of `app/`, a site of the stack). One
+  * source for two rows, `site` for Scala.js (`scala-ee-docs-site_sjs1_3`) and `siteJVM` for pages that run on a server
+  * (Scala EE Remote; `scala-ee-docs-site_3`). Both have the browser's programs as files (`DocsFiles`).
+  *
+  * A row's `baseDirectory` is sbt's `.sbt/matrix/<id>`: a path into the module is `projectMatrixBaseDirectory`.
+  */
+lazy val site = projectMatrix
   .in(file("site"))
-  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
-  .settings(esModule)
+  .defaultAxes(VirtualAxis.js, VirtualAxis.scalaABIVersion(scala3)) // the Scala.js row keeps the plain ID
+  .jsPlatform(scalaVersions = Seq(scala3), settings = esModule)
+  .jvmPlatform(scalaVersions = Seq(scala3))
+  .settings(sharedSources, withoutBrowser, islandPrograms)
   .settings(
     name            := "scala-ee-docs-site",
     version         := docsSite,
@@ -82,19 +194,9 @@ lazy val site = project
       if (docsSite.endsWith("-SNAPSHOT")) Some("central-snapshots" at "https://central.sonatype.com/repository/maven-snapshots/")
       else localStaging.value
     },
-    reflectionScope := ReflectionScope.Annotated,
-    Compile / unmanagedSourceDirectories ++= Seq("ui", "ember").map { guide =>
-      examplesDirectory.value / "guides" / guide / "src" / "main" / "scala" / "guides" / guide / "demo"
-    },
     libraryDependencies ++= Seq(
-      ee("scala-ee-ui-browser"),
-      ee("scala-ee-ui-browser-router"),
-      ee("scala-ee-ui-browser-controls"),
-      ee("scala-ee-ui-browser-forms"),
-      ee("scala-ee-ui-browser-viewport"),
-      ee("scala-ee-ui-browser-webauthn"),
-      ee("scala-ee-ui-rest"),
-      "com.anjunar"   %% "scala-ee-ui-ember-control"           % ember,
+      eeUi("scala-ee-ui-browser"),
+      eeUi("scala-ee-ui-browser-router"),
       "com.anjunar"   %% "scala-ee-ui-ember-markdown"          % ember,
       "com.anjunar"   %% "scala-ee-ui-ember-code-highlighting" % ember,
       "org.scalameta" %% "munit"                               % "1.2.0" % Test
@@ -111,19 +213,41 @@ lazy val site = project
     }.taskValue
   )
 
-/** The site on its own: `renderPage` for Node.js and `boot` for the browser, in one module. */
-lazy val app = project
+/** The library's row for the browser and Node.js. */
+lazy val siteJS = site.js(scala3)
+
+/** The site on its own, a document around the library. `app` renders it on Node.js and hydrates it in the browser, in one
+  * module: `renderPage` and `boot`. `appJVM` is the same site on a server of the JVM, whose pages live there with Scala
+  * EE Remote: `appJVM/run`, and what the tests of the library on the JVM need.
+  */
+lazy val app = projectMatrix
   .in(file("app"))
   .dependsOn(site)
-  .enablePlugins(ScalaJSPlugin, ScalaEeReflectionPlugin)
-  .settings(esModule)
-  .settings(
-    name                            := "scala-ee-docs-app",
-    reflectionScope                 := ReflectionScope.Annotated,
-    publish / skip                  := true,
-    scalaJSUseMainModuleInitializer := false,
-    libraryDependencies ++= Seq(ee("scala-ee-ui-ssr"))
+  .defaultAxes(VirtualAxis.js, VirtualAxis.scalaABIVersion(scala3))
+  .jsPlatform(scalaVersions = Seq(scala3), settings = esModule)
+  .jvmPlatform(
+    Seq(scala3),
+    Nil,
+    (_: Project)
+      .enablePlugins(ScalaEeReflectionPlugin) // the endpoint of the pages
+      .settings(
+        reflectionScope := ReflectionScope.Annotated,
+        run / fork      := true,
+        run / forkOptions := Def.uncached((run / forkOptions).value.withWorkingDirectory((LocalRootProject / baseDirectory).value)),
+        libraryDependencies ++= Seq(
+          "com.anjunar" %% "scala-ee-remote"         % remote,
+          "com.anjunar" %% "scala-ee-websocket"      % scalaEe,
+          "com.anjunar" %% "scala-ee-remote-testkit" % remote % Test
+        )
+      )
   )
+  .settings(
+    name            := "scala-ee-docs-app",
+    publish / skip  := true,
+    libraryDependencies ++= Seq(eeUi("scala-ee-ui-ssr"), "org.scalameta" %% "munit" % "1.2.0" % Test)
+  )
+
+lazy val appJS = app.js(scala3)
 
 docsCheck / aggregate := false
 docsCheck := Def.uncached {
@@ -184,7 +308,7 @@ def copySite(base: File, linked: File, resources: Seq[File], log: Logger): File 
   val out = base / "target" / "site"
   IO.delete(out)
   IO.copyDirectory(linked, out / "assets")
-  resources.filter(_.isDirectory).foreach(dir => IO.copyDirectory(dir, out / "assets"))
+  resources.foreach(file => IO.copyFile(file, out / "assets" / file.getName))
   IO.copyDirectory(base / "app" / "web", out)
   IO.copyFile(
     npmPackage(base, "@fontsource/material-icons") / "files" / "material-icons-latin-400-normal.woff2",
@@ -196,22 +320,22 @@ def copySite(base: File, linked: File, resources: Seq[File], log: Logger): File 
 
 assets / aggregate := false
 assets := Def.uncached {
-  val _ = (app / Compile / fastLinkJS).value
+  val _ = (appJS / Compile / fastLinkJS).value
   copySite(
     (LocalRootProject / baseDirectory).value,
-    (app / Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value,
-    Seq((site / Compile / resourceDirectory).value / "scala-ee-docs"),
+    (appJS / Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value,
+    (siteJS / Compile / resources).value.filter(_.getParentFile.getName == "scala-ee-docs"),
     streams.value.log
   )
 }
 
 assetsRelease / aggregate := false
 assetsRelease := Def.uncached {
-  val _ = (app / Compile / fullLinkJS).value
+  val _ = (appJS / Compile / fullLinkJS).value
   copySite(
     (LocalRootProject / baseDirectory).value,
-    (app / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value,
-    Seq((site / Compile / resourceDirectory).value / "scala-ee-docs"),
+    (appJS / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value,
+    (siteJS / Compile / resources).value.filter(_.getParentFile.getName == "scala-ee-docs"),
     streams.value.log
   )
 }

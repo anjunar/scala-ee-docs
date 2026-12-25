@@ -160,7 +160,7 @@ object DocsContent {
 
   /** A heading's anchor, as GitHub and the site make it: lower case, a hyphen for a space, no other punctuation. */
   def slug(text: String): String =
-    plain(text).toLowerCase.replaceAll("""[^\p{L}\p{N}_\- ]""", "").replace(' ', '-')
+    plain(text).toLowerCase(java.util.Locale.ROOT).replaceAll("""[^\p{L}\p{N}_\- ]""", "").replace(' ', '-')
 
   /** Inline Markdown as the text it shows. */
   def plain(text: String): String =
@@ -247,7 +247,7 @@ object DocsContent {
                   out ++= body
               }
             case None =>
-              if (Checked.contains(language.toLowerCase))
+              if (Checked.contains(language.toLowerCase(java.util.Locale.ROOT)))
                 problems += Problem(
                   file,
                   index + 1,
@@ -391,7 +391,7 @@ object DocsContent {
       case '\n' => out.append("\\n")
       case '\t' => out.append("\\t")
       case '\r' => ()
-      case char if char < ' ' || char > '~' => out.append(f"\\u${char.toInt}%04x")
+      case char if char < ' ' || char > '~' => out.append("\\u%04x".formatLocal(java.util.Locale.ROOT, char.toInt))
       case char => out.append(char)
     }
     out.append('"').toString

@@ -11,12 +11,16 @@ import scala.concurrent.Future
   * {{{
   * val docs   = DocsMount()                                  // or DocsMount("/docs")
   * val router = new Router(DocsSite.routes(docs) ++ ownRoutes, url, config)
-  * child(DocsNavigation.of(docs, router, locale)) {}         // the sidebar
+  * docsSidebar(docs, DocsPath.of(router, url, config, language), locale, menu) {}
   * }}}
   *
-  * A page is shown in the language of its route's locale where `content/<locale>` has it, in English otherwise. The
-  * styles are `scala-ee-docs/docs.css` of this library's resources; they read the application's design roles
-  * (`--color-canvas`, `--color-interactive`, `--font-code` and the others the file lists).
+  * A page is shown in the language of its route's locale where `content/<locale>` has it, in English otherwise. An
+  * application with routes of its own makes the page's component itself: `new DocPageView(page, docs)`, with the page
+  * from `DocsCatalog.page(path, locale)`.
+  *
+  * The application serves the library's files ([[com.anjunar.scalaee.docs.ui.DocsFiles]]) and links the styles among
+  * them, `docs.css`; they read the application's design roles (`--color-canvas`, `--color-interactive`, `--font-code`
+  * and the others the file lists).
   */
 object DocsSite {
 

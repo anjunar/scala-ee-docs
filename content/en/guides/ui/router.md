@@ -285,6 +285,9 @@ When the application's root has an [`I18nRuntime`](i18n.md), the first segment o
 mention a language. `Router.localeOf(url, config, i18n)` reads the language for the runtime the root starts with, and a
 language switch is a navigation to the same page with another prefix.
 
+From Scala EE UI 1.4 on, `RouterConfig(localeInPath = false)` leaves the language out of every address the router writes, for a site in
+one language or one that keeps the visitor's language elsewhere. An address that names a language is still read.
+
 ## On the server, then in the browser
 
 The server waits for the loaders, since the render's futures are part of the page. In the browser the same loaders run

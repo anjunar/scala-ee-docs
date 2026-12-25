@@ -1,7 +1,10 @@
 package com.anjunar.scalaee.docs.ui
 
+import com.anjunar.scalaee.docs.content.DocsCatalog
 import com.anjunar.scalaee.ui.component.AbstractComponent
-import guides.ember.demo.EmberDemos
+import com.anjunar.scalaee.ui.html.AttributeDsl.setAttribute
+import com.anjunar.scalaee.ui.html.{HeadEntry, Island}
+import com.anjunar.scalaee.ui.router.{Router, RouterLinkHandler}
 
 /** Where an application shows the documentation, and what it adds to it.
   *
@@ -9,15 +12,14 @@ import guides.ember.demo.EmberDemos
   *                   that has it beside other pages
   * @param components the live components a page may place (a link with the title `component: <name>`), by name; the documentation's own
   *                   (`DocComponents.standard`) unless given
-  * @param assets     the path the application serves the library's files under (`scala-ee-docs/` of its JAR): the
-  *                   pictures the live examples show
+  * @param file       the address of each of the library's files ([[DocsFiles]]) at this application, by its name
   * @param ownsHead   whether a page writes its title and description into the document's head while it is shown;
   *                   false for an application that describes every page of its own in one place
   */
 final case class DocsMount(
     prefix: String = "",
     components: Map[String, DocsMount => AbstractComponent] = DocComponents.standard,
-    assets: String = "/assets",
+    file: String => String = DocsMount.below("/assets"),
     ownsHead: Boolean = true
 ) {
   require(prefix.isEmpty || (prefix.startsWith("/") && !prefix.endsWith("/")), s"A prefix is empty or like /docs: $prefix")
@@ -33,23 +35,66 @@ final case class DocsMount(
     else if (appPath == prefix) Some("/")
     else if (appPath.startsWith(prefix + "/")) Some(appPath.substring(prefix.length))
     else None
+
+  /** What the address of a page has before the page's own path, as the browser shows it: the router's base and language
+    * and the prefix. For links in an island, which knows no router.
+    */
+  private[ui] def before(using AbstractComponent): String = {
+    val page = "/guides"
+    val path = href(page)
+    RouterLinkHandler.inject
+      .map(_.hrefForAppPath(path))
+      .orElse(Router.current.map(_.hrefFor(path)))
+      .getOrElse(path)
+      .stripSuffix(page)
+  }
 }
 
-/** The components a page places by name: a paragraph that is one link with the title `component: <name>`. The live examples are
-  * the components of the guides' example builds, so a page shows the code of what runs beside it.
+object DocsMount {
+
+  /** Files that the application serves under their own names below `path`. */
+  def below(path: String): String => String = name => s"$path/$name"
+}
+
+/** The components a page places by name: a paragraph that is one link with the title `component: <name>`.
+  *
+  * What is alive in them is an island, filled by a program of the library's that the page loads (`islands/`): the
+  * components of the guides' example builds, so that a page shows the code of what runs beside it, and the pieces of the
+  * home page. It runs in a document whose page is not alive, too.
   */
 object DocComponents {
 
-  private val ui: Map[String, () => AbstractComponent] = guides.ui.demo.Demos.all
+  private val Placed = """"component: ((?:ui|ember)/[^"]+)"""".r
+
+  /** The examples that the pages place. */
+  val examples: Set[String] = DocsCatalog.pages().flatMap(page => Placed.findAllMatchIn(page.source).map(_.group(1))).toSet
 
   val standard: Map[String, DocsMount => AbstractComponent] =
-    ui.map((name, make) => name -> ((_: DocsMount) => new LiveExample(name, make))) ++
-      EmberDemos.names.map(name =>
-        name -> ((mount: DocsMount) => new LiveExample(name, () => EmberDemos.make(name, mount.assets)))
-      ) +
-      ("module-map" -> (mount => new ModuleMap(mount))) +
-      ("remote-spotlight" -> (mount => new RemoteSpotlight(mount))) +
-      ("home-metrics" -> (mount => new HomeMetrics(mount))) +
-      ("architecture-flow" -> (mount => new ArchitectureFlow(mount))) +
-      ("platform-benchmarks" -> (_ => new PlatformBenchmarks))
+    examples.map(name => name -> ((mount: DocsMount) => new LiveExample(name, () => example(name, mount)))).toMap ++
+      Seq("module-map", "remote-spotlight", "architecture-flow", "platform-benchmarks")
+        .map(name => name -> ((mount: DocsMount) => showpiece(name, mount))) +
+      ("home-metrics" -> (mount => new HomeMetrics(mount)))
+
+  private def example(name: String, mount: DocsMount): AbstractComponent =
+    if (name.startsWith("ember/"))
+      new Filled("doc-example-ember", mount.file(DocsFiles.EmberExamples))({
+        setAttribute("name", name)
+        setAttribute("picture", mount.file(DocsFiles.Picture))
+      })
+    else new Filled("doc-example-ui", mount.file(DocsFiles.UiExamples))(setAttribute("name", name))
+
+  private def showpiece(name: String, mount: DocsMount): AbstractComponent =
+    new Filled("doc-showpiece", mount.file(DocsFiles.Showpieces))({
+      setAttribute("name", name)
+      setAttribute("pages", mount.before)
+      if (name == "module-map") setAttribute("label", DocsMessages.moduleMap)
+    })
+
+  /** An island of the library's, which learns what it needs from its attributes. */
+  private final class Filled(tagName: String, program: String)(says: Island ?=> Unit) extends Island(tagName, Seq(HeadEntry.module(program))) {
+    override def compose(): Unit = {
+      super.compose()
+      says(using this)
+    }
+  }
 }

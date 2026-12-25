@@ -121,7 +121,6 @@ body {
 :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* The viewport at the root scrolls with the page instead of inside itself. */
-.site-viewport { height: auto; overflow: visible; }
 .site { display: flex; flex-direction: column; min-height: 100dvh; }
 .site-skip { position: fixed; z-index: 50; top: .5rem; left: .5rem; padding: .6rem 1rem; border-radius: var(--radius-control); transform: translateY(-200%); background: var(--color-surface); color: var(--color-text-primary); font-weight: 600; text-decoration: none; }
 .site-skip:focus { transform: none; }

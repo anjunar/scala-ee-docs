@@ -9,7 +9,7 @@ class DemoSuite extends munit.FunSuite:
   EmberDemos.names.foreach { name =>
     test(s"$name renders on the server") {
       val root = new SsrRoot()
-      Runtime.mountRoot(EmberDemos.make(name, "/assets"), root, UiServer.environment())
+      Runtime.mountRoot(EmberDemos.make(name, "/assets/harbour.svg"), root, UiServer.environment())
       assert(root.collectHtml().nonEmpty)
     }
   }

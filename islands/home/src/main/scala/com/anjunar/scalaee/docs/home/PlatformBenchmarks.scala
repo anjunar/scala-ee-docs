@@ -1,4 +1,4 @@
-package com.anjunar.scalaee.docs.ui
+package com.anjunar.scalaee.docs.home
 
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.property.Property

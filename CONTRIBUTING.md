@@ -13,9 +13,12 @@ a guide per member for the work at hand (`guides/`), tables to look things up in
 ```text
 content/en/         the pages; SUMMARY.md names them in their order
 examples/           the builds whose code the pages show (complete sbt builds a reader can copy)
-site/               scala-ee-docs-site: the pages as a Scala EE UI library (catalogue, Markdown view, navigation, routes)
-app/                the site on its own: a document around the library, rendered on Node.js, hydrated in the browser
-tools/              the development server, the static export and the browser check (Node.js)
+site/               scala-ee-docs-site: the pages as a Scala EE UI library for Scala.js and the JVM (catalogue, Markdown view,
+                    navigation, routes)
+islands/            the library's programs for the browser: the live examples, the pieces of the home page
+app/                the site on its own, a document around the library: rendered on Node.js and hydrated in the browser, or
+                    on a server of the JVM, whose pages live there with Scala EE Remote
+tools/              the development server, the static export and the checks of a running site (Node.js)
 project/            DocsContent.scala: how the build reads content/ and examples/
 ```
 
@@ -24,22 +27,44 @@ name, or mended in a pull request. Plain, precise sentences, no marketing, and a
 
 ## Working on the site
 
-sbt 2.1.2, JDK 25 and Node.js 26; the family's releases and Ember 3.7 come from Maven Central.
+sbt 2.1.2, JDK 25 and Node.js 26; the family's releases, UI 1.4 and Ember 3.8 come from Maven Central.
 
 ```text
 sbt docsCheck        # the pages: snippets as the examples have them, links, SUMMARY.md
 sbt docsSync         # writes the examples' code into the pages, and the links below each page
 sbt examplesCheck    # compiles and tests every build under examples/ (the commands of its check.sbt-commands)
-sbt site/test        # the navigation's tree, and the search: its texts, its anchors, its order
+sbt site/test        # the navigation's tree, and the search: its texts, its anchors, its order (siteJVM/test: on the JVM)
+sbt appJVM/test      # the site on a server of the JVM: every page by many threads, and all that a reader can do with one
 sbt assets           # links the site to target/site (assetsRelease: with the optimizer)
 npm run serve        # http://localhost:8140/ ; a reload shows a new "sbt assets"
-npm run check        # Chromium: every page hydrates, tabs, navigation, search, headings, module map, Remote, the narrow layout
+sbt "appJVM/run 8141" # http://localhost:8141/ : the same site on the JVM, with the files of "sbt assets"
+npm run same         # both servers send the same documents, character by character
+npm run check        # Chromium: every page comes alive, its elements are filled, tabs, navigation, search, headings, copying,
+                     # the live examples, the home page, the narrow layout; npm run check http://localhost:8141 on the JVM
 npm run export       # target/static: every page as a file, for a host without Node.js (DOCS_BASE=/path)
-sbt site/publishLocal  # the library for an application that mounts the pages (the stack's docs tenant)
-sbt site/publishSigned # a release of the library, staged and signed for scripts/publish-central.ps1 (owner only)
+sbt site/publishLocal siteJVM/publishLocal    # the library for an application that mounts the pages (the stack's docs site)
+sbt site/publishSigned siteJVM/publishSigned  # a release of it, staged and signed for scripts/publish-central.ps1 (owner only)
 ```
 
-`npm run check` takes Playwright from `SCALA_EE_PLAYWRIGHT_HOME` or `../scala-ee-ui`.
+`npm run check` takes Playwright from `SCALA_EE_PLAYWRIGHT_HOME` or `../scala-ee-ui`; `READERS` (6) says how many windows it
+uses at once, `TIMES=1` how long each part takes.
+
+### Pages that run anywhere
+
+The library's pages are one source for two rows, `scala-ee-docs-site_sjs1_3` and `scala-ee-docs-site_3`, and their markup is
+the same in both. A page may live on a server, many of them at once, so in `site/src/main` and `site/src/shared`
+
+* nothing names the browser: the build refuses `org.scalajs`, `scala.scalajs` and `UiEvent.raw`. What a listener wants of an
+  event it says beforehand, as an `EventRule`;
+* an `object` keeps nothing that changes, but for what is computed once and safe for many threads;
+* no handler follows a pointer, a scrollbar or a clock;
+* nothing depends on the machine's language: `DocsSearchIndex.lower` in place of `toLowerCase`, since Scala.js has no `Locale`.
+
+What only a browser can do is an island's: an element that the page places empty and describes with attributes, and that a
+program of the browser fills. `site/src/main/resources/scala-ee-docs/docs.js` has the small ones that every page needs
+(copying, the heading the reader is at, the focus of a dialog, the search's keys). The programs of `islands/` have the live
+examples (`ui`, `ember`) and the pieces of the home page (`home`); the build links them into the library's JARs, and a page
+loads those it has a use for. Islands are at work in a document whose page is not alive, too.
 
 ## Writing a page
 
@@ -122,10 +147,11 @@ names the component:
 ```
 
 The link leads to the section it stands in, which `docsCheck` checks. A live example is a component under
-`examples/guides/ui/.../demo/` or `examples/guides/ember/.../demo/`, compiled with the guides and once more into the
-site's library, so the code on a page is the code that runs on it. A new one is a class there with labelled parts, a line
-in `Demos` or `EmberDemos`, and a link with its name on the page. `DemoSuite` renders each on the server; `npm run check`
-hydrates them in Chromium.
+`examples/guides/ui/.../demo/` or `examples/guides/ember/.../demo/`, compiled with the guides and once more into a program
+of the site's library (`islands/`), so the code on a page is the code that runs on it. A new one is a class there with
+labelled parts, a line in `Demos` or `EmberDemos`, and a link with its name on the page. `DemoSuite` renders each on the
+server; `npm run check` looks at them in Chromium. An example is on its own on the page: it gets no content and no routes
+from it.
 
 The controls bring class names and no styles: an application that mounts the pages loads stylesheets for them
 (`app/web/ui` here) and the Material icon font (`@fontsource/material-icons`), as `app/` does.
@@ -159,12 +185,26 @@ child(router) {}
 child(search.dialog) {}
 ```
 
-The search runs in the browser over the pages, which are in the program already; Ctrl+K and `/` open it. With a sticky
-header, set `--doc-sticky` on `html` to its height and `scroll-padding-top` to the same.
+The same on a server, where the pages live with Scala EE Remote, and in the browser. An application whose pages have
+addresses of its own needs no routes: it asks `DocsCatalog.page(path, language)` for the page, shows
+`new DocPageView(page, docs)` and gives the frame its own `path` and `locale`; `DocsSite.paths(docs)` lists the pages, and
+`DocsMount(ownsHead = false)` leaves title and description to the application.
 
-The live examples show a picture, `scala-ee-docs/harbour.svg` in the library's resources. `DocsMount(assets = "/docs")` names the
-path the application serves it under; `/assets` unless given.
+The search asks an index of the pages that is made once for each language; Ctrl+K and `/` open it. With a sticky header,
+set `--doc-sticky` on `html` to its height and `scroll-padding-top` to the same.
 
-The styles are `scala-ee-docs/docs.css` in the library's resources; they read the application's design roles
-(`--color-canvas`, `--color-interactive`, `--font-code` and the others its header lists), with fallbacks.
+The application serves the library's files, which are resources of its JAR below `scala-ee-docs/` and which `DocsFiles` names:
+
+| File | |
+|---|---|
+| `docs.css` | the styles; the application links them. They read its design roles (`--color-canvas`, `--color-interactive`, `--font-code` and the others the file's header lists), with fallbacks |
+| `docs.js` | what every page needs of the browser, 4 KB (gzip) |
+| `examples-ui.js`, `examples-ember.js` | the live examples of UI, 0.5 MB, and of Ember with its editor, 0.6 MB |
+| `showpieces.js` | the pieces of the home page and the platforms' charts, 0.2 MB |
+| `harbour.svg` | a picture in Ember's examples |
+
+A page loads the programs it needs by itself. `DocsMount(file = name => …)` says at which address the application has each of
+them, such as one with a version in it; `/assets/<name>` unless given. The programs keep to a content security policy that
+allows scripts and style sheets of the page's own origin only (`script-src 'self'`, `style-src 'self'`) and `style`
+attributes.
 `DocsMessages.entries` are the German texts of the library's own controls for the application's catalogue.

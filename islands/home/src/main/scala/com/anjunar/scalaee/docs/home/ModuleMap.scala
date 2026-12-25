@@ -1,6 +1,6 @@
-package com.anjunar.scalaee.docs.ui
+package com.anjunar.scalaee.docs.home
 
-import com.anjunar.scalaee.docs.content.{DocsCatalog, Family, FamilyMember}
+import com.anjunar.scalaee.docs.content.{Family, FamilyMember}
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.property.{Property, ReadOnlyProperty, computed}
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -19,7 +19,7 @@ import org.scalajs.dom
   * highlights what it builds on and what it has optional integration modules for, and the detail bar below explains the
   * relationship and lists its target runtimes.
   */
-final class ModuleMap(mount: DocsMount) extends ElementComponent {
+final class ModuleMap(pages: String, label: String) extends ElementComponent {
   val tagName = "figure"
 
   private val hovered = Property(Option.empty[String])
@@ -30,7 +30,7 @@ final class ModuleMap(mount: DocsMount) extends ElementComponent {
     render(this) {
       classes = "doc-map"
       role = "group"
-      ariaLabel = DocsMessages.moduleMap
+      ariaLabel = label
       div {
         classes = "doc-map__key"
         span {
@@ -121,9 +121,7 @@ final class ModuleMap(mount: DocsMount) extends ElementComponent {
           pinned.set(None)
         }
       }
-      if (DocsCatalog.page(value.guide).isDefined)
-        routerLink(mount.href(value.guide), activeClass = "is-current") { classes = "doc-map__name"; text(value.name) {} }
-      else span { classes = "doc-map__name"; text(value.name) {} }
+      routerLink(pages + value.guide, activeClass = "is-current") { classes = "doc-map__name"; text(value.name) {} }
       span { classes = "doc-map__role"; text(value.standsFor) {} }
     }
 }

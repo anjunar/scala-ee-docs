@@ -82,9 +82,6 @@ ones of [Scala EE Validation](../../validation/index.md), so the server checks t
 
 ## Name the member by a selector
 
-> [!IMPORTANT]
-> New in Ember 3.8, which is not released yet.
-
 In a form over a model the editor takes a selector, as `input` does:
 
 ```scala src=next/server/src/main/scala/next/PostForm.scala#editor
