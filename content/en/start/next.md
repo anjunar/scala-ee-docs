@@ -15,7 +15,7 @@ A section about something that is not released begins with this note:
 | New | Library | Described in |
 |---|---|---|
 | **On Maven Central** | | |
-| Pages that live on the server, without a program of your own in the browser | Remote 0.9, a new library on UI 1.2 | [Scala EE Remote](../guides/ui/remote.md) |
+| Pages that live on the server, without a program of your own in the browser | Remote 0.10, a new library on UI 1.4 | [Scala EE Remote](../guides/ui/remote.md) |
 | One transaction over the database, mail and a second database, finished after a crash | Transaction, a new library | [Transaction](../guides/transaction/index.md) |
 | `sbt dev`: one command builds, starts, watches and reloads the page | Dev, a new sbt plug-in | [Build plug-ins](../reference/build.md#dev) |
 | `sbt client/bundle`: the browser's program minified and compressed, with a limit for its size | Dev | [Build plug-ins](../reference/build.md#dev) |
@@ -41,7 +41,7 @@ Three of these keep a page up to date. They differ in where the page's code runs
 |---|---|
 | runs in the browser and wants to hear of single events: a notice, the progress of a job | a [stream of events](../guides/jax-rs/index.md#streams-of-events) in the REST contract it calls anyway |
 | runs in the browser and shows a model that others change | a [live model](../guides/websocket/index.md#live-models), fed by a [live query](../guides/orm/index.md#live-queries) |
-| may live on the server | [Scala EE Remote](../guides/ui/remote.md): its handlers read the database themselves, and `Remote.later` brings the news |
+| may live on the server | [Scala EE Remote](../guides/ui/remote.md): its handlers read the database themselves, and `RemoteUi.later` brings the news |
 
 ## Before you move to 1.2
 

@@ -1,7 +1,7 @@
 package com.example.tasks
 
 import com.anjunar.scalaee.property.Property
-import com.anjunar.scalaee.remote.Remote
+import com.anjunar.scalaee.ui.remote.RemoteUi.later
 import com.anjunar.scalaee.ui.browser.EventRule
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.forms.CheckboxInput.checkboxInput
@@ -27,7 +27,7 @@ final class TaskList(tasks: Tasks, found: Seq[Task]) extends ElementComponent:
   override def compose(): Unit =
     // #live
     // Whoever changes a task, in this window or another one: this page reads them again, on its own thread.
-    own(tasks.onChange(() => Remote.later(shown.set(tasks.all))(using this)))
+    own(tasks.onChange(() => later(shown.set(tasks.all))(using this)))
     // #live
 
     render(this) {
@@ -41,7 +41,7 @@ final class TaskList(tasks: Tasks, found: Seq[Task]) extends ElementComponent:
 
         on("submit", EventRule.prevent) { _ =>
           if fresh.validate() then
-            Remote.later:
+            later:
               tasks.add(fresh.value.get)
               fresh.setModel(new Task)
               fresh.resetInteractionState()
@@ -57,7 +57,7 @@ final class TaskList(tasks: Tasks, found: Seq[Task]) extends ElementComponent:
             routerLink(Pages(_.task(task.get.id.get))) { text(task.map(_.title.get)) {} }
 
             // #tick
-            on("change") { _ => Remote.later(tasks.tick(task.get.id.get, done.value.get)) }
+            on("change") { _ => later(tasks.tick(task.get.id.get, done.value.get)) }
             // #tick
           }
         }

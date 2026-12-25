@@ -2,7 +2,7 @@ package com.example.tasks
 
 import com.anjunar.scalaee.orm.StaleAggregate
 import com.anjunar.scalaee.property.{Property, Subscription}
-import com.anjunar.scalaee.remote.Remote
+import com.anjunar.scalaee.ui.remote.RemoteUi.later
 import com.anjunar.scalaee.ui.browser.EventRule
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.forms.CheckboxInput.checkboxInput
@@ -47,7 +47,7 @@ final class TaskEditor(editing: Editing) extends ElementComponent:
 
         // #save
         /** Back to the list, unless somebody else changed the task since this page read it. */
-        def finish(change: => Unit): Unit = Remote.later:
+        def finish(change: => Unit): Unit = later:
           try
             change
             Router.back(Pages(_.tasks).path)

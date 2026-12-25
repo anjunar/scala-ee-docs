@@ -55,7 +55,7 @@ final class RemoteSpotlight(pages: String) extends ElementComponent {
           classes = "doc-spot__name"
           span { classes = "doc-spot__badge"; text("New") {} }
           span { text("Scala EE Remote") {} }
-          span { classes = "doc-spot__version"; text("preview 0.9") {} }
+          span { classes = "doc-spot__version"; text("preview 0.10") {} }
         }
         heading(2) { id = "doc-spot-title"; classes = "doc-spot__title"; text("Pages that live on the server") {} }
         paragraph {

@@ -165,21 +165,18 @@ In 1.2 `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-vie
 
 | Module | Platforms | What it holds |
 |---|---|---|
-| `scala-ee-ui-remote`, `scala-ee-ui-remote-testkit` | JVM | what Remote 0.9.0 is built on: a page's tree on the server and the program that shows it; 1.2.0 is their only version |
+| `scala-ee-ui-remote`, `scala-ee-ui-remote-testkit` | JVM | what Remote 0.9.0 is built on; 1.2.0 is their only version. Remote 0.10 has the same packages itself, so an application has one or the other |
 
 ## Remote
 
-A library of its own on UI 1.2. These are the modules of 0.9.0, which [the guide](../guides/ui/remote.md) describes; 0.10 is another design
-with other modules.
+A library of its own on UI 1.4, at 0.10.1. [The guide](../guides/ui/remote.md) describes it, and what became of the modules of 0.9.0.
 
 | Module | Platforms | What it holds |
 |---|---|---|
-| `scala-ee-remote` | JVM | [pages that live on the server](../guides/ui/remote.md), in a servlet deployment |
+| `scala-ee-remote` | JVM | [pages that live on the server](../guides/ui/remote.md), the program that shows them, their files |
 | `scala-ee-remote-cdi` | JVM | CDI's beans and scopes in such a page |
-| `scala-ee-remote-ember` | JVM | the editor Ember as a field of a form |
+| `scala-ee-remote-forms` | JVM | what is entered in a form over a model and not saved outlives a restart |
 | `scala-ee-remote-testkit` | JVM | a page used as its user does, without a browser |
-| `scala-ee-remote-player` | Scala.js | a remote page as a component of an application's own client |
-| `sbt-scala-ee-remote` | sbt | `remoteCheck` |
 
 The rich text editor Ember builds on UI; its modules are listed in
 [its guide](../guides/ui/ember.md#the-build).

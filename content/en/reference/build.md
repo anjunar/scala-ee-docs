@@ -135,18 +135,6 @@ lazy val client = project
 server that [sends them so](../guides/servlet/index.md#send-files-compressed). It prints the sizes and fails above the limit.
 npm is not needed.
 
-## Remote
-
-`ScalaEeRemotePlugin` belongs to an application whose [pages live on the server](../guides/ui/remote.md): `"com.anjunar" % "sbt-scala-ee-remote"`, on
-Maven Central as 0.9.0, for Remote 0.9.0; Remote 0.10 has none. `remoteCheck` finds what compiles and cannot run there: calls into the browser, and variables that all users
-would share.
-
-| Key | Kind | Default | What it does |
-|---|---|---|---|
-| `remoteCheck` | task | | Reads the compiled pages and fails with what it found. |
-| `remoteCheckOn` | setting | `test`, `package`, `run` | The tasks that run it first. |
-| `remoteCheckAllowed` | setting | none | `RemoteAllowed("shop.Rates", "cache", because = "…")`: a finding that is right as it is. |
-
 | Key | Kind | Default | What it does |
 |---|---|---|---|
 | `bundle` | task | | Writes the bundle and gives its directory. |
@@ -156,6 +144,12 @@ would share.
 | `bundleDirectory` | setting | `target/bundle` of the module | Where the bundle is written. |
 | `bundleMinify` | setting | `true` | Whether esbuild minifies the program. |
 | `bundleLimit` | setting | none | The bytes the program may have, compressed with Brotli. |
+
+## Remote
+
+An application whose [pages live on the server](../guides/ui/remote.md) needs no plug-in of its own: Remote 0.10 has none.
+`"com.anjunar" % "sbt-scala-ee-remote"`, on Maven Central as 0.9.0, belongs to Remote 0.9.0 alone. Its `ScalaEeRemotePlugin` has
+`remoteCheck`, which finds what compiles and cannot run on a server: calls into the browser, and variables that all users would share.
 
 The codes that the checks of Reflection, CDI, Validation and the ORM report are listed under [diagnostics](diagnostics.md).
 

@@ -22,8 +22,9 @@ Things to try:
 
 ## How it works
 
-- `Server.scala`: `Remote.install` adds the pages to the server that CDI starts, and `/files/*` sends the style sheet.
-- `Office.scala`: what every page has around it, with the router.
+- `Server.scala`: the pages that are open (`RemoteUi`), the endpoint where a browser is connected to its page (`RemoteEndpoint`), and
+  the servlets for the documents and for the style sheet, on a server that CDI starts.
+- `Office.scala`: the document that every page is in, with its head and the router. The first answer is the same document.
 - `Pages.scala`: the pages and their addresses. A link is a call, `routerLink(Pages(_.task(id)))`.
 - `Tasks.scala`: what the pages can do with tasks, and who wants to hear of changes.
 - `TaskList.scala`, `TaskEditor.scala`, `TaskTable.scala`: the pages. The editor's form is bound to the task itself, in a session that
@@ -34,11 +35,11 @@ A handler runs on the server, so it may do what the server may:
 
 ```scala
 on("submit", EventRule.prevent) { _ =>
-  if fresh.validate() then Remote.later(tasks.add(fresh.value.get))
+  if fresh.validate() then later(tasks.add(fresh.value.get))
 }
 ```
 
-`Remote.later` because a handler collects what it changes and must not wait meanwhile. What is inside runs right after it, and
+`later`, from `RemoteUi`, because a handler collects what it changes and must not wait meanwhile. What is inside runs right after it, and
 may.
 
 Check in a handler what the user may do: it is the server's interface now. This application has no login.

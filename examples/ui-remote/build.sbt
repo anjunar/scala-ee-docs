@@ -1,6 +1,6 @@
-val scalaEe = "1.1.0" // ORM, CDI and what they bring
-val ui      = "1.2.0"
-val remote  = "0.9.0"
+val scalaEe = "1.1.0" // ORM, CDI, WebSocket and what they bring
+val ui      = "1.4.0"
+val remote  = "0.10.1"
 
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / organization := "com.example"
@@ -9,19 +9,21 @@ ThisBuild / organization := "com.example"
 /** The whole application: the model, the pages and the server. The browser gets nothing of it but what the pages show. */
 lazy val tasks = project
   .in(file("."))
-  .enablePlugins(ScalaEeCdiPlugin, ScalaEeOrmPlugin, ScalaEeDevPlugin, ScalaEeRemotePlugin)
+  .enablePlugins(ScalaEeCdiPlugin, ScalaEeOrmPlugin, ScalaEeDevPlugin)
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     cdiApplication  := true,
     libraryDependencies ++= Seq(
       "com.anjunar"   %% "scala-ee-remote"              % remote,
+      "com.anjunar"   %% "scala-ee-remote-forms"        % remote,  // what is typed in a form outlives a restart
+      "com.anjunar"   %% "scala-ee-websocket"           % scalaEe, // the connection of a page
       "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.2", // the server, started by CDI
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table
       "com.anjunar"   %% "scala-ee-orm-sqlite-jdbc"     % scalaEe,
       "com.anjunar"   %% "scala-ee-orm-ddl"             % scalaEe,
-      "com.anjunar"   %% "scala-ee-orm-json-mapper"     % scalaEe, // forms over entities outlive a restart
+      "com.anjunar"   %% "scala-ee-orm-json-mapper"     % scalaEe, // forms over entities
       "com.anjunar"   %% "scala-ee-validation-property" % scalaEe,
       "com.anjunar"   %% "scala-ee-remote-testkit"      % remote  % Test,
       "org.scalameta" %% "munit"                        % "1.2.0" % Test
@@ -31,8 +33,7 @@ lazy val tasks = project
     run / javaOptions  += "--enable-native-access=ALL-UNNAMED",
     Test / fork        := true,
     Test / javaOptions += "--enable-native-access=ALL-UNNAMED",
-    // `sbt dev` reloads the browser for these too, and shows what cannot run on a server over the page.
-    devFiles += (ThisBuild / baseDirectory).value.toGlob / "public" / "files" / "*.css",
-    devCheck := remoteCheck.value
+    // `sbt dev` reloads the browser for these too.
+    devFiles += (ThisBuild / baseDirectory).value.toGlob / "public" / "files" / "*.css"
   )
 // #build

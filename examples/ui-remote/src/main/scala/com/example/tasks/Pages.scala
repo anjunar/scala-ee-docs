@@ -27,6 +27,7 @@ trait Pages:
 object Pages extends PageContract[Pages]:
   /** An address without a page, and a page whose task is not there, show `notFound`. */
   val config: RouterConfig = RouterConfig(
+    renderErrorsOnServer = true, // the first answer is that page too, with its status
     onFailure =
       case RouteFailure.NotMatched(_) | RouteFailure.LoadFailed(_: NoSuchElementException, _) => Some(Pages(_.notFound).path)
       case _                                                                                  => None

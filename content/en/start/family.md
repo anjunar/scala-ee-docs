@@ -47,7 +47,7 @@ Every library runs on the JVM. **Native image** denotes GraalVM `native-image` w
 | Transaction | yes | – | yes | – |
 | WebSocket | yes | yes | yes | – |
 | UI | JavaFX; SSR with 1.2 | JavaFX; SSR with 1.2 | SSR | yes |
-| Remote | yes | yes | – | shows the pages |
+| Remote | yes | – | – | shows the pages |
 
 A dash (`–`) marks a platform the library does not target or has not been verified on; Security inside a GraalVM native
 image is verified end to end by the [tutorial's blog](../tutorial/platforms.md). Reflection and CDI also publish
@@ -81,7 +81,7 @@ library's own repository, and its discussions are the place for questions.
 
 **1.2** arrives library by library. Released are UI, by now at 1.4.0, Transaction 1.2.0 and an sbt plug-in for development and for the
 browser's bundle ([Dev](../reference/build.md#dev)); all three work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
-what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview; its guide is for 0.9.0.
+what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview, by now at 0.10.1.
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
 artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
