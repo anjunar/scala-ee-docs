@@ -1,5 +1,6 @@
-package com.anjunar.scalaee.docs.ui
+package com.anjunar.scalaee.docs.home
 
+import com.anjunar.scalaee.docs.ui.CodeRuns
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
@@ -18,7 +19,7 @@ import com.anjunar.scalaee.ui.router.RouterLink.routerLink
   * exact lines of the shared Scala 3 model and REST contract that layer reads, explains what is verified at build time
   * vs. run time, and notes which runtime machinery it replaces.
   */
-final class ArchitectureFlow(mount: DocsMount) extends ElementComponent {
+final class ArchitectureFlow(pages: String) extends ElementComponent {
   val tagName = "figure"
 
   private val selected = Property(0)
@@ -65,7 +66,7 @@ final class ArchitectureFlow(mount: DocsMount) extends ElementComponent {
                   classIf("is-dim", active.map(l => !l.focusLines.contains(lineIndex)))
                   if (line.isEmpty) text("\n") {}
                   else {
-                    CodeBlock.runs(line, "scala").foreach { (kind, value) =>
+                    CodeRuns.of(line, "scala").foreach { (kind, value) =>
                       if (kind.isEmpty) text(value) {}
                       else span { classes = kind; text(value) {} }
                     }
@@ -110,7 +111,7 @@ final class ArchitectureFlow(mount: DocsMount) extends ElementComponent {
           div {
             classes = "doc-flow__foot"
             ArchitectureFlow.layers.zipWithIndex.foreach { (layer, index) =>
-              routerLink(mount.href(layer.guide), activeClass = "is-within") {
+              routerLink(pages + layer.guide, activeClass = "is-within") {
                 classes = "doc-flow__link"
                 classIf("is-shown", selected.map(_ == index))
                 text(s"Read the ${layer.name} guide →") {}

@@ -1,7 +1,7 @@
 package com.anjunar.scalaee.docs
 
-import com.anjunar.scalaee.docs.content.{DocNode, DocPage, DocScope, DocsCatalog, DocsSearchIndex}
-import com.anjunar.scalaee.docs.ui.{DocDocument, DocsPath, RemoteSpotlight}
+import com.anjunar.scalaee.docs.content.{DocNode, DocPage, DocScope, DocsCatalog, DocsSearchIndex, Family, RemoteFacts}
+import com.anjunar.scalaee.docs.ui.{DocDocument, DocsPath}
 
 /** The navigation's tree and the search, over the pages as they are and over small ones of their own. */
 class NavigationSuite extends munit.FunSuite:
@@ -64,8 +64,12 @@ class NavigationSuite extends munit.FunSuite:
   test("the home page shows Remote with the code and the numbers of its guide") {
     val guide = DocsCatalog.page("/guides/ui/remote", "en").get.source
     val lines = guide.linesIterator.map(_.trim).toSet
-    RemoteSpotlight.Code.foreach(line => assert(lines(line.trim), line))
-    RemoteSpotlight.Facts.foreach((value, _) => assert(guide.contains(value), value))
+    RemoteFacts.Code.foreach(line => assert(lines(line.trim), line))
+    RemoteFacts.Facts.foreach((value, _) => assert(guide.contains(value), value))
+  }
+
+  test("every member on the home page's map has its guide") {
+    Family.members.foreach(member => assert(DocsCatalog.page(member.guide).isDefined, member.guide))
   }
 
   test("a part's text is the text shown: no marks, no link targets, no imports, the code as written") {

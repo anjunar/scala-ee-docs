@@ -2,7 +2,6 @@ package com.anjunar.scalaee.docs.ui
 
 import com.anjunar.scalaee.docs.content.{DocNode, DocPlace, DocScope, DocsCatalog}
 import com.anjunar.scalaee.property.{Property, ReadOnlyProperty, computed}
-import com.anjunar.scalaee.ui.browser.{DomNodes, Rendering}
 import com.anjunar.scalaee.ui.component.{AbstractComponent, UiThread}
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.html.AttributeDsl
@@ -18,9 +17,6 @@ import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.html.Ul.ul
 import com.anjunar.scalaee.ui.router.RouterLink.routerLink
 import com.anjunar.scalaee.ui.statement.{dynamic, when}
-import org.scalajs.dom
-
-import scala.annotation.tailrec
 
 /** The documentation's navigation beside a page. It shows one thing at a time, so that it stays short however many
   * pages there are: inside a guide the pages of that guide, in their groups; on a page outside of every guide the
@@ -51,38 +47,8 @@ final class DocsNavigation(
   /** The entries the reader folded or unfolded by hand, by their key. */
   private val folds = Property(Map.empty[String, Boolean])
 
-  override def afterCompose(): Unit =
-    if (Rendering.isBrowser(using this)) Rendering.afterHydration(reveal())(using this)
-
-  /** Scrolls the box around the navigation, and nothing else, so that the page shown is in sight in it. */
-  private def reveal(): Unit =
-    for {
-      nav  <- DomNodes.option(host).collect { case element: dom.HTMLElement => element }
-      link <- Option(nav.querySelector(".doc-nav__link.active, .doc-nav__link.is-here")).collect { case element: dom.HTMLElement => element }
-      box  <- scrollBox(nav)
-    } {
-      val (shown, around) = (link.getBoundingClientRect(), box.getBoundingClientRect())
-      if (shown.top < around.top || shown.bottom > around.bottom)
-        box.scrollTop += shown.top - around.top - (around.height - shown.height) / 2
-    }
-
-  @tailrec private def scrollBox(element: dom.HTMLElement): Option[dom.HTMLElement] =
-    if (element == null || (element eq dom.document.body)) None
-    else if (element.scrollHeight > element.clientHeight + 1 && dom.window.getComputedStyle(element).overflowY != "visible") Some(element)
-    else scrollBox(element.parentElement.asInstanceOf[dom.HTMLElement])
-
-  /** After a step out or in by the reader's hand, the focus is in the list that replaced the one it was in. */
-  private def refocus(): Unit =
-    if (Rendering.isBrowser(using this))
-      UiThread.runLater {
-        for {
-          nav   <- DomNodes.option(host).collect { case element: dom.HTMLElement => element }
-          first <- Option(nav.querySelector(".doc-nav__back, .doc-nav__link")).collect { case element: dom.HTMLElement => element }
-        } {
-          scrollBox(nav).foreach(_.scrollTop = 0)
-          first.focus()
-        }
-      }(using this)
+  /** How often the reader has stepped out by hand: the focus is in the list that replaced the one it was in then. */
+  private val steps = Property(0)
 
   override def compose(): Unit = {
     // A new page or language: its own scope again, and no fold by hand hides it.
@@ -91,7 +57,6 @@ final class DocsNavigation(
       scope.set(DocsCatalog.scopeOf(path, language))
       val above = DocsCatalog.place(path, language).map(_.keys).getOrElse(Vector.empty)
       if (above.exists(folds.get.get(_).contains(false))) folds.set(folds.get -- above)
-      if (Rendering.isBrowser(using this)) UiThread.runLater(reveal())(using this)
     }
     own(shown.onChange((_, _) => follow()))
     own(locale.onChange((_, _) => follow()))
@@ -99,6 +64,7 @@ final class DocsNavigation(
     render(this) {
       classes = "doc-nav"
       ariaLabel = DocsMessages.documentation
+      BrowserAids.navigationPlace(computed(s"${shown()} ${locale()}"), steps)
       dynamic(computed { (locale(), scope()) }) { (language, listed) =>
         val sections = DocsCatalog.sections(language)
 
@@ -192,7 +158,7 @@ final class DocsNavigation(
             classes = "doc-nav__back"
             onClick { _ =>
               scope.set(outer)
-              refocus()
+              steps.set(steps.get + 1)
             }
           }
         }

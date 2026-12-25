@@ -2,11 +2,9 @@ package com.anjunar.scalaee.docs.ui
 
 import com.anjunar.scalaee.docs.content.{DocPage, DocsCatalog}
 import com.anjunar.scalaee.docs.ui.Tag.tag
-import com.anjunar.scalaee.property.{Property, Subscription}
-import com.anjunar.scalaee.ui.browser.Rendering
+import com.anjunar.scalaee.property.Property
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=}
-import com.anjunar.scalaee.ui.html.AttributeDsl
 import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaControls, ariaControls_=, ariaExpanded, ariaExpanded_=, ariaLabel, ariaLabel_=, id, id_=}
 import com.anjunar.scalaee.ui.html.Button.{button, buttonType}
 import com.anjunar.scalaee.ui.html.ClassDsl.{classIf, classes, classes_=}
@@ -21,9 +19,6 @@ import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.html.Ul.ul
 import com.anjunar.scalaee.ui.router.RouterLink.routerLink
-import org.scalajs.dom
-
-import scala.scalajs.js
 
 /** One page of the documentation: the way to it (its area, its guide, its group), its title, its text, the headings of
   * the page beside it with the one being read marked, and the pages before and after it. While it is shown, the
@@ -37,13 +32,11 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
   private val entries  = document.outline.filter(entry => entry.level == 2 || entry.level == 3)
   private val minutes  = DocPageView.readingMinutes(page.source)
 
-  /** The anchor of the heading being read; empty above the first one. */
-  private val reading = Property("")
-
   /** Whether the headings are unfolded where they stand above the text, on a narrow screen. */
   private val unfolded = Property(false)
 
   override def compose(): Unit = {
+    BrowserAids.load(mount)(using this)
     DocumentHead.current(using this).filter(_ => mount.ownsHead).foreach { head =>
       val title = if (page.path == "/") s"$siteName: ${page.title}" else s"${page.title} · $siteName"
       head.bind(HeadEntry.title(title), HeadEntry.meta("description", page.summary))(using this)
@@ -59,6 +52,7 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
 
     render(this) {
       classes = if (isHome) Seq("doc-page", "doc-page--home") else Seq("doc-page")
+      BrowserAids.reading()
       tag("header") {
         classes = "doc-page__header"
         if (isHome) {
@@ -115,8 +109,6 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
                   classes = s"doc-toc__entry doc-toc__entry--${entry.level}"
                   anchor() {
                     href = s"#${entry.anchor}"
-                    classIf("is-reading", reading.map(_ == entry.anchor))
-                    AttributeDsl.setAttribute("aria-current", reading.map(now => if (now == entry.anchor) "true" else "false"))
                     onClick(_ => unfolded.set(false))
                     text(entry.title) {}
                   }
@@ -150,56 +142,6 @@ final class DocPageView(page: DocPage, mount: DocsMount, siteName: String = "Sca
             }
           }
         }
-    }
-  }
-
-  override def afterCompose(): Unit =
-    if (Rendering.isBrowser(using this)) Rendering.afterHydration(if (!isDisposed) own(followReading()))(using this)
-
-  /** Marks the heading the reader is at and updates the subtle reading-progress hairline (`--doc-progress`). */
-  private def followReading(): Subscription = {
-    var frame = Option.empty[Int]
-    val root     = dom.document.documentElement
-    val rootHtml = root.asInstanceOf[dom.HTMLElement]
-    def now(): Unit = {
-      frame = None
-      val scrollable = root.scrollHeight - dom.window.innerHeight
-      val ratio      = if (scrollable > 180) math.max(0.0, math.min(1.0, dom.window.pageYOffset / scrollable)) else 0.0
-      rootHtml.style.setProperty("--doc-progress", f"$ratio%.4f")
-
-      if (entries.size > 1) {
-        val headings = entries.flatMap(entry => Option(dom.document.getElementById(entry.anchor)).map(entry.anchor -> _))
-        headings.headOption.foreach { (_, first) =>
-          def pixels(value: String): Double = value.stripSuffix("px").toDoubleOption.getOrElse(0.0)
-          val line = pixels(dom.window.getComputedStyle(first).asInstanceOf[js.Dynamic].scrollMarginTop.asInstanceOf[String]) +
-            pixels(dom.window.getComputedStyle(root).asInstanceOf[js.Dynamic].scrollPaddingTop.asInstanceOf[String]) + 24
-          val end = dom.window.pageYOffset > 0 && dom.window.pageYOffset + dom.window.innerHeight >= root.scrollHeight - 2
-          val at  =
-            if (end) headings.lastOption
-            else headings.takeWhile(_._2.getBoundingClientRect().top <= line).lastOption
-          reading.set(at.map(_._1).getOrElse(""))
-          for {
-            list  <- Option(dom.document.querySelector(".doc-toc"))
-            entry <- Option(list.querySelector("a.is-reading"))
-            if list.scrollHeight > list.clientHeight + 1
-          } {
-            val (shown, around) = (entry.getBoundingClientRect(), list.getBoundingClientRect())
-            if (shown.top < around.top || shown.bottom > around.bottom)
-              list.scrollTop += shown.top - around.top - (around.height - shown.height) / 2
-          }
-        }
-      }
-    }
-    val moved: js.Function1[dom.Event, Unit] = _ =>
-      if (frame.isEmpty) frame = Some(dom.window.requestAnimationFrame(_ => if (!isDisposed) now()))
-    dom.window.addEventListener("scroll", moved)
-    dom.window.addEventListener("resize", moved)
-    moved(null)
-    Subscription.onClose {
-      frame.foreach(dom.window.cancelAnimationFrame)
-      dom.window.removeEventListener("scroll", moved)
-      dom.window.removeEventListener("resize", moved)
-      rootHtml.style.setProperty("--doc-progress", "0")
     }
   }
 }

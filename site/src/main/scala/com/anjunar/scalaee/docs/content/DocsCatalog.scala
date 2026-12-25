@@ -1,5 +1,7 @@
 package com.anjunar.scalaee.docs.content
 
+import java.util.concurrent.ConcurrentHashMap
+
 /** A page as the build read it from `content/<locale>/<file>`.
   *
   * @param path   where the site shows it: `/` for `index.md`, `/start` for `start/index.md`, `/start/quickstart`
@@ -110,6 +112,9 @@ object DocsCatalog {
   /** Every page's path, in reading order. */
   val paths: Vector[String] = english.sections.flatMap(_.paths).distinct
 
+  /** The language that a reader of `locale` gets: this one if any page is translated, English otherwise. */
+  def languageOf(locale: String): String = if (locales.contains(locale)) locale else DefaultLocale
+
   def page(path: String, locale: String = DefaultLocale): Option[DocPage] =
     byPath.get(locale).flatMap(_.get(path)).orElse(byPath(DefaultLocale).get(path))
 
@@ -129,25 +134,23 @@ object DocsCatalog {
   def areas(locale: String = DefaultLocale): Vector[(Int, DocSection)] =
     sections(locale).zipWithIndex.collect { case (section, index) if section.title.nonEmpty => (index, section) }
 
-  // A language's places are found once: every link of the navigation asks for them.
-  private val placesOf = scala.collection.mutable.Map.empty[String, Map[String, DocPlace]]
+  // A language's places are found once: every link of the navigation asks for them, on a server from many threads.
+  private val placesOf = new ConcurrentHashMap[String, Map[String, DocPlace]]
 
-  private def places(locale: String): Map[String, DocPlace] = {
-    val code = navigation(locale).code
-    placesOf.getOrElseUpdate(
-      code, {
-        val found = Map.newBuilder[String, DocPlace]
-        sections(code).zipWithIndex.foreach { (section, area) =>
-          def walk(nodes: Vector[DocNode], above: Vector[DocNode]): Unit = nodes.foreach { node =>
-            val trail = above :+ node
-            node.path.foreach(path => found += path -> DocPlace(area, section, trail))
-            walk(node.children, trail)
-          }
-          walk(section.nodes, Vector.empty)
-        }
-        found.result()
+  private def places(locale: String): Map[String, DocPlace] =
+    placesOf.computeIfAbsent(navigation(locale).code, findPlaces(_))
+
+  private def findPlaces(code: String): Map[String, DocPlace] = {
+    val found = Map.newBuilder[String, DocPlace]
+    sections(code).zipWithIndex.foreach { (section, area) =>
+      def walk(nodes: Vector[DocNode], above: Vector[DocNode]): Unit = nodes.foreach { node =>
+        val trail = above :+ node
+        node.path.foreach(path => found += path -> DocPlace(area, section, trail))
+        walk(node.children, trail)
       }
-    )
+      walk(section.nodes, Vector.empty)
+    }
+    found.result()
   }
 
   /** Where the page at `path` stands in the navigation of `locale`. */

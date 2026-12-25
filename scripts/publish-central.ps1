@@ -1,8 +1,9 @@
 # Publishes the library scala-ee-docs-site to Maven Central: for the owner only.
 #
 # The same procedure as the owner's other repositories under com.anjunar (json-mapper, scalajs-ui): `site/publishSigned`
-# signs every published artifact with the owner's GnuPG key and stages them in target\sona-staging (`localStaging`,
-# build.sbt); this script zips that bundle, uploads it through the Central Portal API and waits for its state.
+# and `siteJVM/publishSigned`, the library's rows for Scala.js and for the JVM, sign every published artifact with the
+# owner's GnuPG key and stage them in target\sona-staging (`localStaging`, build.sbt); this script zips that bundle,
+# uploads it through the Central Portal API and waits for its state.
 #
 # Credentials: SONATYPE_CENTRAL_USERNAME and SONATYPE_CENTRAL_PASSWORD, or the lines user=... and password=... of
 # ~/.sbt/sonatype_central_credentials. Never commit them: the repository is public.
@@ -124,9 +125,9 @@ if (-not $SkipPublishSigned) {
     $savedSbtOpts = $env:SBT_OPTS
     if (-not $env:SBT_OPTS) { $env:SBT_OPTS = "-Xmx4g -Xss4M" }
     try {
-        & sbt --server -batch clean site/publishSigned
+        & sbt --server -batch clean site/publishSigned siteJVM/publishSigned
         if ($LASTEXITCODE -ne 0) {
-            throw "sbt --server -batch clean site/publishSigned failed."
+            throw "sbt --server -batch clean site/publishSigned siteJVM/publishSigned failed."
         }
     }
     finally {

@@ -24,7 +24,7 @@ object Main {
   /** Renders the page at `url` for a site served under `base`. Answers `{html, status}`. */
   @JSExportTopLevel("renderPage")
   def renderPage(url: String, base: String): js.Promise[js.Object] = {
-    val document = new SiteDocument(url, base)
+    val document = new SiteDocument(url, base, SiteDocument.inBrowser(base))
     UiServer
       .renderToStringAsync(UiServer.environment())(document)
       .map(html => js.Dynamic.literal(html = "<!doctype html>" + html, status = document.status): js.Object)
@@ -39,7 +39,7 @@ object Main {
       .flatMap(node => Option(node.getAttribute("content")))
       .getOrElse("")
     UiBrowser
-      .boot(dom.document, UiBrowser.environment())(new SiteDocument(url, base))(renderOnClient(url, base))
+      .boot(dom.document, UiBrowser.environment())(new SiteDocument(url, base, SiteDocument.inBrowser(base)))(renderOnClient(url, base))
       .toJSPromise
   }
 

@@ -5,7 +5,6 @@ import com.anjunar.scalaee.docs.ui.DocsSections.docsSections
 import com.anjunar.scalaee.docs.ui.DocsSidebar.docsSidebar
 import com.anjunar.scalaee.docs.ui.{DocsMount, DocsPath, DocsSearch, DocsSidebar}
 import com.anjunar.scalaee.property.Property
-import com.anjunar.scalaee.ui.browser.Rendering
 import com.anjunar.scalaee.ui.dsl.DslLayer.{child, render}
 import com.anjunar.scalaee.ui.html.Anchor.{anchor, href, href_=, rel, rel_=, target, target_=}
 import com.anjunar.scalaee.ui.html.AttributeDsl.{ariaControls, ariaControls_=, ariaExpanded, ariaExpanded_=, ariaHidden, ariaHidden_=, ariaLabel, ariaLabel_=, id, id_=, tabIndex, tabIndex_=}
@@ -24,7 +23,6 @@ import com.anjunar.scalaee.ui.html.Span.span
 import com.anjunar.scalaee.ui.html.TextComponent.text
 import com.anjunar.scalaee.ui.router.RouterLink.routerLink
 import com.anjunar.scalaee.ui.router.{Route, RouteFailure, Router, RouterConfig}
-import org.scalajs.dom
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -36,7 +34,7 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
 
   private given ExecutionContext = ExecutionContext.global
 
-  private val mount  = DocsMount(assets = s"$base/assets")
+  private val mount  = DocsMount(file = DocsMount.below(s"$base/assets"))
   private val routes = DocsSite.routes(mount) :+ Route.error("/404", 404) { _ => Future.successful(new NotFoundPage) }
   private val router = new Router(routes, url, SiteShell.config(base))
   private val menu   = Property(false)
@@ -46,21 +44,6 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
 
   /** The HTTP status of the page shown: 404 for a path no page has. */
   def status: Int = router.responseStatus.get
-
-  private def toggleTheme(): Unit =
-    if (Rendering.isBrowser(using this)) {
-      val root    = dom.document.documentElement
-      val current = Option(root.getAttribute("data-theme"))
-      val isDark = current match {
-        case Some("dark")  => true
-        case Some("light") => false
-        case _             => dom.window.matchMedia("(prefers-color-scheme: dark)").matches
-      }
-      val next = if (isDark) "light" else "dark"
-      root.setAttribute("data-theme", next)
-      try dom.window.localStorage.setItem("scala-ee-docs-theme", next)
-      catch { case _: Throwable => () }
-    }
 
   override def compose(): Unit = {
     Router.provide(router)(using this)
@@ -99,8 +82,7 @@ final class SiteShell(url: String, base: String) extends ElementComponent {
         button("") {
           buttonType("button")
           classes = "site-theme-toggle"
-          ariaLabel = "Switch color theme"
-          onClick(_ => toggleTheme())
+          ariaLabel = "Switch color theme" // theme.js hears the click: it needs no page
           span { classes = "site-theme-toggle__icon"; ariaHidden = true }
         }
         nav {
