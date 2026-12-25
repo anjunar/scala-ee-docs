@@ -148,18 +148,18 @@ lazy val islandPrograms = Compile / resourceGenerators += Def.task {
 }.taskValue
 
 /** The library's pages run where there is no browser as well: nothing of theirs may name it. What only a browser can do
-  * is an island's, in `docs.js` or in `islands/`.
+  * is an island's, in `docs.js` or in `islands/`. Nor may they depend on the machine's language, as `toLowerCase` does.
   */
 lazy val withoutBrowser = Compile / sourceGenerators += Def.task {
   val base  = (LocalRootProject / baseDirectory).value / "site" / "src"
-  val names = """\b(?:org|scala)\.scalajs\b|\.raw\b""".r
+  val names = """\b(?:org|scala)\.scalajs\b|\.raw\b|\.to(?:Lower|Upper)Case\b""".r
   val found = for {
-    file         <- ((base / "main" / "scala") ** "*.scala").get().sorted
+    file         <- (((base / "main" / "scala") +++ (base / "shared" / "scala")) ** "*.scala").get().sorted
     (line, index) <- IO.readLines(file).zipWithIndex
     if names.findFirstIn(line).isDefined
   } yield s"${IO.relativize(base, file).getOrElse(file.getName)}:${index + 1}: ${line.trim}"
-  found.foreach(place => streams.value.log.error(s"A page of the library cannot ask the browser: $place"))
-  if (found.nonEmpty) sys.error("The library's pages name the browser.")
+  found.foreach(place => streams.value.log.error(s"A page of the library cannot ask the browser, nor the machine's language: $place"))
+  if (found.nonEmpty) sys.error("The library's pages name the browser or the machine's language.")
   Seq.empty[File]
 }.taskValue
 

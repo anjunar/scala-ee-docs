@@ -35,7 +35,8 @@ const bringIntoSight = (element, box) => {
   box.scrollTop += shown.top - around.top - (around.height - shown.height) / 2
 }
 
-/** <doc-copy label="Copy" copied="Copied" failed="Failed">: a button that copies the code of the figure around it. */
+/** <doc-copy label="Copy" copied="Copied" failed="Failed">: a button that copies the code of the figure around it. Its
+  * click is its own: a page that is not alive on its server is not woken by it. */
 define("doc-copy", class extends Aid {
   static observedAttributes = ["label", "copied", "failed"]
 
@@ -48,7 +49,7 @@ define("doc-copy", class extends Aid {
       this.#button = document.createElement("button")
       this.#button.type = "button"
       this.#button.className = "doc-code__copy"
-      this.#button.addEventListener("click", () => this.#copy())
+      this.#button.addEventListener("click", (event) => { event.stopPropagation(); this.#copy() })
     }
     this.replaceChildren(this.#button)
     this.#say("label")

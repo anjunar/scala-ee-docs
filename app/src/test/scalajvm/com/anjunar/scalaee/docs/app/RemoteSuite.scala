@@ -52,6 +52,24 @@ class RemoteSuite extends munit.FunSuite {
     }
   }
 
+  test("the language of the server's machine changes nothing") {
+    val before = Locale.getDefault
+    def documents(language: String): Map[String, String] = {
+      Locale.setDefault(Locale.forLanguageTag(language))
+      DocsSite.paths().map(path => path -> document(path)).toMap
+    }
+    try {
+      val english = documents("en")
+      // In Turkish the small letter of I is another one, and Arabic has digits of its own.
+      for {
+        language     <- Vector("tr", "ar-EG-u-nu-arab")
+        (path, html) <- documents(language)
+      } assert(html == english(path), s"$path is another one in $language")
+      Locale.setDefault(Locale.forLanguageTag("tr"))
+      assertEquals(DocsSearchIndex.slug("Inject IDs"), "inject-ids")
+    } finally Locale.setDefault(before)
+  }
+
   test("many readers at once each have a page of their own") {
     val pool = Executors.newFixedThreadPool(16)
     given ExecutionContext = ExecutionContext.fromExecutor(pool)

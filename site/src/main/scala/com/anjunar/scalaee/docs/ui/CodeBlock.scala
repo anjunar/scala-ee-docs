@@ -1,5 +1,6 @@
 package com.anjunar.scalaee.docs.ui
 
+import com.anjunar.scalaee.docs.content.DocsSearchIndex.lower
 import com.anjunar.scalaee.docs.ui.Tag.tag
 import com.anjunar.scalaee.ui.dsl.DslLayer.render
 import com.anjunar.scalaee.ui.html.ClassDsl.{classes, classes_=}
@@ -15,7 +16,8 @@ final class CodeBlock(language: String, label: String, code: String) extends Ele
   val tagName = "figure"
 
   override def compose(): Unit = {
-    val showLang = language.nonEmpty && language.toLowerCase != label.toLowerCase && language.toLowerCase != "text"
+    val badge    = lower(language)
+    val showLang = badge.nonEmpty && badge != lower(label) && badge != "text"
 
     render(this) {
       classes = "doc-code"
@@ -23,7 +25,7 @@ final class CodeBlock(language: String, label: String, code: String) extends Ele
         div {
           classes = "doc-code__meta"
           span { classes = "doc-code__label"; text(label) {} }
-          if (showLang) span { classes = "doc-code__lang"; text(language.toLowerCase) {} }
+          if (showLang) span { classes = "doc-code__lang"; text(badge) {} }
         }
         BrowserAids.copy()
       }

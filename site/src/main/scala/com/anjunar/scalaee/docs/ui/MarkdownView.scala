@@ -172,7 +172,7 @@ final class MarkdownView(document: DocDocument, page: DocPage, mount: DocsMount)
     marked match {
       case Some((kind, rest)) =>
         tag("aside") {
-          classes = Seq("doc-note", s"doc-note--${kind.toLowerCase}")
+          classes = Seq("doc-note", s"doc-note--${DocsSearchIndex.lower(kind)}")
           paragraph {
             classes = "doc-note__title"
             span { classes = "doc-note__icon"; ariaHidden = true }

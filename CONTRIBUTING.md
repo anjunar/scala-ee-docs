@@ -52,12 +52,13 @@ uses at once, `TIMES=1` how long each part takes.
 ### Pages that run anywhere
 
 The library's pages are one source for two rows, `scala-ee-docs-site_sjs1_3` and `scala-ee-docs-site_3`, and their markup is
-the same in both. A page may live on a server, many of them at once, so in `site/src/main`
+the same in both. A page may live on a server, many of them at once, so in `site/src/main` and `site/src/shared`
 
 * nothing names the browser: the build refuses `org.scalajs`, `scala.scalajs` and `UiEvent.raw`. What a listener wants of an
   event it says beforehand, as an `EventRule`;
 * an `object` keeps nothing that changes, but for what is computed once and safe for many threads;
-* no handler follows a pointer, a scrollbar or a clock.
+* no handler follows a pointer, a scrollbar or a clock;
+* nothing depends on the machine's language: `DocsSearchIndex.lower` in place of `toLowerCase`, since Scala.js has no `Locale`.
 
 What only a browser can do is an island's: an element that the page places empty and describes with attributes, and that a
 program of the browser fills. `site/src/main/resources/scala-ee-docs/docs.js` has the small ones that every page needs

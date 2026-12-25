@@ -85,7 +85,7 @@ what is still to come. **Remote**, for [pages that live on the server](../guides
 
 This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
 artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
-version of its own and is on Maven Central as 3.7.0.
+version of its own and is on Maven Central as 3.8.0.
 
 <!-- pages: written by docsSync -->
 

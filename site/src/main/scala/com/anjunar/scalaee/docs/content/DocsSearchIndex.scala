@@ -63,8 +63,10 @@ object DocsSearchIndex {
   def of(locale: String): DocsSearchIndex =
     indexes.computeIfAbsent(DocsCatalog.languageOf(locale), language => new DocsSearchIndex(DocsCatalog.pages(language)))
 
-  /** Lower case, character by character, so that a place in the result is the same place in the text. */
-  private[content] def lower(text: String): String = text.map(_.toLower)
+  /** Lower case, character by character, so that a place in the result is the same place in the text. Unlike `toLowerCase`
+    * it does not ask for the machine's language, in which an I may have another small letter.
+    */
+  private[docs] def lower(text: String): String = text.map(_.toLower)
 
   // ---- reading a page -------------------------------------------------------------------------------------------
 
@@ -122,7 +124,7 @@ object DocsSearchIndex {
     * a space, no other punctuation.
     */
   def slug(text: String): String =
-    text.toLowerCase.collect {
+    lower(text).collect {
       case ' '                                                     => '-'
       case char if char.isLetterOrDigit || char == '-' || char == '_' => char
     }

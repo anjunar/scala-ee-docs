@@ -265,13 +265,14 @@ task("remote", async ({ page, open, fail, shot, woken }) => {
 })
 
 // 4. A code block's button copies its code.
-task("copy", async ({ page, open, fail, until }) => {
+task("copy", async ({ page, open, fail, until, stillAsleep }) => {
   await open("/start/quickstart")
   const block = page.locator(".doc-code").first()
   await block.locator(".doc-code__copy").click()
   await until("the button does not say so", () => document.querySelector(".doc-code__copy").textContent === "Copied")
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   if (copied !== (await block.locator("pre").textContent())) fail("the clipboard does not hold the code shown")
+  await stillAsleep()
 })
 
 // 5. The live examples: a button counts, and an editor writes what is typed into its document.
