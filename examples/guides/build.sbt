@@ -2,12 +2,12 @@
 // A guide shows the code between the marker lines of these files.
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0"
+val scalaEe = "2.0.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
 
-def ee(name: String) = "com.anjunar" %% name % scalaEe
+def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) "2.0.1" else scalaEe)
 
 val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
@@ -205,7 +205,7 @@ lazy val ember = project
   .settings(
     reflectionScope := ReflectionScope.Annotated,
     libraryDependencies ++= Seq(
-      "com.anjunar" %% "scala-ee-ui-ember-control" % "3.8.0", // the editor as a form control, with every module
+      "com.anjunar" %% "scala-ee-ui-ember-control" % "4.0.0", // the editor as a form control, with every module
       munit
     ),
     // the Markdown codec's regular expressions need ES2018
@@ -255,7 +255,7 @@ lazy val mail = project
 // #mail
 
 // #transaction
-val scalaEeTransaction = "1.2.0" // works with the others at 1.1.0
+val scalaEeTransaction = "2.0.0"
 
 lazy val transaction = project
   .in(file("transaction"))

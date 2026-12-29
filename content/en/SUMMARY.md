@@ -6,7 +6,8 @@
 
 - [Quickstart](start/quickstart.md)
 - [The family](start/family.md)
-- [What 1.2 brings](start/next.md)
+- [What 2.0 brings](start/next.md)
+- [Scala EE 2.0 and the Idiomatic frontend](start/idiomatic.md)
 
 ## Tutorial
 

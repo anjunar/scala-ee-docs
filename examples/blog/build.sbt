@@ -11,17 +11,18 @@
 import org.scalajs.linker.interface.{ESVersion, ModuleKind, OutputPatterns}
 
 lazy val scalaV   = "3.9.0"
-lazy val scalaEeV = "1.1.0"
-lazy val emberV   = "2.0.0"
+lazy val scalaEeV = "2.0.0"
+lazy val uiV      = "2.0.1"
+lazy val emberV   = "4.0.0"
 
 ThisBuild / organization := "com.anjunar"
-ThisBuild / version      := "0.1.0-SNAPSHOT"
+ThisBuild / version      := "2.0.0"
 ThisBuild / scalaVersion := scalaV
 ThisBuild / scalacOptions ++= Seq("-deprecation", "-feature", "-unchecked")
 
-def ee(name: String): ModuleID = "com.anjunar" %% name % scalaEeV
+def ee(name: String): ModuleID = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) uiV else scalaEeV)
 
-ThisBuild / scalafixDependencies += "com.anjunar" %% "scala-ee-ui-rules" % scalaEeV
+ThisBuild / scalafixDependencies += "com.anjunar" %% "scala-ee-ui-rules" % uiV
 
 lazy val scalaJavaTime = "io.github.cquiroz" %% "scala-java-time" % "2.6.0"
 lazy val secureRandom  = ("org.scala-js" %% "scalajs-java-securerandom" % "1.0.0").cross(CrossVersion.for3Use2_13)
@@ -32,13 +33,7 @@ lazy val root = project
   .aggregate((model.projectRefs ++ backend.projectRefs ++ Seq[ProjectReference](frontend, client))*)
   .settings(name := "scala-ee-blog-projekt", publish / skip := true)
 
-/** The Markdown parser of scalajs-ember as sources: what `model` compiles for the JVM. */
-lazy val EmberSources = config("ember-sources").hide
-
-/** Entities, wire classes and contracts, for the server on every platform and for the browser. On the JVM the Ember
-  * Markdown parser (pure Scala, published for Scala.js only) is compiled from its sources jars, so that both sides check
-  * posts with the same parser.
-  */
+/** Entities, wire classes and contracts for the server and browser. Both use Ember's published Markdown parser. */
 // #model
 lazy val model = projectMatrix
   .in(file("model"))
@@ -58,23 +53,11 @@ lazy val model = projectMatrix
 // #model
   .jvmPlatform(
     scalaVersions = Seq(scalaV),
-    settings = Seq(
-      ivyConfigurations += EmberSources,
-      libraryDependencies ++= Seq("core", "markdown").map(module =>
-        ("com.anjunar" % s"scalajs-ember-${module}_sjs1_3" % emberV % EmberSources).classifier("sources").intransitive()
-      ),
-      Compile / sourceGenerators += Def.task[Seq[File]] {
-        val out  = (Compile / sourceManaged).value / "ember"
-        val jars = update.value.select(configurationFilter(EmberSources.name)).toSeq
-        require(jars.size == 2, s"two sources jars of scalajs-ember expected: ${jars.mkString(", ")}")
-        IO.delete(out)
-        jars.flatMap(jar => IO.unzip(jar, out / jar.getName.stripSuffix(".jar"), new SimpleFilter(_.endsWith(".scala"))))
-      }.taskValue
-    )
+    settings = Seq(libraryDependencies += "com.anjunar" %% "scala-ee-ui-ember-markdown" % emberV)
   )
   .jsPlatform(
     scalaVersions = Seq(scalaV),
-    settings = Seq(libraryDependencies ++= Seq("com.anjunar" %% "scalajs-ember-markdown" % emberV, scalaJavaTime))
+    settings = Seq(libraryDependencies ++= Seq("com.anjunar" %% "scala-ee-ui-ember-markdown" % emberV, scalaJavaTime))
   )
 
 // #wasm
@@ -146,7 +129,7 @@ lazy val frontend = project
       ee("scala-ee-jax-rs-json-mapper"),
       ee("scala-ee-orm-json-mapper"),
       ee("scala-ee-json-mapper-time"),
-      "com.anjunar" %% "scalajs-ember-control" % emberV,
+      "com.anjunar" %% "scala-ee-ui-ember-control" % emberV,
       secureRandom,
       munit
     ),

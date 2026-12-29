@@ -8,8 +8,8 @@ The first answer is ordinary HTML, which can be read without JavaScript. Then th
 takes over the markup that is there.
 
 > [!NOTE]
-> [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own, and a preview: a later version may still
-> change what an application calls. This page describes 0.10.1, which builds on Scala EE UI 1.4. It is another design than 0.9.0:
+> [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own: a later version may still
+> change what an application calls. This page describes 2.0.1, which builds on Scala EE UI 2.0.1. It is another design than 0.9.0:
 > an application of 0.9 does not run with it unchanged. [Coming from 0.9](#coming-from-09) says what is called otherwise now and
 > what is not there.
 
@@ -48,7 +48,7 @@ lazy val tasks = project
       "com.anjunar"   %% "scala-ee-remote"              % remote,
       "com.anjunar"   %% "scala-ee-remote-forms"        % remote,  // what is typed in a form outlives a restart
       "com.anjunar"   %% "scala-ee-websocket"           % scalaEe, // the connection of a page
-      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.2", // the server, started by CDI
+      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "2.0.0", // the server, started by CDI
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table
@@ -74,7 +74,7 @@ same names. The server is [Servlet](../servlet/index.md), started by [CDI](../cd
 
 ```sbt src=ui-remote/project/plugins.sbt#plugins
 // `sbt dev`: starts the server, and shows a change in the browser some seconds after it was saved.
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "2.0.0")
 ```
 
 ## The document
@@ -432,7 +432,7 @@ the session stays alive. `ui.end(…)` ends the pages of the callers you choose,
 With `scala-ee-remote-cdi` a component [injects](cdi.md) as elsewhere, `inject[Tasks]`: `withScope(new RemoteCdi(container))` in the
 settings, and `RemoteCdiHandshake` as the configurator. Request-scoped beans live as long as the page, session-scoped ones are
 those of the browser's session. The library's
-[sample](https://github.com/anjunar/scala-ee-remote/tree/v0.10.1/sample) is an application with a sign-in and all of this.
+[sample](https://github.com/anjunar/scala-ee-remote/tree/v2.0.1/sample) is an application with a sign-in and all of this.
 
 ## Files, and what runs in the browser
 
@@ -442,8 +442,8 @@ those of the browser's session. The library's
 * **An island** is an element that a program in the browser fills: a map, a chart. `island("sales-chart", HeadEntry.module("/charts.js"))`
   gives it properties and hears its events; `islandInput` is one with a value, as a field of a form. Any custom element will do.
 * **The editor [Ember](ember.md)** has two islands from 3.8 on: the
-  [editor for web pages](https://github.com/anjunar/scala-ee-ui-ember/blob/v3.8.0/docs/ISLAND.md) and the
-  [small one for Markdown](https://github.com/anjunar/scala-ee-ui-ember/blob/v3.8.0/docs/MARKDOWN-ISLAND.md).
+  [editor for web pages](https://github.com/anjunar/scala-ee-ui-ember/blob/v4.0.0/docs/ISLAND.md) and the
+  [small one for Markdown](https://github.com/anjunar/scala-ee-ui-ember/blob/v4.0.0/docs/MARKDOWN-ISLAND.md).
 
 ## What stays the browser's
 
@@ -525,8 +525,8 @@ The components, the router and the forms stay as they are. What is around them i
 Not there are `remoteView` for a page within a page of the browser's own, the sbt plug-in with `remoteCheck`, limits for the nodes of a
 page and for the pages of a session, and the template. Nobody has tried a native image yet.
 
-The [README](https://github.com/anjunar/scala-ee-remote/blob/v0.10.1/README.md) has the details, and the
-[architecture](https://github.com/anjunar/scala-ee-remote/blob/v0.10.1/docs/ARCHITECTURE.md) the reasons.
+The [README](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/README.md) has the details, and the
+[architecture](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/docs/ARCHITECTURE.md) the reasons.
 
 <!-- pages: written by docsSync -->
 

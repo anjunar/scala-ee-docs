@@ -47,4 +47,4 @@ recipes on a single library? Jump into the [guides](../guides/index.md).
 
 ---
 
-[← What 1.2 brings](../start/next.md) · [Contents](../SUMMARY.md) · [1. The model →](model.md)
+[← Scala EE 2.0 and the Idiomatic frontend](../start/idiomatic.md) · [Contents](../SUMMARY.md) · [1. The model →](model.md)

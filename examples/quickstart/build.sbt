@@ -2,7 +2,7 @@
 import org.scalajs.linker.interface.ModuleKind
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0"
+val scalaEe = "2.0.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"

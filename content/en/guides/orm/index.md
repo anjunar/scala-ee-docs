@@ -34,7 +34,7 @@ the code is the same on PostgreSQL.
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#orm-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-orm" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-orm" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#orm
@@ -59,7 +59,7 @@ The ORM's plugin adds `ormValidate`, which checks the mapping at build time with
 before the tests, `run` and `package` by itself; in 1.1 a build asks for it with
 `ormValidateOn := Set("test", "package")`.
 
-On PostgreSQL 1.1.0 needs version 19. From 1.2 on, which is not released yet, 15 and later are enough.
+On PostgreSQL 1.1.0 needs version 19. With 2.0, PostgreSQL 15 and later are supported.
 
 | Artifact | What it adds |
 |---|---|
@@ -342,7 +342,7 @@ the subject of [Transaction](../transaction/index.md).
 ## Live queries
 
 > [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> Available in 2.0. [What 2.0 brings](../../start/next.md) says how to try it.
 
 `live` runs its body now, and again after each commit that changed something of what the body read, until its answer, a
 `LiveQuery`, is closed:

@@ -34,7 +34,7 @@ addSbtPlugin("org.scala-js" % "sbt-scalajs" % "1.23.0")
 ```
 
 ```sbt src=guides/project/plugins.sbt#reflection-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#ui

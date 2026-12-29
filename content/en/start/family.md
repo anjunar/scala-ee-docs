@@ -1,7 +1,9 @@
 # The family
 
-Thirteen independently versioned libraries built around one coherent design. Adopt only what the job calls for — CDI alone
+Independently usable libraries built around one coherent design. Adopt only what the job calls for — CDI alone
 in a command-line tool, ORM and Property in a worker, or the entire stack for a full-stack web application.
+
+Scala EE 2.0 adds an [Idiomatic frontend](idiomatic.md) for annotation-free models, rules, tables and service contracts. The coordinated release is 2.0.0, with UI and Remote now at 2.0.1. Ember 4.0.0 builds on Scala EE UI 2.0.0.
 
 ## The members
 
@@ -26,6 +28,8 @@ validates `Property` holders, and `scala-ee-jax-rs-servlet` mounts JAX-RS on Ser
 | **[Transaction](../guides/transaction/index.md)** | One transaction over the ORM's database, mail and a second database: two-phase commit, a log beside the application's tables, and recovery after a crash. | Jakarta Transactions (Narayana) |
 | **[WebSocket](../guides/websocket/index.md)** | Annotated RFC 6455 server endpoints layered directly over Servlet's protocol upgrade seam. | Jakarta WebSocket |
 | **[UI](../guides/ui/index.md)** | One fine-grained Property component kernel: render HTML on Node.js, hydrate in the browser, or build native JavaFX scenes. Powers this site. | Jakarta Faces, plus external JS frameworks |
+| **[Idiomatic](idiomatic.md)** | Typed definitions for immutable models, validation, ORM queries, service modules and contracts on the existing engines. | |
+| **[Remote](../guides/ui/remote.md)** | Pages and their handlers on the server, with a browser that displays them over WebSocket. | |
 
 ## Where each member runs
 
@@ -71,24 +75,12 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 ## Releases
 
-All thirteen libraries are on Maven Central under `com.anjunar` with the MIT licence. Twelve of them share the minor version
-**1.1**: their modules and sbt plug-ins exist as 1.1.0. A patch release belongs to one library, so JAX-RS is at 1.1.1 and
-Servlet at 1.1.2 since December 2026; both work with the others at 1.1.0. [Transaction](../guides/transaction/index.md) is new
-and begins with 1.2.0, which works with the others at 1.1.0.
+Scala EE uses the coordinated version **2.0.0** for its libraries and build plug-ins under `com.anjunar`, including Dev and Idiomatic. UI and Remote have compatible **2.0.1** updates. Ember **4.0.0** builds on Scala EE UI 2.0.0. All are MIT licensed.
 
-The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family's entry on GitHub: it links every
-library's own repository, and its discussions are the place for questions.
-
-**1.2** arrives library by library. Released are UI, by now at 1.4.0, Transaction 1.2.0 and an sbt plug-in for development and for the
-browser's bundle ([Dev](../reference/build.md#dev)); all three work with the others at 1.1. [What 1.2 brings](next.md) lists what is new and
-what is still to come. **Remote**, for [pages that live on the server](../guides/ui/remote.md), is a preview, by now at 0.10.1.
-
-This documentation covers **1.1** and marks what comes with 1.2. Every snippet and example build is compiled and tested against released
-artifacts; the ones marked as not released are compiled against snapshots. The [rich text](../guides/ui/ember.md) pages describe Ember, which has a
-version of its own and is on Maven Central as 3.8.0.
+The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family’s entry on GitHub and links each individual library. [What 2.0 brings](next.md) covers the additions and the [Idiomatic frontend](idiomatic.md) explains the new Scala-oriented APIs.
 
 <!-- pages: written by docsSync -->
 
 ---
 
-[← Quickstart](quickstart.md) · [Contents](../SUMMARY.md) · [What 1.2 brings →](next.md)
+[← Quickstart](quickstart.md) · [Contents](../SUMMARY.md) · [What 2.0 brings →](next.md)

@@ -20,7 +20,7 @@ scanning (Jandex / CDI bean discovery), and runtime bytecode proxy generation (B
 Reflection is an sbt plug-in. A module whose classes are to be described enables it:
 
 ```sbt src=guides/project/plugins.sbt#reflection-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#reflection

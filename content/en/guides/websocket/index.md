@@ -139,7 +139,7 @@ describe. `discover("package")` finds the endpoints of a package in place of `ad
 ## Live models
 
 > [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> Available in 2.0. [What 2.0 brings](../../start/next.md) says how to try it.
 
 A live model is an object of [properties](../property/index.md) that the server holds. A page has a copy of its own, whose
 properties are set as the server's are, so whatever the page binds to them follows. The page writes no code for messages.

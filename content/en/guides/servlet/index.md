@@ -279,7 +279,7 @@ choose another. `%t` is in UTC, and `%u` comes from the function `user`, since t
 ### Send files compressed
 
 > [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> Available in 2.0. [What 2.0 brings](../../start/next.md) says how to try it.
 
 A build can compress the browser's files once, and better than a server could for each request. `precompressed` sends what
 it left beside each file, `main.js.br` (Brotli) or `main.js.gz`, to a client that accepts it:

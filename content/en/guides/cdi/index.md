@@ -18,7 +18,7 @@ It fills the role of CDI 4.1 (Weld), keeping familiar annotations and concepts (
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#cdi-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-cdi" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#cdi

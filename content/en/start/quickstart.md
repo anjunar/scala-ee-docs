@@ -34,8 +34,8 @@ compile time, and CDI validates the entire bean graph before the server boots.
 
 ```sbt src=quickstart/project/plugins.sbt#plugins
 addSbtPlugin("org.scala-js" % "sbt-scalajs"             % "1.23.0")
-addSbtPlugin("com.anjunar"  % "sbt-scala-ee-reflection" % "1.1.0")
-addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0")
+addSbtPlugin("com.anjunar"  % "sbt-scala-ee-reflection" % "2.0.0")
+addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "2.0.0")
 ```
 
 `build.sbt` wires the three modules with `projectMatrix` so `shared` compiles once for the JVM and once for Scala.js:
@@ -44,7 +44,7 @@ addSbtPlugin("com.anjunar"  % "sbt-scala-ee-cdi"        % "1.1.0")
 import org.scalajs.linker.interface.ModuleKind
 
 val scala3  = "3.9.0"
-val scalaEe = "1.1.0"
+val scalaEe = "2.0.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"

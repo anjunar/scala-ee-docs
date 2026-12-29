@@ -242,8 +242,12 @@ class RemoteSuite extends munit.FunSuite {
     def isUnfolded   = page.one(".doc-toc").attribute("class").exists(_.contains("is-unfolded"))
     title.click()
     assert(isUnfolded)
-    // The browser goes to a place on the page by itself, which the test kit takes for leaving it.
-    val _ = intercept[AssertionError](page.all(".doc-toc__entry a").last.click())
+    val link = page.all(".doc-toc__entry a").last
+    val fragment = link.attribute("href").get
+    link.click()
+    assertEquals(page.address, s"/guides/orm$fragment")
     assert(!isUnfolded)
+    page.back()
+    assertEquals(page.address, "/guides/orm")
   }
 }

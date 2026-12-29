@@ -1,6 +1,6 @@
-val scalaEe = "1.1.0" // ORM, CDI, WebSocket and what they bring
-val ui      = "1.4.0"
-val remote  = "0.10.1"
+val scalaEe = "2.0.0" // ORM, CDI, WebSocket and what they bring
+val ui      = "2.0.1"
+val remote  = "2.0.1"
 
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / organization := "com.example"
@@ -17,7 +17,7 @@ lazy val tasks = project
       "com.anjunar"   %% "scala-ee-remote"              % remote,
       "com.anjunar"   %% "scala-ee-remote-forms"        % remote,  // what is typed in a form outlives a restart
       "com.anjunar"   %% "scala-ee-websocket"           % scalaEe, // the connection of a page
-      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "1.1.2", // the server, started by CDI
+      "com.anjunar"   %% "scala-ee-servlet-cdi"         % "2.0.0", // the server, started by CDI
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table

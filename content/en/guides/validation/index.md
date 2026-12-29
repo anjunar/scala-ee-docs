@@ -21,7 +21,7 @@ exact form control that needs fixing.
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#validation-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-validation" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-validation" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#validation

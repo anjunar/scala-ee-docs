@@ -1,9 +1,6 @@
 # Modules
 
-Complete catalog of published artifacts across the 1.1 family ([Releases](../start/family.md#releases)). All libraries
-publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to
-[Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. What says "from 1.2 on" is
-[not released yet](../start/next.md), except for UI, which is at 1.4.0, and Transaction and Dev, which are at 1.2.0.
+Complete catalog of published artifacts across the 2.0 family ([Releases](../start/family.md#releases)). All libraries publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform coverage defaults to [Where each member runs](../start/family.md#where-each-member-runs) unless a narrower target is noted. The [Idiomatic frontend](../start/idiomatic.md) adds seven libraries with JVM and Scala.js artifacts.
 
 ## Reflection
 
@@ -123,7 +120,7 @@ publish under `com.anjunar` for Scala 3 (`%%`); sbt plug-ins use `%`. Platform c
 
 ## Transaction
 
-At 1.2.0; it works with the ORM and Mail at 1.1.0.
+At 2.0.0, with ORM and Mail 2.0.0.
 
 | Module | What it holds |
 |---|---|
@@ -169,7 +166,7 @@ In 1.2 `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-vie
 
 ## Remote
 
-A library of its own on UI 1.4, at 0.10.1. [The guide](../guides/ui/remote.md) describes it, and what became of the modules of 0.9.0.
+A library of its own on UI 2.0.1, at 2.0.1. [The guide](../guides/ui/remote.md) describes it, and what became of the modules of 0.9.0.
 
 | Module | Platforms | What it holds |
 |---|---|---|

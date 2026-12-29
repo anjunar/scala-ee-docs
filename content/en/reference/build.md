@@ -85,7 +85,7 @@ build.
 One plug-in with two parts, on Maven Central as 1.2.0. It works with applications on Scala EE 1.1. `ScalaEeDevPlugin` belongs to the module of the server:
 
 ```sbt src=next/project/plugins.sbt#dev-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "1.2.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-dev" % "2.0.0")
 ```
 
 ```sbt src=next/build.sbt#dev

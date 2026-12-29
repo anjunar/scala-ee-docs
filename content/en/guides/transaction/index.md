@@ -4,7 +4,7 @@ Scala EE Transaction makes one transaction of a database's changes and what has 
 is saved and its mail goes out, or neither. What a crash leaves half done is finished after the restart.
 
 > [!NOTE]
-> Transaction is new. Its first release is 1.2.0, and it works with the other libraries at 1.1.0.
+> Transaction 2.0.0 uses the coordinated Scala EE 2.0.0 releases. It was introduced in Transaction 1.2.0.
 
 ## What it is for
 
@@ -39,7 +39,7 @@ needs the same protection as the rest of the database.
 ## The build
 
 ```sbt src=guides/build.sbt#transaction
-val scalaEeTransaction = "1.2.0" // works with the others at 1.1.0
+val scalaEeTransaction = "2.0.0"
 
 lazy val transaction = project
   .in(file("transaction"))

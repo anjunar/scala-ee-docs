@@ -26,7 +26,7 @@ form. Code written that way runs unchanged on the JVM.
 ## The build
 
 ```sbt src=guides/project/plugins.sbt#reflection-plugin
-addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "1.1.0")
+addSbtPlugin("com.anjunar" % "sbt-scala-ee-reflection" % "2.0.0")
 ```
 
 ```sbt src=guides/build.sbt#jax-rs
@@ -257,7 +257,7 @@ for the client:
   its own and every save would be stale.
 
 A type that the mapper cannot write or read is found when it is used, in 1.1 with a 500. From
-[1.2](../../start/next.md) on, which is not released yet, the deployment fails for it and names the method, the member and
+[2.0](../../start/next.md) on, the deployment fails for it and names the method, the member and
 its type. With the module `scala-ee-jax-rs-json-mapper-cdi` beside `scala-ee-jax-rs-cdi`, `cdiValidate` finds it in the
 build.
 
@@ -412,7 +412,7 @@ The other forms of Jakarta's client are there too:
 ## Streams of events
 
 > [!IMPORTANT]
-> New in 1.2, which is not released yet. [What 1.2 brings](../../start/next.md) says how to try it.
+> Available in 2.0. [What 2.0 brings](../../start/next.md) says how to try it.
 
 A method that returns an `EventStream[T]` tells its clients what happens, as server-sent events (`text/event-stream`), for as
 long as they listen. It is a method of the contract like any other:
