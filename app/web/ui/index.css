@@ -21,6 +21,7 @@
 
 @import "./control/DataGrid.css" layer(patterns);
 @import "./control/Carousel.css" layer(patterns);
+@import "./control/Chart.css" layer(patterns);
 @import "./control/TableView.css" layer(patterns);
 @import "./control/TableCell.css" layer(patterns);
 @import "./control/VirtualListView.css" layer(patterns);

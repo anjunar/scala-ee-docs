@@ -152,6 +152,7 @@ At 2.0.0, with ORM and Mail 2.0.0.
 | `scala-ee-ui-ssr` | Scala.js | the browser's tree rendered to HTML on Node.js |
 | `scala-ee-ui-forms`, `scala-ee-ui-browser-forms` | JVM, Scala.js | forms over a model, with live validation |
 | `scala-ee-ui-browser-router`, `-viewport`, `-controls`, `-webauthn` | Scala.js | routes, windows, tables, grids, lists, calendar, combo box, WebAuthn |
+| `scala-ee-ui-charts`, `scala-ee-ui-browser-charts` | JVM, Scala.js | from 2.1 on: axes, lines and bars as numbers; [charts](../guides/ui/charts.md) of them in a page |
 | `scala-ee-ui-rest`, `scala-ee-ui-cdi` | JVM, Scala.js | REST calls a component owns; CDI beans in the tree |
 | `scala-ee-ui-javafx`, `-javafx-controls`, `-javafx-richtext`, `-javafx-terminal` | JVM, native image | JavaFX's nodes and controls on the same kernel |
 | `scala-ee-ui-testkit`, `scala-ee-ui-browser-testkit` | JVM, Scala.js | trees and nodes without a DOM, for tests |
@@ -166,7 +167,7 @@ In 1.2 `scala-ee-ui-browser`, `-ssr`, `-browser-forms`, `-browser-router`, `-vie
 
 ## Remote
 
-A library of its own on UI 2.0.1, at 2.0.1. [The guide](../guides/ui/remote.md) describes it, and what became of the modules of 0.9.0.
+A library of its own on UI 2.1.0, at 2.1.0. [The guide](../guides/ui/remote.md) describes it, and what became of the modules of 0.9.0.
 
 | Module | Platforms | What it holds |
 |---|---|---|

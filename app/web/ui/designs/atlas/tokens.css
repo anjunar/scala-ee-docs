@@ -18,6 +18,14 @@
   --color-warning: #825300;
   --color-error: #ae2940;
   --color-information: #214ec5;
+  --color-chart-1: #1746b9;
+  --color-chart-2: #e55b5e;
+  --color-chart-3: #7e3f05;
+  --color-chart-4: #3e7ab3;
+  --color-chart-5: #428d0b;
+  --color-chart-6: #723684;
+  --color-chart-7: #a26ceb;
+  --color-chart-8: #b22255;
   --font-interface: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
   --font-reading: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
   --font-code: Consolas, 'Liberation Mono', monospace;
@@ -79,6 +87,14 @@
   --color-warning: #edc477;
   --color-error: #ffa0af;
   --color-information: #a8c0ff;
+  --color-chart-1: #1b74de;
+  --color-chart-2: #83aa23;
+  --color-chart-3: #469bc8;
+  --color-chart-4: #bb576c;
+  --color-chart-5: #9d8afb;
+  --color-chart-6: #f96084;
+  --color-chart-7: #a86702;
+  --color-chart-8: #8869ae;
   --shadow-overlay: 0 .7rem 2.5rem #0005;
 }
 }

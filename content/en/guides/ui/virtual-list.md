@@ -88,4 +88,4 @@ If all entries have the same height and several values, the [table](table.md) is
 
 ---
 
-[← Data grid](data-grid.md) · [Contents](../../SUMMARY.md) · [Calling the server →](server-calls.md)
+[← Data grid](data-grid.md) · [Contents](../../SUMMARY.md) · [Charts →](charts.md)

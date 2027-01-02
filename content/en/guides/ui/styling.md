@@ -139,6 +139,7 @@ final class TokenDemo extends ElementComponent:
 | `--color-interactive`, `--color-interactive-hover`, `--color-on-interactive` | links, buttons, what is chosen |
 | `--color-focus`, `--color-selection` | the ring around the focus, marked text |
 | `--color-success`, `--color-warning`, `--color-error`, `--color-information` | the four kinds of message |
+| `--color-chart-1` to `--color-chart-8` | the series of a [chart](charts.md), in their order |
 | `--font-interface`, `--font-reading`, `--font-code`, `--font-heading` | faces |
 | `--text-h1` … `--text-h6`, `--text-body`, `--text-small` | sizes |
 | `--space-1` … `--space-8`, `--radius-control`, `--radius-surface` | distances and corners |
@@ -179,6 +180,7 @@ the one exception and wrong as a habit.
 | [combo box](combo-box.md) | `ui-combo-box`, `ui-combo-box__value`, `ui-combo-box__dropdown`, `ui-combo-box__item` |
 | [tabs](tabs.md), [calendar](calendar.md), [carousel](carousel.md) | `ui-tabs`, `ui-calendar`, `ui-carousel` and what is below them |
 | [table](table.md), [grid](data-grid.md), [list](virtual-list.md) | `ui-table-view`, `ui-data-grid`, `ui-virtual-list` and what is below them |
+| [chart](charts.md) | `ui-chart` and what is below it; `ui-chart-s1` to `ui-chart-s8` for the series |
 
 Parts are named `block__part`, variants `block--variant`. The browser's inspector shows them, and there is one
 stylesheet per component, which is the reference.

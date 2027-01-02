@@ -1,7 +1,7 @@
 package com.example.tasks
 
 import com.anjunar.scalaee.cdi.inject.Singleton
-import com.anjunar.scalaee.orm.{Database, Session, asc, desc}
+import com.anjunar.scalaee.orm.{===, Database, Session, asc, desc}
 import com.anjunar.scalaee.property.Subscription
 
 import java.util.UUID
@@ -53,6 +53,11 @@ class Tasks(database: Database):
       case Some(false) => query.orderBy(_.title.desc)
       case None        => query.orderBy(_.id.asc)
     (sorted.offset(from).limit(count).list, query.count.toInt)
+
+  /** How many tasks are still to do, and how many are done. */
+  def groups: Seq[Group] = database.readOnlySession:
+    Seq("To do" -> false, "Done" -> true).map: (state, done) =>
+      Group(state, Session.current.query[Task].where(_.done === done).count.toInt)
 
 /** A task while somebody edits it. `save` and `delete` fail with `StaleAggregate` if somebody else has changed it since. */
 final class Editing(val task: Task, session: Session, changed: () => Unit):

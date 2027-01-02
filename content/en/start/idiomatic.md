@@ -4,7 +4,7 @@ Scala EE 2.0 adds a Scala-oriented frontend for the existing runtime engines. Ap
 
 ## Version 2.0.0
 
-The family uses `2.0.0` for the Scala EE libraries and the corresponding sbt plugins, with compatible `2.0.1` updates for UI and Remote. Ember uses `4.0.0`. The [scala-ee-idiomatic](https://github.com/anjunar/scala-ee-idiomatic) build contains the libraries and runnable integration pilots. Each library has JVM and Scala.js artifacts.
+The family uses `2.0.0` for the Scala EE libraries and the corresponding sbt plugins, with the compatible `2.1.0` of UI and Remote. Ember uses `4.0.0`. The [scala-ee-idiomatic](https://github.com/anjunar/scala-ee-idiomatic) build contains the libraries and runnable integration pilots. Each library has JVM and Scala.js artifacts.
 
 | Module | API |
 | --- | --- |

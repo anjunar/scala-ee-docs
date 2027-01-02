@@ -49,6 +49,7 @@ lazy val ui = project
       ee("scala-ee-ui-browser-router"),         // addresses and pages
       ee("scala-ee-ui-browser-viewport"),       // windows, notifications, overlays
       ee("scala-ee-ui-browser-controls"),       // tabs, calendar, carousel, table, grid, list
+      ee("scala-ee-ui-browser-charts"),         // charts: lines, bars, or both
       ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
       ee("scala-ee-ui-browser-webauthn"),       // passkeys
       ee("scala-ee-ui-rest"),                   // calls that belong to a component
@@ -66,6 +67,7 @@ lazy val ui = project
 | `scala-ee-ui-ssr` | Scala.js | the browser's tree rendered to HTML on Node.js |
 | `scala-ee-ui-forms`, `-browser-forms` | JVM, Scala.js | forms over a model, with live validation |
 | `scala-ee-ui-browser-router`, `-viewport`, `-controls`, `-webauthn` | Scala.js | routes, windows and notifications, tables, grids, lists, calendar, combo box, WebAuthn |
+| `scala-ee-ui-charts`, `-browser-charts` | JVM, Scala.js | axes, lines and bars as numbers; charts of them in a page |
 | `scala-ee-ui-rest`, `scala-ee-ui-cdi` | JVM, Scala.js | calls through the JAX-RS client that a component owns; CDI beans in the tree |
 | `scala-ee-ui-javafx`, `-javafx-controls`, `-javafx-richtext`, `-javafx-terminal` | JVM, native image | JavaFX's nodes and controls on the same kernel |
 | `scala-ee-ui-testkit`, `-browser-testkit` | JVM, Scala.js | headless trees and nodes without a DOM, for tests |
@@ -222,13 +224,14 @@ The model is the class the server has as well, so a rule is written once. A viol
 | [Combo box](combo-box.md), [Calendar](calendar.md), [Image cropper](image-cropper.md) | fields that are more than a line of text |
 | [Rich text](ember.md) | the editor, a field like the others, and the engine below it |
 
-## Lists, tables and tabs
+## Lists, tables, charts and tabs
 
 | Page | What you learn there |
 |---|---|
 | [Data from the server](remote-data.md) | a list that loads what somebody looks at |
 | [Table](table.md), [Editing in a table](table-editing.md) | ten thousand rows, sorted, selected, changed in place |
 | [Data grid](data-grid.md), [Virtual list](virtual-list.md) | cards, and entries of different heights |
+| [Charts](charts.md) | rows as bars, as lines, or as both |
 | [Tabs](tabs.md), [Carousel](carousel.md) | one of several things |
 
 ## The application around it

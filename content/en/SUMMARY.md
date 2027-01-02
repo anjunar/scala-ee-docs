@@ -68,6 +68,7 @@
       - [Editing in a table](guides/ui/table-editing.md)
       - [Data grid](guides/ui/data-grid.md)
       - [Virtual list](guides/ui/virtual-list.md)
+      - [Charts](guides/ui/charts.md)
     - The application around it
       - [Calling the server](guides/ui/server-calls.md)
       - [Scala EE Remote](guides/ui/remote.md)

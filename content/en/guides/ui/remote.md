@@ -9,7 +9,7 @@ takes over the markup that is there.
 
 > [!NOTE]
 > [Scala EE Remote](https://github.com/anjunar/scala-ee-remote) is a library of its own: a later version may still
-> change what an application calls. This page describes 2.0.1, which builds on Scala EE UI 2.0.1. It is another design than 0.9.0:
+> change what an application calls. This page describes 2.1.0, which builds on Scala EE UI 2.1.0. It is another design than 0.9.0:
 > an application of 0.9 does not run with it unchanged. [Coming from 0.9](#coming-from-09) says what is called otherwise now and
 > what is not there.
 
@@ -52,6 +52,7 @@ lazy val tasks = project
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table
+      "com.anjunar"   %% "scala-ee-ui-browser-charts"   % ui,      // the chart
       "com.anjunar"   %% "scala-ee-orm-sqlite-jdbc"     % scalaEe,
       "com.anjunar"   %% "scala-ee-orm-ddl"             % scalaEe,
       "com.anjunar"   %% "scala-ee-orm-json-mapper"     % scalaEe, // forms over entities
@@ -101,6 +102,7 @@ final class Office(url: String, tasks: Tasks, environment: UiEnvironment) extend
       HeadEntry.meta("viewport", "width=device-width, initial-scale=1"),
       HeadEntry.title("Tasks"),
       HeadEntry.styleSheet("/files/tasks.css"),
+      HeadEntry.styleSheet("/files/chart.css"),
       RemoteClient.script(s"/${RemoteClient.fileName}", socket = "/ui") // the program that shows the page, and where it connects
     )(using this)
     render(this) {
@@ -110,6 +112,7 @@ final class Office(url: String, tasks: Tasks, environment: UiEnvironment) extend
         header {
           routerLink(Pages(_.tasks)) { text("Tasks") {} }
           routerLink(Pages(_.table)) { text("All of them") {} }
+          routerLink(Pages(_.progress)) { text("Progress") {} }
         }
         main { child(router) {} }
       }
@@ -178,7 +181,7 @@ class Documents(pages: OpenPages) extends HttpServlet:
       response.writer.write(document)
 
 object Documents:
-  /** Programs and styles come from files of this server alone. The table places its rows by `style` attributes. */
+  /** Programs and styles come from files of this server alone. Tables and charts place their parts by `style` attributes. */
   private val Policy =
     "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'"
 
@@ -222,6 +225,9 @@ trait Pages:
   @At("/table")
   def table: Page
 
+  @At("/progress")
+  def progress: Page
+
   @At("/not-found", status = 404)
   def notFound: Page
 ```
@@ -236,6 +242,7 @@ final class TaskPages(service: Tasks) extends Pages:
   def tasks: Page          = Future(new TaskList(service, service.all))
   def task(id: UUID): Page = Future(new TaskEditor(service.open(id).getOrElse(throw new NoSuchElementException)))
   def table: Page          = Future.successful(new TaskTable(service))
+  def progress: Page       = Future(new Progress(service, service.groups))
   def notFound: Page       = Future.successful(new NotFound)
 
 object TaskPages:
@@ -316,6 +323,37 @@ own(tasks.onChange(() => later(shown.set(tasks.all))(using this)))
 `later` may be called from any thread, by whoever has news for a page. What one user adds, the others see. A `Property`
 belongs to one page: what several pages show together, each of them reads for itself. With a
 [live query](../orm/index.md#live-queries) of the ORM the database itself tells of the change.
+
+## A chart of live data
+
+A [chart](charts.md) is a component like any other, so it lives on the server too, and the same line makes it follow:
+
+```scala src=ui-remote/src/main/scala/com/example/tasks/Progress.scala#chart
+final case class Group(state: String, tasks: Int)
+
+/** How far everybody is: whoever adds or ticks a task, in whatever window, moves the bars of this one. */
+final class Progress(tasks: Tasks, found: Seq[Group]) extends ElementComponent:
+  val tagName = "section"
+
+  private val groups = Property(found)
+
+  override def compose(): Unit =
+    own(tasks.onChange(() => later(groups.set(tasks.groups))(using this)))
+
+    render(this) {
+      heading(1) { text("How far are we?") {} }
+      cartesianChart(groups) {
+        caption = "Tasks by state"
+        legendPosition = LegendPosition.Hidden
+        xAxis(_.state) {}
+        barSeries("Tasks", _.tasks) {}
+      }
+    }
+```
+
+Somebody ticks a task in another window, this page counts again, and its two bars move. Of a changed bar the browser gets one message
+of some 150 bytes. The pointer over the chart, its tooltips and a window that changes its size send nothing at all: that is the chart's style sheet,
+which the document names beside its own.
 
 ## A form over an entity
 
@@ -432,14 +470,14 @@ the session stays alive. `ui.end(…)` ends the pages of the callers you choose,
 With `scala-ee-remote-cdi` a component [injects](cdi.md) as elsewhere, `inject[Tasks]`: `withScope(new RemoteCdi(container))` in the
 settings, and `RemoteCdiHandshake` as the configurator. Request-scoped beans live as long as the page, session-scoped ones are
 those of the browser's session. The library's
-[sample](https://github.com/anjunar/scala-ee-remote/tree/v2.0.1/sample) is an application with a sign-in and all of this.
+[sample](https://github.com/anjunar/scala-ee-remote/tree/v2.1.0/sample) is an application with a sign-in and all of this.
 
 ## Files, and what runs in the browser
 
 * **Files** go over HTTP beside the page, through the servlet `RemoteFiles` below the path that `withFiles` names.
   `RemoteFiles.download(name, type)(out => …)` in a handler gives the user a file, and the field `fileUpload(file => …)` takes one, with
   its progress. A file may have 10 MB unless `maxSize` says otherwise.
-* **An island** is an element that a program in the browser fills: a map, a chart. `island("sales-chart", HeadEntry.module("/charts.js"))`
+* **An island** is an element that a program in the browser fills: a map, a drawing that follows the hand. `island("sales-map", HeadEntry.module("/maps.js"))`
   gives it properties and hears its events; `islandInput` is one with a value, as a field of a form. Any custom element will do.
 * **The editor [Ember](ember.md)** has two islands from 3.8 on: the
   [editor for web pages](https://github.com/anjunar/scala-ee-ui-ember/blob/v4.0.0/docs/ISLAND.md) and the
@@ -525,8 +563,8 @@ The components, the router and the forms stay as they are. What is around them i
 Not there are `remoteView` for a page within a page of the browser's own, the sbt plug-in with `remoteCheck`, limits for the nodes of a
 page and for the pages of a session, and the template. Nobody has tried a native image yet.
 
-The [README](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/README.md) has the details, and the
-[architecture](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/docs/ARCHITECTURE.md) the reasons.
+The [README](https://github.com/anjunar/scala-ee-remote/blob/v2.1.0/README.md) has the details, and the
+[architecture](https://github.com/anjunar/scala-ee-remote/blob/v2.1.0/docs/ARCHITECTURE.md) the reasons.
 
 <!-- pages: written by docsSync -->
 

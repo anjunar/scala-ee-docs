@@ -1,6 +1,6 @@
 val scalaEe = "2.0.0" // ORM, CDI, WebSocket and what they bring
-val ui      = "2.0.1"
-val remote  = "2.0.1"
+val ui      = "2.1.0"
+val remote  = "2.1.0"
 
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / organization := "com.example"
@@ -21,6 +21,7 @@ lazy val tasks = project
       "com.anjunar"   %% "scala-ee-ui-browser-router"   % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-forms"    % ui,
       "com.anjunar"   %% "scala-ee-ui-browser-controls" % ui,      // the table
+      "com.anjunar"   %% "scala-ee-ui-browser-charts"   % ui,      // the chart
       "com.anjunar"   %% "scala-ee-orm-sqlite-jdbc"     % scalaEe,
       "com.anjunar"   %% "scala-ee-orm-ddl"             % scalaEe,
       "com.anjunar"   %% "scala-ee-orm-json-mapper"     % scalaEe, // forms over entities

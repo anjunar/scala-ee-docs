@@ -3,7 +3,7 @@
 Independently usable libraries built around one coherent design. Adopt only what the job calls for — CDI alone
 in a command-line tool, ORM and Property in a worker, or the entire stack for a full-stack web application.
 
-Scala EE 2.0 adds an [Idiomatic frontend](idiomatic.md) for annotation-free models, rules, tables and service contracts. The coordinated release is 2.0.0, with UI and Remote now at 2.0.1. Ember 4.0.0 builds on Scala EE UI 2.0.0.
+Scala EE 2.0 adds an [Idiomatic frontend](idiomatic.md) for annotation-free models, rules, tables and service contracts. The coordinated release is 2.0.0, with UI and Remote now at 2.1.0. Ember 4.0.0 builds on Scala EE UI 2.0.0.
 
 ## The members
 
@@ -75,7 +75,7 @@ The [quickstart](quickstart.md) builds this exact loop in minimal form.
 
 ## Releases
 
-Scala EE uses the coordinated version **2.0.0** for its libraries and build plug-ins under `com.anjunar`, including Dev and Idiomatic. UI and Remote have compatible **2.0.1** updates. Ember **4.0.0** builds on Scala EE UI 2.0.0. All are MIT licensed.
+Scala EE uses the coordinated version **2.0.0** for its libraries and build plug-ins under `com.anjunar`, including Dev and Idiomatic. UI and Remote are at the compatible **2.1.0**. Ember **4.0.0** builds on Scala EE UI 2.0.0. All are MIT licensed.
 
 The repository [anjunar/scala-ee](https://github.com/anjunar/scala-ee) is the family’s entry on GitHub and links each individual library. [What 2.0 brings](next.md) covers the additions and the [Idiomatic frontend](idiomatic.md) explains the new Scala-oriented APIs.
 
