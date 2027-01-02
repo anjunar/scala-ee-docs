@@ -17,9 +17,9 @@ import org.scalajs.linker.interface.{ESVersion, ModuleKind}
 
 val scala3  = "3.9.0"
 val scalaEe = "2.0.0" // the family's version, which the pages describe
-val ui      = "2.1.0-SNAPSHOT"
+val ui      = "2.1.0"
 val ember   = "4.0.0"
-val remote  = "2.1.0-SNAPSHOT" // for the site on a server of the JVM, and its tests
+val remote  = "2.1.0" // for the site on a server of the JVM, and its tests
 
 /** The library of the pages has a version of its own: the pages describe the family's `scalaEe`. */
 val docsSite = "2.0.0"

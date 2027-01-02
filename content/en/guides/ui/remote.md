@@ -470,7 +470,7 @@ the session stays alive. `ui.end(…)` ends the pages of the callers you choose,
 With `scala-ee-remote-cdi` a component [injects](cdi.md) as elsewhere, `inject[Tasks]`: `withScope(new RemoteCdi(container))` in the
 settings, and `RemoteCdiHandshake` as the configurator. Request-scoped beans live as long as the page, session-scoped ones are
 those of the browser's session. The library's
-[sample](https://github.com/anjunar/scala-ee-remote/tree/v2.0.1/sample) is an application with a sign-in and all of this.
+[sample](https://github.com/anjunar/scala-ee-remote/tree/v2.1.0/sample) is an application with a sign-in and all of this.
 
 ## Files, and what runs in the browser
 
@@ -563,8 +563,8 @@ The components, the router and the forms stay as they are. What is around them i
 Not there are `remoteView` for a page within a page of the browser's own, the sbt plug-in with `remoteCheck`, limits for the nodes of a
 page and for the pages of a session, and the template. Nobody has tried a native image yet.
 
-The [README](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/README.md) has the details, and the
-[architecture](https://github.com/anjunar/scala-ee-remote/blob/v2.0.1/docs/ARCHITECTURE.md) the reasons.
+The [README](https://github.com/anjunar/scala-ee-remote/blob/v2.1.0/README.md) has the details, and the
+[architecture](https://github.com/anjunar/scala-ee-remote/blob/v2.1.0/docs/ARCHITECTURE.md) the reasons.
 
 <!-- pages: written by docsSync -->
 

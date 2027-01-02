@@ -7,7 +7,7 @@ val scalaEe = "2.0.0"
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
 
-def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) "2.1.0-SNAPSHOT" else scalaEe)
+def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) "2.1.0" else scalaEe)
 
 val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 

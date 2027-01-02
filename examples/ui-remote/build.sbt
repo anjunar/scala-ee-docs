@@ -1,6 +1,6 @@
 val scalaEe = "2.0.0" // ORM, CDI, WebSocket and what they bring
-val ui      = "2.1.0-SNAPSHOT"
-val remote  = "2.1.0-SNAPSHOT"
+val ui      = "2.1.0"
+val remote  = "2.1.0"
 
 ThisBuild / scalaVersion := "3.9.0"
 ThisBuild / organization := "com.example"

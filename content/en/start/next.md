@@ -1,6 +1,6 @@
 # What 2.0 brings
 
-Scala EE 2.0.0 consolidates the additions introduced since 1.1 and adds an [idiomatic frontend](idiomatic.md). Use version 2.0.0 throughout the family, with the compatible 2.0.1 updates for UI and Remote. Ember 4.0.0 builds on Scala EE UI 2.0.0.
+Scala EE 2.0.0 consolidates the additions introduced since 1.1 and adds an [idiomatic frontend](idiomatic.md). Use version 2.0.0 throughout the family, with the compatible 2.1.0 of UI and Remote, which adds [charts](../guides/ui/charts.md). Ember 4.0.0 builds on Scala EE UI 2.0.0.
 
 ## At a glance
 
@@ -45,7 +45,7 @@ Three of these keep a page up to date. They differ in where the page's code runs
 
 ## Try the release
 
-Use the 2.0 libraries and plug-ins from Maven Central, including UI and Remote 2.0.1. The runnable code is in [examples/next](https://github.com/anjunar/scala-ee-docs/tree/master/examples/next).
+Use the 2.0 libraries and plug-ins from Maven Central, with UI and Remote 2.1.0. The runnable code is in [examples/next](https://github.com/anjunar/scala-ee-docs/tree/master/examples/next).
 
 <!-- pages: written by docsSync -->
 
