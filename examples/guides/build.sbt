@@ -7,7 +7,7 @@ val scalaEe = "2.0.0"
 ThisBuild / scalaVersion := scala3
 ThisBuild / organization := "example"
 
-def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) "2.0.1" else scalaEe)
+def ee(name: String) = "com.anjunar" %% name % (if (name.startsWith("scala-ee-ui-")) "2.1.0-SNAPSHOT" else scalaEe)
 
 val munit = "org.scalameta" %% "munit" % "1.2.0" % Test
 
@@ -141,6 +141,7 @@ lazy val ui = project
       ee("scala-ee-ui-browser-router"),         // addresses and pages
       ee("scala-ee-ui-browser-viewport"),       // windows, notifications, overlays
       ee("scala-ee-ui-browser-controls"),       // tabs, calendar, carousel, table, grid, list
+      ee("scala-ee-ui-browser-charts"),         // charts: lines, bars, or both
       ee("scala-ee-ui-browser-forms"),          // forms over a model, checked by Scala EE Validation
       ee("scala-ee-ui-browser-webauthn"),       // passkeys
       ee("scala-ee-ui-rest"),                   // calls that belong to a component

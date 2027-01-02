@@ -32,6 +32,7 @@ final class Office(url: String, tasks: Tasks, environment: UiEnvironment) extend
       HeadEntry.meta("viewport", "width=device-width, initial-scale=1"),
       HeadEntry.title("Tasks"),
       HeadEntry.styleSheet("/files/tasks.css"),
+      HeadEntry.styleSheet("/files/chart.css"),
       RemoteClient.script(s"/${RemoteClient.fileName}", socket = "/ui") // the program that shows the page, and where it connects
     )(using this)
     render(this) {
@@ -41,6 +42,7 @@ final class Office(url: String, tasks: Tasks, environment: UiEnvironment) extend
         header {
           routerLink(Pages(_.tasks)) { text("Tasks") {} }
           routerLink(Pages(_.table)) { text("All of them") {} }
+          routerLink(Pages(_.progress)) { text("Progress") {} }
         }
         main { child(router) {} }
       }

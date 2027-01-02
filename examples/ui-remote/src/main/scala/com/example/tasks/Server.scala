@@ -73,7 +73,7 @@ class Documents(pages: OpenPages) extends HttpServlet:
       response.writer.write(document)
 
 object Documents:
-  /** Programs and styles come from files of this server alone. The table places its rows by `style` attributes. */
+  /** Programs and styles come from files of this server alone. Tables and charts place their parts by `style` attributes. */
   private val Policy =
     "default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self'; base-uri 'none'"
 

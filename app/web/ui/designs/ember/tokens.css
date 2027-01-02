@@ -19,6 +19,14 @@
   --color-warning: #775019;
   --color-error: #a23535;
   --color-information: #386454;
+  --color-chart-1: #db5f01;
+  --color-chart-2: #990944;
+  --color-chart-3: #af6ab8;
+  --color-chart-4: #924f02;
+  --color-chart-5: #6f47c0;
+  --color-chart-6: #1e985f;
+  --color-chart-7: #065888;
+  --color-chart-8: #5281f3;
   --font-interface: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-reading: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-code: ui-monospace, Consolas, monospace;
@@ -81,6 +89,14 @@
   --color-warning: #ddc389;
   --color-error: #edaba2;
   --color-information: #a1cbb1;
+  --color-chart-1: #a7611b;
+  --color-chart-2: #47a7d6;
+  --color-chart-3: #db8900;
+  --color-chart-4: #8961a9;
+  --color-chart-5: #f96775;
+  --color-chart-6: #8d85fe;
+  --color-chart-7: #04a982;
+  --color-chart-8: #2077da;
   --color-backdrop: #0c100ed1;
   --shadow-overlay: 0 1rem 3rem #070b0966;
 }

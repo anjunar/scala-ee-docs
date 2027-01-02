@@ -376,4 +376,4 @@ private def page(): TestRoot =
 
 ---
 
-[← Virtual list](virtual-list.md) · [Contents](../../SUMMARY.md) · [Scala EE Remote →](remote.md)
+[← Charts](charts.md) · [Contents](../../SUMMARY.md) · [Scala EE Remote →](remote.md)

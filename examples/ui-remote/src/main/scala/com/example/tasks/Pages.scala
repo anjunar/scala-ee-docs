@@ -20,6 +20,9 @@ trait Pages:
   @At("/table")
   def table: Page
 
+  @At("/progress")
+  def progress: Page
+
   @At("/not-found", status = 404)
   def notFound: Page
 // #pages
@@ -41,6 +44,7 @@ final class TaskPages(service: Tasks) extends Pages:
   def tasks: Page          = Future(new TaskList(service, service.all))
   def task(id: UUID): Page = Future(new TaskEditor(service.open(id).getOrElse(throw new NoSuchElementException)))
   def table: Page          = Future.successful(new TaskTable(service))
+  def progress: Page       = Future(new Progress(service, service.groups))
   def notFound: Page       = Future.successful(new NotFound)
 
 object TaskPages:

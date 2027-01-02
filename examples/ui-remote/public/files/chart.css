@@ -1,0 +1,215 @@
+/* Scala EE UI's charts (scala-ee-ui-browser-charts). The chart writes parts of its width and height, and this file makes
+ * them a layout: without it a chart has none.
+ *
+ * The first half is that layout and belongs to the module: copy it as it is. The second half is the look, for the design
+ * to change. It reads these properties where the page has them, each with a value of its own where it has not:
+ *   --color-chart-1 … --color-chart-8   the series' colours
+ *   --color-text-primary, --color-text-muted, --color-surface, --color-focus
+ */
+
+/* ---- Layout ---- */
+
+.ui-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto auto;
+  grid-template-areas:
+    "caption caption caption"
+    "top     top     top"
+    "title-y title-y title-y"
+    "axis-y  plot    right"
+    ".       axis-x  ."
+    ".       title-x ."
+    "notice  notice  notice"
+    "bottom  bottom  bottom";
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  direction: ltr;
+}
+
+.ui-chart-caption { grid-area: caption; }
+.ui-chart-title-y { grid-area: title-y; }
+.ui-chart-title-x { grid-area: title-x; }
+.ui-chart-notice { grid-area: notice; margin: 0; }
+
+/* Said, not shown. */
+.ui-chart-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A text of the y axis stands at the end of its track, where its line is. The tracks have no text's height. */
+.ui-chart-axis--y {
+  grid-area: axis-y;
+  display: grid;
+  justify-items: end;
+  min-height: 0;
+}
+.ui-chart-axis--y > .ui-chart-tick {
+  align-self: end;
+  min-height: 0;
+  line-height: 1;
+  transform: translateY(50%);
+}
+
+.ui-chart-plot {
+  grid-area: plot;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.ui-chart-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.ui-chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+}
+
+/* A field for each place. Its tooltip is its own: it opens in the chart, to the side where there is room. */
+.ui-chart-slots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+.ui-chart-slot {
+  position: relative;
+  min-width: 0;
+}
+.ui-chart-slot::after {
+  content: attr(data-tip);
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  white-space: pre;
+  pointer-events: none;
+}
+.ui-chart-slot--start::after { left: 0; transform: none; }
+.ui-chart-slot--end::after { left: auto; right: 0; transform: none; }
+.ui-chart-slot:hover::after,
+.ui-chart-slot:focus-visible::after { display: block; }
+@media (hover: none) {
+  .ui-chart-slot:focus::after { display: block; }
+}
+
+/* The texts of the x axis, each in the middle of the end of its track. The chart makes `em` of this container so large
+ * that 10 of them are the width that all texts need: with less there is every second one, and so on. */
+.ui-chart-axis--x { grid-area: axis-x; min-width: 0; }
+.ui-chart-fit { container: ui-chart-axis / inline-size; }
+.ui-chart-ticks { display: grid; }
+.ui-chart-ticks > .ui-chart-tick {
+  justify-self: end;
+  min-width: 0;
+  white-space: nowrap;
+  transform: translateX(50%);
+}
+.ui-chart-ticks > .ui-chart-tick--start { justify-self: start; transform: none; }
+.ui-chart-ticks > .ui-chart-tick--end { transform: none; }
+@container ui-chart-axis (width < 10em) { .ui-chart-tick:not(:nth-child(2n + 1)) { visibility: hidden; } }
+@container ui-chart-axis (width < 5em) { .ui-chart-tick:not(:nth-child(4n + 1)) { visibility: hidden; } }
+@container ui-chart-axis (width < 2.5em) { .ui-chart-tick:not(:nth-child(8n + 1)) { visibility: hidden; } }
+@container ui-chart-axis (width < 1.25em) { .ui-chart-tick:not(:nth-child(16n + 1)) { visibility: hidden; } }
+@container ui-chart-axis (width < .625em) { .ui-chart-tick:not(:nth-child(32n + 1)) { visibility: hidden; } }
+
+.ui-chart-legend {
+  grid-area: bottom;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ui-chart--legend-top > .ui-chart-legend { grid-area: top; justify-content: start; }
+.ui-chart--legend-right > .ui-chart-legend { grid-area: right; flex-direction: column; flex-wrap: nowrap; }
+.ui-chart-legend-item { display: flex; align-items: center; }
+.ui-chart-swatch { flex: none; }
+
+/* ---- Look ---- */
+
+.ui-chart {
+  height: 20rem;
+  color: var(--color-text-primary, #1f2933);
+  font-variant-numeric: tabular-nums;
+}
+.ui-chart-caption { margin-bottom: .5rem; font-weight: 600; }
+.ui-chart-title-y,
+.ui-chart-title-x,
+.ui-chart-notice,
+.ui-chart-empty { color: var(--color-text-muted, #52606d); font-size: .75rem; line-height: 1.4; }
+.ui-chart-title-y { margin-bottom: .25rem; }
+.ui-chart-title-x { margin-top: .25rem; text-align: center; }
+.ui-chart-notice { margin-top: .5rem; }
+.ui-chart-empty { font-size: .875rem; }
+
+.ui-chart-axis { color: var(--color-text-muted, #52606d); font-size: .75rem; }
+/* Half of the uppermost text is above its line. */
+.ui-chart-axis--y { margin: .5rem .5rem 0 0; }
+.ui-chart-plot { margin-top: .5rem; }
+.ui-chart-axis--x { margin-top: .5rem; line-height: 1.4; }
+.ui-chart-grid { stroke: var(--color-text-muted, #52606d); stroke-opacity: .25; }
+
+.ui-chart-s1 { color: var(--color-chart-1, #0072b2); }
+.ui-chart-s2 { color: var(--color-chart-2, #d55e00); }
+.ui-chart-s3 { color: var(--color-chart-3, #009e73); }
+.ui-chart-s4 { color: var(--color-chart-4, #683964); }
+.ui-chart-s5 { color: var(--color-chart-5, #3792fd); }
+.ui-chart-s6 { color: var(--color-chart-6, #8d1c11); }
+.ui-chart-s7 { color: var(--color-chart-7, #4931a8); }
+.ui-chart-s8 { color: var(--color-chart-8, #127a6b); }
+/* The second line of a chart and the following ones differ by more than their colour. */
+.ui-chart-l2 .ui-chart-line-path { stroke-dasharray: 7 5; }
+.ui-chart-l3 .ui-chart-line-path { stroke-dasharray: 1 5; }
+.ui-chart-l4 .ui-chart-line-path { stroke-dasharray: 10 5 1 5; }
+
+.ui-chart-bar { rx: 2px; transition: y .2s ease-out, height .2s ease-out; }
+.ui-chart-line-path,
+.ui-chart-line-dots { transition: d .2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-chart-bar,
+  .ui-chart-line-path,
+  .ui-chart-line-dots { transition: none; }
+}
+
+.ui-chart-slot:hover,
+.ui-chart-slot:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-chart-slot:focus-visible { outline: 2px solid var(--color-focus, #1f2933); outline-offset: -2px; }
+.ui-chart--pickable .ui-chart-slot { cursor: pointer; }
+.ui-chart-slot::after {
+  margin: .25rem;
+  padding: .375rem .5rem;
+  border-radius: .375rem;
+  background: var(--color-text-primary, #1f2933);
+  color: var(--color-surface, #fff);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.ui-chart-legend { gap: .25rem 1rem; margin-top: .5rem; font-size: .75rem; line-height: 1.4; }
+.ui-chart--legend-top > .ui-chart-legend { margin: 0 0 .5rem; }
+.ui-chart--legend-right > .ui-chart-legend { margin: .5rem 0 0 1rem; }
+.ui-chart-legend-item { gap: .375rem; }
+
+/* A reader who chose the colours of the page sees the series' own all the same: they are what the chart says. */
+@media (forced-colors: active) {
+  .ui-chart-series,
+  .ui-chart-swatch { forced-color-adjust: none; }
+  .ui-chart-slot:hover { outline: 2px solid Highlight; outline-offset: -2px; }
+  .ui-chart-slot::after { border: 1px solid CanvasText; }
+}

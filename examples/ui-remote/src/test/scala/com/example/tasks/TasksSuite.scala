@@ -36,6 +36,18 @@ class TasksSuite extends munit.FunSuite:
     }
   // #test
 
+  test("the chart follows what another window adds and ticks"):
+    running { open =>
+      val (list, chart) = (open("/"), open("/progress"))
+      def bars          = chart.all(".ui-chart-slot").map(slot => slot.attribute("aria-label").getOrElse(""))
+      assertEquals(bars, Seq("To do: Tasks 0", "Done: Tasks 0"))
+      list.field("Title").enter("Water the plants")
+      list.button("Add").click()
+      chart.await(bars == Seq("To do: Tasks 1", "Done: Tasks 0"))
+      list.field("Done").click()
+      chart.await(bars == Seq("To do: Tasks 0", "Done: Tasks 1"))
+    }
+
   test("a task without a title is not added"):
     running { open =>
       val page = open("/")
